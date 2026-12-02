@@ -206,9 +206,9 @@ def parse_cover(lines: list[str]) -> dict:
             break
 
     for l in clean:
-        m = re.match(r"^版本[:：]\s*(v?[\d.]+)", l)
+        m = re.match(r"^版本[:：]\s*[vV]?([\d.]+)", l)
         if m:
-            info["version"] = m.group(1)
+            info["version"] = "v" + m.group(1).rstrip(".")
             d = re.search(r"(2\d\.\d{1,2}\.\d{1,2})", l)
             if d:
                 info["version_updated"] = d.group(1)
