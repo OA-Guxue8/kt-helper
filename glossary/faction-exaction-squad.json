@@ -1,0 +1,165 @@
+{
+ "version": "强征小队 官中修订版 v11.0（英文版 2026-10-28 对照）",
+ "terms": [
+  {
+   "id": "EXS-MARKED-FOR-JUSTICE",
+   "term_zh": "标记审判",
+   "term_en": "Marked for Justice",
+   "aliases": ["Marked for Justice", "审判标记", "标记"],
+   "category": "faction_rule",
+   "short": "战略计划：每转折点选 1 名敌方特工当「标记」，己方打他时武器获得「重击」；标记被残废后可改选。",
+   "full": "战略计划。选择一名敌方特工作为本转折点中您的标记。每当一名己方强征小队·特工对您标记的特工射击、近战或反击时，那名己方特工的武器拥有「重击」武器规则。每当您标记的特工被残废时，您可以选择一名新的敌方特工作为本转折点中您的标记（并且在该转折点期间可以多次进行此操作）。\n官方问答（en:p12）：若一次射击同时打到多名敌人（爆炸/洪流）期间标记被残废，新的标记在该行动结束、残废特工移出后才选。",
+   "source": { "kind": "rule", "ref": "zh:p2" }
+  },
+  {
+   "id": "EXS-REPRESS",
+   "term_zh": "镇压",
+   "term_en": "Repress",
+   "aliases": ["Repress", "镇压*", "镇压武器规则"],
+   "category": "faction_weapon_rule",
+   "short": "本队部分近战武器的专属规则：一次格挡可挡两个未结算成功；反击时防守方先结算攻击骰。",
+   "full": "每当此特工使用本武器时：\n• 您的每一次格挡可以被用来抵挡两次未结算的成功（而不是一次）。\n• 如果此特工在反击，您先结算第一枚攻击骰（也就是防守方先结算，而不是攻击方）。\n带「镇压*」的武器：统御之棰与突击盾（督法者）、震荡棰与突击盾（冲覆者）。",
+   "source": { "kind": "rule", "ref": "zh:p2" }
+  },
+  {
+   "id": "EXS-RUTHLESS-EFFICIENCY",
+   "term_zh": "无情效率",
+   "term_en": "Ruthless Efficiency",
+   "aliases": ["Ruthless Efficiency"],
+   "category": "faction_rule",
+   "short": "射击选目标时可无视「友军占了敌人控制范围」的阻挡，仍把这个敌人选为有效目标。",
+   "full": "每当一名己方强征小队·特工射击（破片和穿甲手雷除外），且您正在选择有效目标时，您可以使用本规则。若使用，位于敌方特工的控制范围内其他己方强征小队·特工不会阻止您将该敌方特工选为有效目标。\n用途：己方近战型特工已经把敌人卡住时，后排队友仍然可以对他开枪。",
+   "source": { "kind": "rule", "ref": "zh:p2" }
+  },
+  {
+   "id": "EXS-PUNISHING",
+   "term_zh": "重击",
+   "term_en": "Punishing",
+   "aliases": ["Punishing", "重击武器规则"],
+   "category": "weapon_rule",
+   "short": "只要留着关键成功，就能把一次失败当作普通成功保留（而不是丢弃）。",
+   "full": "如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。\n公共词典 weapon-rules.json 未收录本词条（总规 md 亦未收），本条仅本队记录，team.json 引用时使用本 id。",
+   "source": { "kind": "rule", "ref": "zh:p2" }
+  },
+  {
+   "id": "EXS-SEVERE",
+   "term_zh": "严重",
+   "term_en": "Severe",
+   "aliases": ["Severe", "严重武器规则"],
+   "category": "weapon_rule",
+   "short": "没有保留任何关键成功时，可以把一次普通成功改为关键成功保留。",
+   "full": "如果您没有保留任何关键成功，您可以将您的一次普通成功改为一次关键成功。\n官方 FAQ：毁灭和关键穿刺武器规则依然可以使用，但重击和撕裂规则不能使用。\n公共词典 weapon-rules.json 未收录本词条（与军团 LGN-SEVERE 情况相同），本条仅本队记录，引用时使用本 id。",
+   "source": { "kind": "rule", "ref": "zh:p9" }
+  },
+  {
+   "id": "EXS-RELENTLESS",
+   "term_zh": "毫不留情",
+   "term_en": "Relentless",
+   "aliases": ["Relentless", "毫不留情武器规则"],
+   "category": "weapon_rule",
+   "short": "可以重掷你的任意攻击骰（不限枚数）。",
+   "full": "您可以重掷你的任意攻击骰。\nR-VR 赛博獒犬选「激进」攻击模式后，近战武器获得本规则。公共词典 weapon-rules.json 未收录本词条，本条仅本队记录。",
+   "source": { "kind": "rule", "ref": "zh:p8" }
+  },
+  {
+   "id": "EXS-NUNCIO",
+   "term_zh": "天鹰使节标识",
+   "term_en": "Nuncio-aquila marker",
+   "aliases": ["Nuncio-aquila", "天鹰使节", "使节标识"],
+   "category": "faction_concept",
+   "short": "督法者带的阵营标识：3\" 内敌人拾取/任务行动多花 1AP、争夺标识时敌方 APL 总和 -1；督法者可用 0AP 行动部署/移动它。",
+   "full": "• 每当一名敌方特工位于己方天鹰使节标识 3\" 内时（如果该标识不位于杀戮区，则每当敌方特工位于该单位 3\" 内时），那名敌方特工在执行拾取标识或任务行动时必须多消耗 1AP。\n• 在判断对标识的控制权时，如果有至少一名争夺标识的敌方特工位于己方天鹰使节标识 3\" 内（如果标识不位于杀戮区，则是敌方特工位于该特工 3\" 内），那么将争夺标识的敌方特工的 APL 属性总和视为比原本要低 1 点。请注意，这并非对 APL 属性的修正，因此任何修正效果将与本规则的效果叠加。\n部署天鹰使节（督法者，0AP）：标识不在杀戮区则放在其水平 6\" 内；否则水平移动最多 6\"。该特工被移出杀戮区时标识也移出。此行动不能在敌方控制范围内执行。",
+   "source": { "kind": "rule", "ref": "zh:p6" }
+  },
+  {
+   "id": "EXS-ATTACK-PATTERN",
+   "term_zh": "攻击模式",
+   "term_en": "Attack Pattern",
+   "aliases": ["Attack Pattern", "攻击模式规则"],
+   "category": "faction_concept",
+   "short": "第一转折点战略计划为 R-VR 赛博獒犬 3 选 2：激进（近战毫不留情）/迅捷（移动 +2\")/防御（豁免 +1），战斗全程生效。",
+   "full": "第一转折点的战略计划。本场战斗中，为一名己方强征小队·R-VR 赛博獒犬特工选择以下两个攻击模式：\n• 激进：它的近战武器拥有「毫不留情」武器规则。\n• 迅捷：它的移动属性增加 2\"。\n• 防御：它的豁免属性提升 1 点。\n26.1 勘误：由「选择一种」改为「选择两种」；对应 R-VR 指令改为「更改其中一个攻击模式」。英文 en:p2 卡面为「Select two of the following attack patterns」。",
+   "source": { "kind": "rule", "ref": "zh:p8" }
+  },
+  {
+   "id": "EXS-HANDLER",
+   "term_zh": "训犬师",
+   "term_en": "Handler",
+   "aliases": ["Handler", "训犬师规则"],
+   "category": "faction_rule",
+   "short": "束犬大师激活时，可同时激活一名就绪的 R-VR 赛博獒犬，两人逐个行动交错进行。",
+   "full": "每当此特工被激活时，您可以在同时激活一名就绪的己方强征小队·R-VR 赛博獒犬特工。按照任意行动顺序，一个行动、一个行动地完成他们的激活。\n官方问答（en:p12）：两人同时激活时，不能用「残暴支援」让本激活已经近战过的特工再打一次。",
+   "source": { "kind": "rule", "ref": "zh:p8" }
+  },
+  {
+   "id": "EXS-CONCEALED-POSITION",
+   "term_zh": "隐匿位置",
+   "term_en": "Concealed Position",
+   "aliases": ["Concealed Position", "隐匿位置*"],
+   "category": "faction_weapon_rule",
+   "short": "处刑者霰弹枪的「隐匿」模式只能在战斗中第一次射击时使用。",
+   "full": "此特工只有在战斗中第一次执行射击行动时才可以使用本武器。\n（英文 en:p3 的同名规则只限制「隐匿」模式，本词条即该模式下的说明。）",
+   "source": { "kind": "rule", "ref": "zh:p10" }
+  },
+  {
+   "id": "EXS-APPREHEND",
+   "term_zh": "扣押",
+   "term_en": "Apprehend",
+   "aliases": ["Apprehend", "扣押行动"],
+   "category": "faction_action",
+   "short": "獒犬 0AP：咬住控制范围内的敌人，直到脱离前该敌人武器命中 -1 且不能后撤。",
+   "full": "0AP。选择位于该特工控制范围内的一名敌方特工。直到那名敌方特工不再位于此特工的控制范围内为止，或者直到此特工再次执行本行动前（以先满足的条件为准），那名敌方特工所有武器的命中属性降低 1 点（这个效果不会与受创效果叠加）；此外，那名敌方特工不能执行后撤行动。\n限制：除非有一名敌方特工位于此特工的控制范围内，否则不能执行此行动。",
+   "source": { "kind": "rule", "ref": "zh:p9" }
+  },
+  {
+   "id": "EXS-VERISCANT",
+   "term_zh": "核实扫描",
+   "term_en": "Veriscant",
+   "aliases": ["Veriscant", "核实扫描行动"],
+   "category": "faction_action",
+   "short": "定迹者 1AP：标记一名可见敌人，己方打他时武器获得「致命 5+」和「严重」。",
+   "full": "1AP。选择一名对此特工可见的敌方特工。直到此特工的下一次激活开始、直到此特工被残废、或直到此特工再次执行本行动（以先满足的条件为准），每当一名己方强征小队·特工对那名敌方特工射击、近战或反击时，那名己方特工的武器拥有「致命 5+」和「严重」武器规则；如果该武器已经拥有该武器规则，那么它也拥有「致命 5+」武器规则。\n限制：不能在敌方特工的控制范围内执行。\n26.1/1.2 更新与校注：旧中文卡面把「also has（也拥有）」误译成「改为拥有」，且漏掉「致命 5+」；英文 en:p3 为准——两者都有。",
+   "source": { "kind": "rule", "ref": "zh:p9" }
+  },
+  {
+   "id": "EXS-SPOT",
+   "term_zh": "侦测",
+   "term_en": "Spot",
+   "aliases": ["Spot", "侦测行动"],
+   "category": "faction_action",
+   "short": "启示者 1AP：标记 8\" 内一名可见敌人，直到转折点结束己方射他时获得「追踪轻型」且他不能被遮挡。",
+   "full": "1AP。选择一名对此特工可见且位于其 8\" 内的敌方特工。直到此转折点结束，每当一名己方强征小队·特工对那名敌方特工射击时，您可以使用此效果。若使用：\n• 那名己方特工的远程武器拥有「追踪轻型」武器规则。\n• 那名敌方特工不能拥有遮挡。\n限制：不能在敌方特工的控制范围内执行。\n26.1 勘误：删除「支援」词条、增加「8\" 内」限制、删除「己方特工 3\" 内」限制（英文 en:p3 卡面已同步）。",
+   "source": { "kind": "rule", "ref": "zh:p10" }
+  },
+  {
+   "id": "EXS-MEDIC",
+   "term_zh": "医务兵！",
+   "term_en": "Medic!",
+   "aliases": ["Medic!", "医务兵"],
+   "category": "faction_rule",
+   "short": "每转折点首次有 3\" 内可见友军将要残废时救下：剩 1 耐伤、该行动内不残废、之后可免费冲刺；两人 APL -1。",
+   "full": "在每个转折点中，第一次有位于此特工 3\" 内且他可见的另一名己方强征小队·特工将被残废而从杀戮区移除，且此特工或另一名特工都不位于敌方特工的控制范围内时，您可以使用此规则。若使用，那名己方特工不会残废且剩余 1 点耐伤，并且在那次行动期间不会被残废。在那次行动之后，那名己方特工可以立即执行一次无消耗的冲刺行动，但必须位于此特工的控制范围内结束该移动。这两名特工在各自下一次激活结束前，他们的 APL 属性减 1。如果此规则使用于那名特工的激活中，则该激活结束。如果此特工被残废，或者这是一次射击行动且此特工是主要或次要目标，则您不能使用此规则。",
+   "source": { "kind": "rule", "ref": "zh:p7" }
+  },
+  {
+   "id": "EXS-SUPPORT",
+   "term_zh": "支援",
+   "term_en": "Support",
+   "aliases": ["Support", "支援行动"],
+   "category": "concept",
+   "short": "带「支援」字样的行动通常给友军加 APL 或提供增益，且不能在敌方控制范围内执行。",
+   "full": "「支援」是行动关键词：这类行动为友军提供增益（例如辨音者的传讯：目标下一次激活结束前 APL +1）。带本关键字的行动正文通常会写明「该特工不能在位于敌方特工的控制范围内时执行此行动」。\n英文 en:p4「Signal」行动写作「SUPPORT. Select one other friendly…」，汉化版作「支援。选择…」。",
+   "source": { "kind": "rule", "ref": "zh:p11" }
+  },
+  {
+   "id": "EXS-R-VR-COMMAND",
+   "term_zh": "R-VR 指令",
+   "term_en": "R-VR Command",
+   "aliases": ["R-VR Command", "R-VR指令"],
+   "category": "faction_action",
+   "short": "束犬大师 0AP：更改一名己方 R-VR 赛博獒犬的其中一个攻击模式。",
+   "full": "0AP。选择一名己方强征小队·R-VR 赛博獒犬特工并更改其中一个攻击模式。\n26.1 勘误：原文「更改其攻击模式」改为「更改其中一个攻击模式」（英文 en:p2/en:p11「change one of its attack patterns」），一次只换 1 个，另一个保持。",
+   "source": { "kind": "rule", "ref": "zh:p8" }
+  }
+ ]
+}
