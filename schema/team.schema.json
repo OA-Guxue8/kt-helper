@@ -186,6 +186,9 @@
           },
           "source": {
             "$ref": "#/$defs/source_ref"
+          },
+          "rule_evidence": {
+            "$ref": "#/$defs/rule_evidence"
           }
         }
       }
@@ -208,13 +211,96 @@
             "update",
             "official_faq",
             "designer_note",
-            "en_check"
+            "en_check",
+            "pending"
           ],
-          "description": "rule=正式规则；translator_note=校注；update=版本更新；official_faq=官方FAQ/勘误；designer_note=设计师注解；en_check=与英文版核对"
+          "description": "rule=规则正文但须另看证据元数据；translator_note=中文校注；update=更新日志；official_faq=官方FAQ/勘误；designer_note=设计师注解；en_check=确有GW英文对照证据；pending=证据未核"
         },
         "ref": {
           "type": "string",
-          "description": "来源定位，如 zh:p7 / en:p4 / KT-WE-012"
+          "description": "仅作定位，如 zh:p7 / en:p4 / GWCR-LOG-2026-10:p3；规则编号不可单独当作来源证明"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "rule_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "authority"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending",
+            "conflict"
+          ]
+        },
+        "authority": {
+          "type": "string",
+          "enum": [
+            "gw_team_rule",
+            "gw_faq",
+            "gw_update_log",
+            "gw_core_rule",
+            "translated_reference",
+            "unverified"
+          ]
+        },
+        "document": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "quote_en": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "plain_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending",
+            "hidden"
+          ]
+        },
+        "checked_against": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checked_at": {
+          "type": "string"
+        },
+        "reviewer": {
+          "type": "string"
         },
         "note": {
           "type": "string"
@@ -291,6 +377,34 @@
         },
         "notes": {
           "type": "string"
+        },
+        "rule_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "checked_at"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "verified_snapshot",
+                "pending_current_gw",
+                "conflict"
+              ]
+            },
+            "checked_at": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "official_download_page": {
+              "type": "string"
+            }
+          },
+          "description": "队伍快照的GW版本核验状态；verified_snapshot不等于当前在线最新版。"
         }
       }
     },
@@ -625,6 +739,9 @@
         "text": {
           "type": "string",
           "description": "卡面/正文原文，保留原样"
+        },
+        "rule_evidence": {
+          "$ref": "#/$defs/rule_evidence"
         }
       }
     },
@@ -665,6 +782,12 @@
           "items": {
             "$ref": "#/$defs/glossary_link"
           }
+        },
+        "rule_evidence": {
+          "$ref": "#/$defs/rule_evidence"
+        },
+        "plain_evidence": {
+          "$ref": "#/$defs/plain_evidence"
         }
       }
     },
@@ -708,6 +831,9 @@
         "source": {
           "$ref": "#/$defs/source_ref"
         },
+        "rule_evidence": {
+          "$ref": "#/$defs/rule_evidence"
+        },
         "marks": {
           "type": "array",
           "items": {
@@ -717,7 +843,10 @@
         },
         "plain": {
           "type": "string",
-          "description": "新手人话说明 + 一个具体使用例子（依据 FAQ/总规/族规；无依据时以『编注：』开头）"
+          "description": "新手人话说明，仅在 plain_evidence.status=verified 且经过逐条审核后显示；不得代替规则正文。"
+        },
+        "plain_evidence": {
+          "$ref": "#/$defs/plain_evidence"
         }
       }
     },
@@ -755,6 +884,9 @@
         "source": {
           "$ref": "#/$defs/source_ref"
         },
+        "rule_evidence": {
+          "$ref": "#/$defs/rule_evidence"
+        },
         "glossary": {
           "type": "array",
           "items": {
@@ -770,7 +902,10 @@
         },
         "plain": {
           "type": "string",
-          "description": "新手人话说明 + 一个具体使用例子（依据 FAQ/总规/族规；无依据时以『编注：』开头）"
+          "description": "新手人话说明，仅在 plain_evidence.status=verified 且经过逐条审核后显示；不得代替规则正文。"
+        },
+        "plain_evidence": {
+          "$ref": "#/$defs/plain_evidence"
         }
       }
     },
@@ -810,6 +945,12 @@
           "items": {
             "$ref": "#/$defs/glossary_link"
           }
+        },
+        "rule_evidence": {
+          "$ref": "#/$defs/rule_evidence"
+        },
+        "plain_evidence": {
+          "$ref": "#/$defs/plain_evidence"
         }
       }
     },
@@ -902,6 +1043,39 @@
             },
             "version": {
               "type": "string"
+            },
+            "authority": {
+              "type": "string"
+            },
+            "checked_at": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            },
+            "page_count": {
+              "type": "integer"
+            },
+            "checked_urls": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "live_current_verified": {
+              "type": "boolean"
+            },
+            "manifest_sha256": {
+              "type": "string"
+            },
+            "manifest_version_excerpt": {
+              "type": "string"
+            },
+            "manifest_page_count": {
+              "type": "integer"
             }
           }
         },

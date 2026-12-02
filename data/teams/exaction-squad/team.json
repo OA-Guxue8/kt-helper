@@ -1,2120 +1,2609 @@
 {
-  "schema_version": "0.1",
-  "meta": {
-    "slug": "exaction-squad",
-    "name_zh": "强征小队",
-    "name_en": "Exaction Squad",
-    "subtitle_zh": "法务部执行部队",
-    "faction_group": "帝国",
-    "prototype": [
-      "搜索与摧毁",
-      "安全保护"
-    ],
-    "version_zh": {
-      "label": "v11.0",
-      "updated": "2026-01-30"
-    },
-    "version_en": {
-      "label": "2026-10-28",
-      "updated": "2026-10-28"
-    },
-    "base_keywords": [
-      "强征小队",
-      "帝国",
-      "法务部"
-    ],
-    "notes": "本数据包以官方英文版 2026-10-28（含 OCTOBER '26 勘误）为最高依据，中文文本基于汉化版 v11.0 精校润色。汉化版 p6–p11 的官方中文卡图是旧印刷，三处与英文新版冲突（督法者两把近战武器数值互换、炮手榴弹发射器旧面板、启示者带瞄准镜霰弹手枪远距离行空缺），汉化版已在同页贴出修正卡头（raw/zhimg/p06_x48、p08_x60、p10_x74），本数据取英文值并全部写入 errata（kind=en_diff）。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081（计谋通常 1CP）显示。卡面标题为「裁决官◯◯」（Arbites 前缀），规则正文用简称，本数据统一用简称。本队独特机制（标记审判之标记、R-VR 攻击模式 3 选 2、天鹰使节标识）用 features.modules + 专属模块 exaction-watch 表达。zh 12 页 / en 16 页，均含文字层与外链图片，已逐张看图核对卡面。"
-  },
-  "selection": {
-    "composition": {
-      "leaders": 1,
-      "troopers": 10,
-      "note": "1 名强征小队·督法者特工（两种武装任选其一）+ 10 名强征小队·特工（从列表中选择）。除炮手、冲覆者、警戒者外每名特工只能编入一次；炮手最多 2 名（每名装备选项必须不同），冲覆者最多 4 名。"
-    },
-    "option_groups": [
-      {
-        "targets": [
-          "proctor-exactant"
-        ],
-        "mode": "pick_one_per_group",
-        "label": "督法者 · 武装二选一",
-        "choices": [
-          [
-            "combat-shotgun",
-            "repression-baton"
-          ],
-          [
-            "shotpistol",
-            "dominator-maul-and-assault-shield"
-          ]
-        ]
-      },
-      {
-        "targets": [
-          "gunner"
-        ],
-        "mode": "pick_one_per_group",
-        "label": "炮手 · 武器三选一（同名炮手不能重复同一选项）",
-        "choices": [
-          [
-            "grenade-launcher",
-            "repression-baton"
-          ],
-          [
-            "heavy-stubber",
-            "repression-baton"
-          ],
-          [
-            "webber",
-            "repression-baton"
-          ]
-        ]
-      }
-    ],
-    "restrictions": [
-      {
-        "kind": "unique_team",
-        "text": "除炮手、冲覆者、警戒者外，此列表中的每一名特工只能被纳入您的杀戮小队一次。",
-        "operatives": [
-          "proctor-exactant",
-          "castigator",
-          "chirurgant",
-          "leashmaster",
-          "cyber-mastiff",
-          "malocator",
-          "marksman",
-          "revelatum",
-          "vox-signifier"
-        ],
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p1"
-        }
-      },
-      {
-        "kind": "repeatable",
-        "text": "炮手可重复编入，但最多 2 名，且每名炮手的装备选项必须不同（榴弹发射器 / 重机枪 / 捕网枪 三选一，不能重复同一把）。",
-        "operatives": [
-          "gunner"
-        ],
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p1"
-        }
-      },
-      {
-        "kind": "repeatable",
-        "text": "冲覆者可重复编入，最多 4 名。",
-        "operatives": [
-          "subductor"
-        ],
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p1"
-        }
-      },
-      {
-        "kind": "repeatable",
-        "text": "警戒者可重复编入（规则未给单独上限，受 10 名队员总数限制）。",
-        "operatives": [
-          "vigilant"
-        ],
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p1"
-        }
-      },
-      {
-        "kind": "other",
-        "text": "本队无子阵营/印记选择，也没有「战团战术」式的首要/次要战术；阵营资源类机制为「标记审判」的敌方标记（每转折点 1 个，可换）与督法者的天鹰使节标识。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p2"
-        }
-      }
-    ]
-  },
-  "operatives": [
-    {
-      "id": "proctor-exactant",
-      "name_zh": "督法者",
-      "name_en": "Arbites Proctor-Exactant",
-      "role": "leader",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 9
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "2+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "shotpistol",
-          "name_zh": "霰弹手枪",
-          "name_en": "Shotpistol",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "3/3",
-              "range": "8\""
-            }
-          ]
-        },
-        {
-          "id": "dominator-maul-and-assault-shield",
-          "name_zh": "统御之棰与突击盾",
-          "name_en": "Dominator maul & assault shield",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "rules": [
-                {
-                  "term": "致命5+",
-                  "glossary_id": "KT-WE-010",
-                  "text": "致命 5+"
-                },
-                {
-                  "term": "震荡",
-                  "glossary_id": "KT-WE-019",
-                  "text": "震荡"
-                },
-                {
-                  "term": "镇压",
-                  "glossary_id": "EXS-REPRESS",
-                  "text": "镇压*"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "3+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-assault-shield",
-          "name_zh": "突击盾",
-          "name_en": "Assault Shield",
-          "text": "如果该特工装备有统御之棰与突击盾，那么其豁免属性为 3+。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p6"
-          }
-        },
-        {
-          "id": "exs-nuncio-aquila",
-          "name_zh": "天鹰使节",
-          "name_en": "Nuncio-aquila",
-          "text": "• 每当一名敌方特工位于己方天鹰使节标识 3\" 内时（如果该标识不位于杀戮区，则每当敌方特工位于该单位 3\" 内时），那名敌方特工在执行拾取标识或任务行动时必须多消耗 1AP。\n• 在判断对标识的控制权时，如果有至少一名争夺标识的敌方特工位于己方天鹰使节标识 3\" 内（如果标识不位于杀戮区，则是敌方特工位于该特工 3\" 内），那么将争夺标识的敌方特工的 APL 属性总和视为比原本要低 1 点。请注意，这并非对 APL 属性的修正，因此任何修正效果将与本规则的效果叠加。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p6"
-          },
-          "glossary": [
-            {
-              "term": "天鹰使节标识",
-              "glossary_id": "EXS-NUNCIO",
-              "text": "天鹰使节标识"
-            }
-          ]
-        },
-        {
-          "id": "exs-deploy-nuncio-aquila",
-          "name_zh": "部署天鹰使节",
-          "name_en": "Deploy Nuncio-aquila",
-          "timing": "0AP",
-          "text": "如果天鹰使节标识不位于杀戮区内，那么将其部署在该特工水平 6\" 内的位置；若是其他情况，将己方天鹰使节标识水平移动最多 6\"。如果该特工被移出杀戮区，那么将己方天鹰使节标识移出杀戮区。\n◆该特工不能在敌方特工的控制范围内执行本行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p6"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "队长",
-        "督法者"
-      ],
-      "art": "art-proctor-exactant.jpeg",
-      "official_card_image": "card-proctor-exactant.jpg",
-      "fullbody": "fullbody-proctor-exactant.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p6"
-      }
-    },
-    {
-      "id": "castigator",
-      "name_zh": "惩戒者",
-      "name_en": "Arbites Castigator",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "excruciator-maul",
-          "name_zh": "拷打者之锤",
-          "name_en": "Excruciator maul",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "5/5",
-              "rules": [
-                {
-                  "term": "撕裂",
-                  "glossary_id": "KT-WE-016",
-                  "text": "撕裂"
-                },
-                {
-                  "term": "震荡",
-                  "glossary_id": "KT-WE-019",
-                  "text": "震荡"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-engendered-focus",
-          "name_zh": "专心致志",
-          "name_en": "Engendered Focus",
-          "text": "您可以忽略任何对此特工属性的修正（包括武器属性，但豁免属性除外）。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p7"
-          }
-        },
-        {
-          "id": "exs-zealous-dedication",
-          "name_zh": "狂热奉献",
-          "name_en": "Zealous Dedication",
-          "text": "每当一枚攻击骰对此特工造成 3 点或更多伤害时，掷一枚 D6：若结果为 5+，将这次造成的伤害减少 1 点。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p7"
-          }
-        },
-        {
-          "id": "exs-castigators-arrest",
-          "name_zh": "惩戒者的逮捕",
-          "name_en": "Castigator's Arrest",
-          "text": "每当一名敌方特工位于此特工的控制范围内时，如果没有其他敌方特工位于此特工的控制范围内，那名敌方特工不能执行后撤行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p7"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "惩戒者"
-      ],
-      "art": "art-castigator.jpeg",
-      "official_card_image": "card-castigator.jpg",
-      "fullbody": "fullbody-castigator.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p7"
-      }
-    },
-    {
-      "id": "chirurgant",
-      "name_zh": "外科医生",
-      "name_en": "Arbites Chirurgant",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-medic",
-          "name_zh": "医务兵！",
-          "name_en": "Medic!",
-          "text": "在每个转折点中，第一次有位于此特工 3\" 内且他可见的另一名己方强征小队·特工将被残废而从杀戮区移除，且此特工或另一名特工都不位于敌方特工的控制范围内时，您可以使用此规则。若使用，那名己方特工不会残废且剩余 1 点耐伤，并且在那次行动期间不会被残废。在那次行动之后，那名己方特工可以立即执行一次无消耗的冲刺行动，但必须位于此特工的控制范围内结束该移动。这两名特工在各自下一次激活结束前，他们的 APL 属性减 1。如果此规则使用于那名特工的激活中，则该激活结束。如果此特工被残废，或者这是一次射击行动且此特工是主要或次要目标，则您不能使用此规则。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p7"
-          },
-          "glossary": [
-            {
-              "term": "医务兵！",
-              "glossary_id": "EXS-MEDIC",
-              "text": "医务兵！"
-            }
-          ]
-        },
-        {
-          "id": "exs-medikit",
-          "name_zh": "医疗包",
-          "name_en": "Medikit",
-          "timing": "1AP",
-          "text": "选择位于此特工控制范围内的一名己方强征小队·特工恢复最多 2D3 点失去的耐伤。使用对象不能是在同一个转折点中「医务兵！」规则的使用对象。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p7"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "医疗",
-        "外科医生"
-      ],
-      "art": "art-chirurgant.jpeg",
-      "official_card_image": "card-chirurgant.jpg",
-      "fullbody": "fullbody-chirurgant.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p7"
-      }
-    },
-    {
-      "id": "gunner",
-      "name_zh": "炮手",
-      "name_en": "Arbites Gunner",
-      "role": "trooper",
-      "repeatable": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "grenade-launcher",
-          "name_zh": "榴弹发射器",
-          "name_en": "Grenade launcher",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 5,
-              "hit": "4+",
-              "dmg": "4/5",
-              "rules": [
-                {
-                  "term": "穿刺1",
-                  "glossary_id": "KT-WE-012",
-                  "text": "穿刺 1"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "heavy-stubber",
-          "name_zh": "重机枪",
-          "name_en": "Heavy stubber",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "集中",
-              "atk": 5,
-              "hit": "4+",
-              "dmg": "4/5",
-              "rules": [
-                {
-                  "term": "重型（仅限冲刺）",
-                  "glossary_id": "KT-WE-008",
-                  "text": "重型（仅限冲刺）"
-                }
-              ]
-            },
-            {
-              "label": "扫射",
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "4/5",
-              "rules": [
-                {
-                  "term": "重型（仅限冲刺）",
-                  "glossary_id": "KT-WE-008",
-                  "text": "重型（仅限冲刺）"
-                },
-                {
-                  "term": "洪流1\"",
-                  "glossary_id": "KT-WE-022",
-                  "text": "洪流 1\""
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "webber",
-          "name_zh": "捕网枪",
-          "name_en": "Webber",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/5",
-              "range": "12\"",
-              "rules": [
-                {
-                  "term": "严重",
-                  "glossary_id": "EXS-SEVERE",
-                  "text": "严重"
-                },
-                {
-                  "term": "晕眩",
-                  "glossary_id": "KT-WE-021",
-                  "text": "眩晕"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "炮手"
-      ],
-      "art": "art-gunner.jpeg",
-      "official_card_image": "card-gunner.jpg",
-      "fullbody": "fullbody-gunner.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p8"
-      }
-    },
-    {
-      "id": "leashmaster",
-      "name_zh": "束犬大师",
-      "name_en": "Arbites Leashmaster",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "shotpistol",
-          "name_zh": "霰弹手枪",
-          "name_en": "Shotpistol",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "3/3",
-              "range": "8\""
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-handler",
-          "name_zh": "训犬师",
-          "name_en": "Handler",
-          "text": "每当此特工被激活时，您可以在同时激活一名就绪的己方强征小队·R-VR 赛博獒犬特工。按照任意行动顺序，一个行动、一个行动地完成他们的激活。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p8"
-          },
-          "glossary": [
-            {
-              "term": "训犬师",
-              "glossary_id": "EXS-HANDLER",
-              "text": "训犬师"
-            }
-          ]
-        },
-        {
-          "id": "exs-attack-pattern",
-          "name_zh": "攻击模式",
-          "name_en": "Attack Pattern",
-          "text": "第一转折点的战略计划。本场战斗中，为一名己方强征小队·R-VR 赛博獒犬特工选择以下两个攻击模式：\n• 激进：它的近战武器拥有「毫不留情」武器规则。\n• 迅捷：它的移动属性增加 2\"。\n• 防御：它的豁免属性提升 1 点。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p8"
-          },
-          "glossary": [
-            {
-              "term": "攻击模式",
-              "glossary_id": "EXS-ATTACK-PATTERN",
-              "text": "攻击模式"
-            },
-            {
-              "term": "毫不留情",
-              "glossary_id": "EXS-RELENTLESS",
-              "text": "毫不留情"
-            }
-          ]
-        },
-        {
-          "id": "exs-r-vr-command",
-          "name_zh": "R-VR 指令",
-          "name_en": "R-VR Command",
-          "timing": "0AP",
-          "text": "选择一名己方强征小队·R-VR 赛博獒犬特工并更改其中一个攻击模式。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p8"
-          },
-          "glossary": [
-            {
-              "term": "R-VR 指令",
-              "glossary_id": "EXS-R-VR-COMMAND",
-              "text": "R-VR 指令"
-            }
-          ]
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "束犬大师"
-      ],
-      "art": "art-leashmaster.jpeg",
-      "official_card_image": "card-leashmaster.jpg",
-      "fullbody": "fullbody-leashmaster.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p8"
-      }
-    },
-    {
-      "id": "cyber-mastiff",
-      "name_zh": "R-VR 赛博獒犬",
-      "name_en": "R-VR Cyber-Mastiff",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 25,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "mechanical-bite",
-          "name_zh": "机械撕咬",
-          "name_en": "Mechanical bite",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "3/5",
-              "rules": [
-                {
-                  "term": "致命5+",
-                  "glossary_id": "KT-WE-010",
-                  "text": "致命 5+"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-beast",
-          "name_zh": "野兽",
-          "name_en": "Beast",
-          "text": "此特工不能执行除了扣押、冲锋、冲刺、后撤、近战、戒备、转移、拾取标识和放置标识以外的任何行动。此特工不能使用任何不在其数据卡上的武器。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p9"
-          }
-        },
-        {
-          "id": "exs-apprehend",
-          "name_zh": "扣押",
-          "name_en": "Apprehend",
-          "timing": "0AP",
-          "text": "选择位于该特工控制范围内的一名敌方特工。直到那名敌方特工不再位于此特工的控制范围内为止，或者直到此特工再次执行本行动前（以先满足的条件为准），那名敌方特工所有武器的命中属性降低 1 点（这个效果不会与受创效果叠加）；此外，那名敌方特工不能执行后撤行动。\n◆除非有一名敌方特工位于此特工的控制范围内，否则此特工不能执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p9"
-          },
-          "glossary": [
-            {
-              "term": "扣押",
-              "glossary_id": "EXS-APPREHEND",
-              "text": "扣押"
-            }
-          ]
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "R-VR 赛博獒犬"
-      ],
-      "art": "art-cyber-mastiff.jpeg",
-      "official_card_image": "card-cyber-mastiff.jpg",
-      "fullbody": "fullbody-cyber-mastiff.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p9"
-      }
-    },
-    {
-      "id": "malocator",
-      "name_zh": "定迹者",
-      "name_en": "Arbites Malocator",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-acute-focus",
-          "name_zh": "极度专注",
-          "name_en": "Acute Focus",
-          "text": "此特工的每次激活期间限一次，此特工执行拾取标识、放置标识、核实扫描或任务行动时可以少消耗 1AP。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p9"
-          }
-        },
-        {
-          "id": "exs-veriscant",
-          "name_zh": "核实扫描",
-          "name_en": "Veriscant",
-          "timing": "1AP",
-          "text": "选择一名对此特工可见的敌方特工。直到此特工的下一次激活开始、直到此特工被残废、或直到此特工再次执行本行动（以先满足的条件为准），每当一名己方强征小队·特工对那名敌方特工射击、近战或反击时，那名己方特工的武器拥有「致命 5+」和「严重」武器规则；如果该武器已经拥有该武器规则，那么它也拥有「致命 5+」武器规则。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p9"
-          },
-          "glossary": [
-            {
-              "term": "核实扫描",
-              "glossary_id": "EXS-VERISCANT",
-              "text": "核实扫描"
-            }
-          ]
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "定迹者"
-      ],
-      "art": "art-malocator.jpeg",
-      "official_card_image": "card-malocator.jpg",
-      "fullbody": "fullbody-malocator.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p9"
-      }
-    },
-    {
-      "id": "marksman",
-      "name_zh": "神枪手",
-      "name_en": "Arbites Marksman",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "executioner-shotgun",
-          "name_zh": "处刑者霰弹枪",
-          "name_en": "Executioner shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "隐匿",
-              "atk": 4,
-              "hit": "2+",
-              "dmg": "4/0",
-              "rules": [
-                {
-                  "term": "毁灭4",
-                  "glossary_id": "KT-WE-007",
-                  "text": "毁灭 4"
-                },
-                {
-                  "term": "重型",
-                  "glossary_id": "KT-WE-008",
-                  "text": "重型"
-                },
-                {
-                  "term": "安静",
-                  "glossary_id": "KT-WE-020",
-                  "text": "安静"
-                },
-                {
-                  "term": "隐匿位置",
-                  "glossary_id": "EXS-CONCEALED-POSITION",
-                  "text": "隐匿位置*"
-                }
-              ]
-            },
-            {
-              "label": "移动",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4"
-            },
-            {
-              "label": "静止",
-              "atk": 4,
-              "hit": "2+",
-              "dmg": "4/0",
-              "rules": [
-                {
-                  "term": "毁灭4",
-                  "glossary_id": "KT-WE-007",
-                  "text": "毁灭 4"
-                },
-                {
-                  "term": "重型",
-                  "glossary_id": "KT-WE-008",
-                  "text": "重型"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-concealed-position",
-          "name_zh": "隐匿位置",
-          "name_en": "Concealed Position",
-          "text": "此特工只有在战斗中第一次执行射击行动时才可以使用本武器。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p10"
-          }
-        },
-        {
-          "id": "exs-optics",
-          "name_zh": "瞄准镜",
-          "name_en": "Optics",
-          "timing": "1AP",
-          "text": "直到此特工下一次激活开始：\n• 处刑者霰弹枪的隐匿和静止数据拥有「致命 5+」武器规则。\n• 每当此特工使用处刑者霰弹枪射击时，敌方特工不能拥有遮挡。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p10"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "神枪手"
-      ],
-      "art": "art-marksman.jpeg",
-      "official_card_image": "card-marksman.jpg",
-      "fullbody": "fullbody-marksman.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p10"
-      }
-    },
-    {
-      "id": "revelatum",
-      "name_zh": "启示者",
-      "name_en": "Arbites Revelatum",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "scoped-shotpistol",
-          "name_zh": "带瞄准镜的霰弹手枪",
-          "name_en": "Scoped shotpistol",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "3/3",
-              "range": "8\"",
-              "rules": [
-                {
-                  "term": "致命5+",
-                  "glossary_id": "KT-WE-010",
-                  "text": "致命 5+"
-                }
-              ]
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "3/3"
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-first-in-the-field",
-          "name_zh": "率先入场",
-          "name_en": "First in the Field",
-          "text": "第一转折点的战略计划。如果此特工完全位于您的降落区内，此特工可以立即执行一次无消耗的转移行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p10"
-          }
-        },
-        {
-          "id": "exs-spot",
-          "name_zh": "侦测",
-          "name_en": "Spot",
-          "timing": "1AP",
-          "text": "选择一名对此特工可见且位于其 8\" 内的敌方特工。直到此转折点结束，每当一名己方强征小队·特工对那名敌方特工射击时，您可以使用此效果。若使用：\n• 那名己方特工的远程武器拥有「追踪轻型」武器规则。\n• 那名敌方特工不能拥有遮挡。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p10"
-          },
-          "glossary": [
-            {
-              "term": "侦测",
-              "glossary_id": "EXS-SPOT",
-              "text": "侦测"
-            }
-          ]
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "启示者"
-      ],
-      "art": "art-revelatum.jpeg",
-      "official_card_image": "card-revelatum.jpg",
-      "fullbody": "fullbody-revelatum.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p10"
-      }
-    },
-    {
-      "id": "subductor",
-      "name_zh": "冲覆者",
-      "name_en": "Arbites Subductor",
-      "role": "trooper",
-      "repeatable": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "3+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "shotpistol",
-          "name_zh": "霰弹手枪",
-          "name_en": "Shotpistol",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "3/3",
-              "range": "8\""
-            }
-          ]
-        },
-        {
-          "id": "shock-maul-and-assault-shield",
-          "name_zh": "震荡棰与突击盾",
-          "name_en": "Shock maul & assault shield",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 4,
-              "hit": "4+",
-              "dmg": "4/4",
-              "rules": [
-                {
-                  "term": "震荡",
-                  "glossary_id": "KT-WE-019",
-                  "text": "震荡"
-                },
-                {
-                  "term": "镇压",
-                  "glossary_id": "EXS-REPRESS",
-                  "text": "镇压*"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-stubborn-subjugator",
-          "name_zh": "顽固镇压者",
-          "name_en": "Stubborn Subjugator",
-          "text": "您可以忽略任何对此特工近战武器命中属性的修正效果。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p11"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "冲覆者"
-      ],
-      "art": "art-subductor.jpeg",
-      "official_card_image": "card-subductor.jpg",
-      "fullbody": "fullbody-subductor.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p11"
-      }
-    },
-    {
-      "id": "vigilant",
-      "name_zh": "警戒者",
-      "name_en": "Arbites Vigilant",
-      "role": "trooper",
-      "repeatable": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-close-quarters-vigilance",
-          "name_zh": "近距离警戒",
-          "name_en": "Close Quarters Vigilance",
-          "text": "此特工可以在位于敌方特工的控制范围内时执行射击行动（不能执行戒备行动），前提是此特工在该激活期间未曾执行过冲锋行动，此特工在它的反应期间也可以执行上述行动。请注意，这不会限制此特工在进行射击行动之后再执行冲锋行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p11"
-          }
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "警戒者"
-      ],
-      "art": "art-vigilant.jpeg",
-      "official_card_image": "card-vigilant.jpg",
-      "fullbody": "fullbody-vigilant.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p11"
-      }
-    },
-    {
-      "id": "vox-signifier",
-      "name_zh": "辨音者",
-      "name_en": "Arbites Vox-Signifier",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 28,
-      "stats": {
-        "apl": 2,
-        "move": "6\"",
-        "save": "4+",
-        "wounds": 8
-      },
-      "weapons": [
-        {
-          "id": "combat-shotgun",
-          "name_zh": "战斗霰弹枪",
-          "name_en": "Combat shotgun",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "近距离",
-              "atk": 4,
-              "hit": "3+",
-              "dmg": "4/4",
-              "range": "6\""
-            },
-            {
-              "label": "远距离",
-              "atk": 4,
-              "hit": "5+",
-              "dmg": "2/2"
-            }
-          ]
-        },
-        {
-          "id": "repression-baton",
-          "name_zh": "镇压短棍",
-          "name_en": "Repression baton",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 3,
-              "hit": "4+",
-              "dmg": "2/3"
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "id": "exs-signal",
-          "name_zh": "传讯",
-          "name_en": "Signal",
-          "timing": "1AP",
-          "text": "支援。选择对此特工可见的另一名己方强征小队·特工。直到被选择特工的下一次激活结束，其 APL 属性增加 1 点。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
-          "source": {
-            "kind": "rule",
-            "ref": "zh:p11"
-          },
-          "glossary": [
-            {
-              "term": "支援",
-              "glossary_id": "EXS-SUPPORT",
-              "text": "支援"
-            }
-          ]
-        }
-      ],
-      "keywords": [
-        "强征小队",
-        "帝国",
-        "法务部",
-        "辨音者"
-      ],
-      "art": "art-vox-signifier.jpeg",
-      "official_card_image": "card-vox-signifier.jpg",
-      "fullbody": "fullbody-vox-signifier.webp",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p11"
-      }
-    }
+ "schema_version": "0.1",
+ "meta": {
+  "slug": "exaction-squad",
+  "name_zh": "强征小队",
+  "name_en": "Exaction Squad",
+  "subtitle_zh": "法务部执行部队",
+  "faction_group": "帝国",
+  "prototype": [
+   "搜索与摧毁",
+   "安全保护"
   ],
-  "faction_rules": [
-    {
-      "id": "exs-marked-for-justice",
-      "name_zh": "标记审判",
-      "name_en": "Marked for Justice",
-      "text": "战略计划。选择一名敌方特工作为本转折点中您的标记。每当一名己方强征小队·特工对您标记的特工射击、近战或反击时，那名己方特工的武器拥有「重击」武器规则。每当您标记的特工被残废时，您可以选择一名新的敌方特工作为本转折点中您的标记（并且在该转折点期间可以多次进行此操作）。",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p2"
-      },
-      "glossary": [
-        {
-          "term": "标记审判",
-          "glossary_id": "EXS-MARKED-FOR-JUSTICE",
-          "text": "标记审判"
-        },
-        {
-          "term": "重击",
-          "glossary_id": "EXS-PUNISHING",
-          "text": "重击"
-        }
-      ]
-    },
-    {
-      "id": "exs-repress",
-      "name_zh": "镇压",
-      "name_en": "Repress",
-      "text": "本杀戮小队规则中的一些武器拥有「镇压」武器规则，具体如下。\n*镇压：每当此特工使用本武器时：\n• 您的每一次格挡可以被用来抵挡两次未结算的成功（而不是一次）。\n• 如果此特工在反击，您先结算第一枚攻击骰（也就是防守方先结算，而不是攻击方）。",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p2"
-      },
-      "glossary": [
-        {
-          "term": "镇压",
-          "glossary_id": "EXS-REPRESS",
-          "text": "镇压"
-        }
-      ]
-    },
-    {
-      "id": "exs-ruthless-efficiency",
-      "name_zh": "无情效率",
-      "name_en": "Ruthless Efficiency",
-      "text": "每当一名己方强征小队·特工射击（破片和穿甲手雷除外），且您正在选择有效目标时，您可以使用本规则。若使用，位于敌方特工的控制范围内其他己方强征小队·特工不会阻止您将该敌方特工选为有效目标。",
-      "source": {
-        "kind": "rule",
-        "ref": "zh:p2"
-      },
-      "glossary": [
-        {
-          "term": "无情效率",
-          "glossary_id": "EXS-RUTHLESS-EFFICIENCY",
-          "text": "无情效率"
-        }
-      ]
-    }
+  "version_zh": {
+   "label": "v11.0",
+   "updated": "2026-01-30"
+  },
+  "version_en": {
+   "label": "2026-10-28",
+   "updated": "2026-10-28"
+  },
+  "base_keywords": [
+   "强征小队",
+   "帝国",
+   "法务部"
   ],
-  "tactics": [],
-  "ploys": {
-    "strategic": [
-      {
-        "id": "exs-strat-guilt-reveals-itself",
-        "name_zh": "罪恶自我揭示",
-        "name_en": "Guilt Reveals Itself",
-        "cp": "1CP",
-        "text": "每当您为一名己方强征小队·特工选择有效目标时，位于那名己方特工 4\" 内的所有敌方特工无法拥有掩护（而不是 2\"）。虽然这能够让上述特工成为有效目标（假设他们可见），但并不会移除他们的任何掩护豁免（若有），除非己方强征小队·特工位于那名特工的 2\" 内（即遵守正常的掩护规则）。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p4"
-        },
-        "glossary": [
-          {
-            "term": "掩护",
-            "glossary_id": "KT-CORE-078",
-            "text": "掩护"
-          },
-          {
-            "term": "有效目标",
-            "glossary_id": "KT-CORE-080",
-            "text": "有效目标"
-          }
-        ],
-        "plain": "这回合己方选目标时，4 英寸内的敌人不能拥有掩护，持隐匿命令的敌人也可能被你点名。比如对面一个敌人躲在 3 英寸外的掩体后本来打不到，开了之后就能选中他；但只是让他失去掩护，他掷防御骰时照样能留掩护豁免（除非你的特工在他 2 英寸内）。"
-      },
-      {
-        "id": "exs-strat-inviolate-jurisdiction",
-        "name_zh": "不可侵犯的权威",
-        "name_en": "Inviolate Jurisdiction",
-        "cp": "1CP",
-        "text": "每当一名特工对位于一枚目标标识或一名敌方特工 2\" 内的一名己方强征小队·特工射击时，您可以重掷一枚您的防御骰。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p4"
-        },
-        "plain": "这回合己方特工在目标标识或敌人 2 英寸内被射击时，你可以重掷一颗防御骰。比如惩戒者站在目标标识旁 1 英寸守点被打，就把掷得最差的那颗防御骰重掷，守点更稳。"
-      },
-      {
-        "id": "exs-strat-dispense-justice",
-        "name_zh": "施予正义",
-        "name_en": "Dispense Justice",
-        "cp": "1CP",
-        "text": "每当一名己方强征小队·特工近战或反击时，如果那名特工在本次激活期间它的移动没有超过其移动属性，或者此时是他的反应，则他的近战武器拥有「无休」武器规则。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p4"
-        },
-        "glossary": [
-          {
-            "term": "无休",
-            "glossary_id": "KT-WE-006",
-            "text": "无休"
-          }
-        ],
-        "plain": "这回合己方特工近战或反击时，只要本激活移动没超过移动属性（或是在反击），近战武器就带「无休」，能重掷任意数量的同点数攻击骰。比如冲覆者本激活只走 4 英寸就接敌，近战打空的 1 可以全部重掷；但若是冲锋跑了 8 英寸再砍，就没有这个加成。"
-      },
-      {
-        "id": "exs-strat-terminal-decree",
-        "name_zh": "最终判决",
-        "name_en": "Terminal Decree",
-        "cp": "1CP",
-        "text": "每当一名己方强征小队·特工对一名位于其 6\" 内的敌方特工射击时，或每当一名己方强征小队·炮手特工射击时，那名己方特工的远程武器拥有「平衡」武器规则。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p4"
-        },
-        "glossary": [
-          {
-            "term": "平衡",
-            "glossary_id": "KT-WE-003",
-            "text": "平衡"
-          }
-        ],
-        "plain": "这回合己方特工射击 6 英寸内的敌人、或炮手射击时，远程武器带「平衡」，能重掷一颗攻击骰。比如炮手用重机枪打 20 英寸外的目标也能重掷；普通特工则要把敌人放近到 6 英寸内才享受。"
-      }
-    ],
-    "firefight": [
-      {
-        "id": "exs-ff-long-arm-of-emperors-law",
-        "name_zh": "帝皇律法的长臂",
-        "name_en": "Long Arm of the Emperor's Law",
-        "cp": "1CP",
-        "when": "在一名己方强征小队·特工执行射击行动、且您选择了一件拥有「范围 X」武器规则的武器时（破片和穿甲手雷除外）",
-        "text": "在一名己方强征小队·特工执行射击行动时，且您选择了一件拥有「范围 X」武器规则的武器（破片和穿甲手雷除外），使用本交战计谋。直到本行动结束，X 增加 3\"。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p5"
-        },
-        "glossary": [
-          {
-            "term": "范围x",
-            "glossary_id": "KT-WE-014",
-            "text": "范围 X"
-          }
-        ],
-        "plain": "己方特工射击、并且选了带「范围 X」的武器时用：本行动内 X 增加 3 英寸。比如警戒者用范围 6 英寸的战斗霰弹枪，开计谋后范围视为 9 英寸，原本 7～9 英寸外打不到的敌人也能打。"
-      },
-      {
-        "id": "exs-ff-exact-punishment",
-        "name_zh": "实行制裁",
-        "name_en": "Exact Punishment",
-        "cp": "1CP",
-        "when": "在一名敌方特工对位于他 6\" 内的己方强征小队·特工射击或近战后，且那名己方特工没有因此而残废时",
-        "text": "在一名敌方特工对位于他 6\" 内的一名己方强征小队·特工射击或近战后，且那名己方特工没有因此而残废，使用本交战计谋。那名己方特工可以立即执行一次无消耗的射击行动或一次无消耗的近战行动，但在这次行动期间，其他敌方特工不能被选为有效目标或近战对象（但处理「爆炸」武器规则时，次要目标依然能被选为目标）。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p5"
-        },
-        "plain": "敌方射击或近战你的特工、且没把他打倒时用：他立刻免费再射一枪或砍一刀，但这次只能打那个敌人（「爆炸」的次要目标照常结算）。比如敌人远距离射警戒者没打残，警戒者立刻免费回敬一枪。"
-      },
-      {
-        "id": "exs-ff-brutal-backup",
-        "name_zh": "残暴支援",
-        "name_en": "Brutal Backup",
-        "cp": "1CP",
-        "when": "在一名己方强征小队·特工的激活期间，在他执行一次行动之前或者之后",
-        "text": "在一名己方强征小队·特工的激活期间，在它执行行动之前或之后，使用本交战计谋。选择一名位于那名己方特工控制范围内的敌方特工，另一名己方强征小队·特工可以立即执行一次无消耗的近战行动，但只能以那名敌方特工作为近战对象。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p5"
-        },
-        "plain": "己方特工激活中（行动前后）用：选一名在他控制范围内的敌人，另一名己方特工立刻免费近战这个敌人。比如惩戒者贴住敌人后，冲覆者免费补刀；注意官方 FAQ：本激活已经近战过的特工不能再用它打第二次。"
-      },
-      {
-        "id": "exs-ff-execution-order",
-        "name_zh": "处刑命令",
-        "name_en": "Execution Order",
-        "cp": "1CP",
-        "when": "在一名敌方特工执行任务行动（破拆和操作舱门除外）时；或在交战阶段结束时，选择一名控制一枚目标标识的敌方特工",
-        "text": "在一名敌方特工执行一次任务行动（破拆和操作舱门除外）时，使用本交战计谋。或者，在交战阶段结束时选择一名控制一枚目标标识的敌方特工，使用本交战计谋。\n在上述任意情况中，当您的对手下一次将要激活那名敌方特工时，您可以打断那次激活，并激活一名就绪的己方强征小队·特工。若如此做，在那次激活期间，那名己方特工必须对那名敌方特工近战或射击，并且直到完成上述条件前，不能对其他敌方特工近战或射击（如果无法做到，取消那名己方特工的激活）。\n在完成那名己方特工的激活后，继续那名敌方特工的激活（若可能）。直到那名敌方特工被激活或残废前，您无法再次使用本交战计谋。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p5"
-        },
-        "plain": "敌人做任务行动（破拆和操作舱门除外）、或交战阶段结束时敌人占着目标标识时用：等对手下次激活那名敌人，你可以插队先激活一名就绪特工，且该特工必须先射或近战那名敌人。比如敌人在目标标识上做任务，你开计谋后抢在他激活前先手干掉他，然后对手才继续那次激活；被对手规则挡住打不到时，官方 FAQ 说这次激活不算取消。"
-      }
-    ]
-  },
-  "equipment": {
-    "faction": [
-      {
-        "id": "exs-eq-manacles",
-        "name_zh": "镣铐",
-        "name_en": "Manacles",
-        "limit": "每场每选项一次",
-        "text": "每当一名位于己方强征小队·特工控制范围内的敌方特工将要执行后撤行动时，如果那名己方特工的控制范围内没有其他敌方特工，那么您可以使用本规则。若使用，掷两枚 D6，但如果那名敌方特工的耐伤属性大于那名己方特工，改为掷一枚 D6。如果任何掷骰结果为 4+，那名敌方特工不能在那次激活或反应期间执行该行动（该行动不会消耗 AP），并且您不能在这个转折点中再次使用这个规则。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p3"
-        }
-      },
-      {
-        "id": "exs-eq-strobing-lumen",
-        "name_zh": "频闪磷光灯",
-        "name_en": "Strobing Phosphor-Lumen",
-        "limit": "每场每选项一次",
-        "text": "每当一名敌方特工对位于他 2\" 内的己方强征小队·特工射击、近战或反击时，您的对手不能重掷他结果为 1 的攻击骰。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p3"
-        }
-      },
-      {
-        "id": "exs-eq-special-issue-shells",
-        "name_zh": "特殊弹药",
-        "name_en": "Special Issue Shells",
-        "limit": "每场每选项一次（效果每个转折点限两次）",
-        "text": "每个转折点限两次，当一名己方强征小队·特工执行射击行动时，且您选择了战斗霰弹枪、处刑者霰弹枪、带瞄准镜的霰弹手枪或霰弹手枪，则您可以使用本规则。若使用，选择以下一个武器规则，该武器获得此规则，直到该行动结束：\n• 集中。\n• 穿刺 1，但是只有在目标的豁免属性为 3+ 或更佳时才有效。\n• 洪流 1\"，但是您选择的次要目标不能超过一个。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p3"
-        },
-        "glossary": [
-          {
-            "term": "集中",
-            "glossary_id": "KT-WE-017",
-            "text": "集中"
-          },
-          {
-            "term": "穿刺1",
-            "glossary_id": "KT-WE-012",
-            "text": "穿刺 1"
-          },
-          {
-            "term": "洪流1\"",
-            "glossary_id": "KT-WE-022",
-            "text": "洪流 1\""
-          }
-        ]
-      },
-      {
-        "id": "exs-eq-reinforced-mirror-visor",
-        "name_zh": "加固目镜",
-        "name_en": "Reinforced Mirror-Visor",
-        "limit": "每场每选项一次",
-        "text": "您可以忽略任何对己方强征小队·特工的 APL 属性的修正，并且他们不会受敌方特工「震荡」武器规则的影响。",
-        "source": {
-          "kind": "rule",
-          "ref": "zh:p3"
-        }
-      }
-    ],
-    "common": [
-      {
-        "id": "common-ammo",
-        "name_zh": "1× 弹药储备",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-razor",
-        "name_zh": "1× 铁丝网",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-comms",
-        "name_zh": "1× 通讯装置",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-mine",
-        "name_zh": "1× 地雷",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-light-cover",
-        "name_zh": "2× 轻型掩体",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-heavy-cover",
-        "name_zh": "1× 重型掩体",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-ladder",
-        "name_zh": "2× 爬梯",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-movable",
-        "name_zh": "1× 可移动掩体",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-grenade-smoke",
-        "name_zh": "功能型手雷：2 枚烟雾",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-grenade-shock",
-        "name_zh": "功能型手雷：2 枚震荡",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-grenade-mixed",
-        "name_zh": "功能型手雷：1 枚烟雾 + 1 枚震荡",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-frag",
-        "name_zh": "爆破型手雷：2 枚破片",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-krak",
-        "name_zh": "爆破型手雷：2 枚穿甲",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-frag-krak",
-        "name_zh": "爆破型手雷：1 枚破片 + 1 枚穿甲",
-        "limit": "每场每选项一次"
-      },
-      {
-        "id": "common-demo",
-        "name_zh": "破拆炸药",
-        "limit": "每场每选项一次"
-      }
-    ]
-  },
-  "errata": [
-    {
-      "version": "v11.0",
-      "date": "2026-01-30",
-      "kind": "update",
-      "text": "v11.0 版本说明：26.1 勘误；更新了 25 年 10 月的 WCW 更新（紫色）；更新严重；更新洪流；更新 25 年 5 月的 1.2 更新；更新 25 年 3 月的 1.1 更新；更新 24 年 11 月的 1.0（无实际更新）；修正队长数据串行问题；启示者数据遗漏问题。",
-      "affected": [
-        "meta.version_zh"
-      ],
-      "source": {
-        "kind": "update",
-        "ref": "zh:p1"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "封面颜色说明：绿色字体为校对者为方便玩家理解额外补充的说明（如有质疑，无视即可）；红色字体为官方 FAQ；紫色为 WCW/版本更新。",
-      "affected": [
-        "封面说明"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p1"
-      }
-    },
-    {
-      "version": "26.1 勘误",
-      "kind": "official_faq",
-      "text": "镣铐：最后一句加上使用限制——「并且您不能在这个转折点中再次使用这个规则」。英文版（en:p8）正文同样含此限制。",
-      "affected": [
-        "exs-eq-manacles"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "zh:p3"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "镣铐：GW 翻译把「两枚 D6」错写成「2D6」；且比较的是「耐伤属性」（Wounds stat），不是剩余耐伤。英文原文为「roll two D6, or one D6 if that enemy operative has a higher Wounds stat」。",
-      "affected": [
-        "exs-eq-manacles"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p3"
-      }
-    },
-    {
-      "version": "WCW 更新",
-      "kind": "update",
-      "text": "特殊弹药：改为「每个转折点限两次」（英文 en:p9「Up to twice per turning point」）；新增「集中」选项，并把「穿刺 1」「洪流 1\"」列入可选项。",
-      "affected": [
-        "exs-eq-special-issue-shells"
-      ],
-      "source": {
-        "kind": "update",
-        "ref": "zh:p3"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "加固目镜：中文的「您可以忽略」表示这是可选项——玩家可以选择让哪些 APL 修正生效（例如正向修正），并非强制忽略全部修正。",
-      "affected": [
-        "exs-eq-reinforced-mirror-visor"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p3"
-      }
-    },
-    {
-      "version": "1.1 FAQ",
-      "kind": "official_faq",
-      "text": "罪恶自我揭示：如果对手的规则说它不能被选为有效目标（如远行者猎手的各就各位、追踪、制高点地形等，优先于 2\" 内的例外），本计谋会把该 2\" 例外改为 4\"（英文 en:p12 同一问答答 Yes）。",
-      "affected": [
-        "exs-strat-guilt-reveals-itself"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "zh:p4"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "施予正义：「移动没有超过其移动属性」指移动实际花费的距离（包括因取整花费的距离）；超过移动属性的场景即冲锋 +2\"。",
-      "affected": [
-        "exs-strat-dispense-justice"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p4"
-      }
-    },
-    {
-      "version": "1.2 更新",
-      "kind": "update",
-      "text": "处刑命令：澄清触发打断的时机——是在「您对手下一次将要激活那名敌方特工」时打断（英文 en:p8「the next time your opponent would activate that enemy operative」），而不是已经激活之后。",
-      "affected": [
-        "exs-ff-execution-order"
-      ],
-      "source": {
-        "kind": "update",
-        "ref": "zh:p5"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "处刑命令：GW 曾把「交战阶段（Firefight phase）」错译成「交战行动」；本行动作「在交战阶段结束时」使用。",
-      "affected": [
-        "exs-ff-execution-order"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p5"
-      }
-    },
-    {
-      "version": "1.1 更新",
-      "kind": "update",
-      "text": "医务兵：澄清细节——特工不会残废、剩 1 点耐伤，且「那次行动期间不会被残废」；该次行动之后才可立即执行无消耗冲刺；不能用在本特工自身被残废时，也不能是射击行动且本特工为主要/次要目标时。",
-      "affected": [
-        "exs-medic"
-      ],
-      "source": {
-        "kind": "update",
-        "ref": "zh:p7"
-      }
-    },
-    {
-      "version": "26.1 勘误",
-      "kind": "official_faq",
-      "text": "攻击模式：由「选择以下一个攻击模式」改为「选择以下两个攻击模式」（英文 en:p2「Select two of the following attack patterns」）。R-VR 指令相应改为「更改其中一个攻击模式」（英文 en:p11 更新日志同）。",
-      "affected": [
-        "exs-attack-pattern",
-        "exs-r-vr-command"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "zh:p8"
-      }
-    },
-    {
-      "version": "26.1 勘误",
-      "kind": "official_faq",
-      "text": "榴弹发射器：面板更新——攻击由 4 改为 5、伤害由 4/6 改为 4/5（英文 en:p3 卡面与 en:p11 更新日志「Atk stat changed to '5'. Dmg stats changed to '4/5'」一致）。汉化版 p8 的官方中文卡图仍是旧面板，同页顶部另贴了修正后的卡头。",
-      "affected": [
-        "gunner",
-        "grenade-launcher"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "zh:p8"
-      }
-    },
-    {
-      "version": "1.2 更新 / WCW",
-      "kind": "update",
-      "text": "核实扫描：澄清「致命 5+」的叠加——获得严重时也会同时获得致命 5+（汉化版紫色 WCW 更新把「和致命 5+」写入正文）；英文 en:p11 更新日志补一句「若武器已拥有该武器规则，则它也拥有致命 5+ 武器规则」。",
-      "affected": [
-        "exs-veriscant"
-      ],
-      "source": {
-        "kind": "update",
-        "ref": "zh:p9"
-      }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "核实扫描：GW 的官方中文卡面译作「拥有『严重』武器规则；如果武器已经拥有本规则，则改为拥有『致命 5+』武器规则」，语义有歧义。按 GW 英文原文（en:p3/en:p11）：目标武器同时获得「致命 5+」与「严重」；若已拥有该规则，则也拥有「致命 5+」。即已有「严重」的武器不会「改成」只有致命 5+，而是两者都有。",
-      "affected": [
-        "exs-veriscant"
-      ],
-      "source": {
-        "kind": "translator_note",
-        "ref": "zh:p9"
-      }
-    },
-    {
-      "version": "26.1 勘误",
-      "kind": "official_faq",
-      "text": "侦测：删除「支援」词条；增加「敌方特工须位于其 8\" 内」的限制；删除「己方特工须位于其 3\" 内」的限制。英文新版卡面（en:p3）与汉化版正文一致。",
-      "affected": [
-        "exs-spot"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "zh:p10"
-      }
-    },
-    {
-      "version": "OCTOBER ’26 勘误",
-      "kind": "official_faq",
-      "text": "处刑命令（官方英文 2026-10 勘误）：第一段第一句改为「当敌方特工执行任务行动（破拆和操作舱门除外）时」，即在排除「操作舱门」之外新增排除「破拆（Breach）」。英文 en:p8 卡面已同步。",
-      "affected": [
-        "exs-ff-execution-order"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "en:p10"
-      }
-    },
-    {
-      "version": "官方问答",
-      "kind": "official_faq",
-      "text": "处刑命令：若己方特工试图射击/近战处刑命令指定的敌方特工，但被对手规则阻止（如净化者 Confessor 的 Commanding Declamation、见习修女的 Blinding Aura），该次激活不会被取消——按「已满足处刑命令要求」继续完成激活。",
-      "affected": [
-        "exs-ff-execution-order"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "en:p12"
-      }
-    },
-    {
-      "version": "官方问答",
-      "kind": "official_faq",
-      "text": "残暴支援：束犬大师与 R-VR 赛博獒犬因训犬师规则同时激活时，不能用本计谋选择「本激活中已经近战过的特工」再打一次（答：No）。",
-      "affected": [
-        "exs-ff-brutal-backup"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "en:p12"
-      }
-    },
-    {
-      "version": "官方问答",
-      "kind": "official_faq",
-      "text": "标记审判：若本次行动一次射击多个目标（如爆炸/洪流）期间标记被残废，新的标记在该行动结束、残废特工移出后才选择。",
-      "affected": [
-        "exs-marked-for-justice"
-      ],
-      "source": {
-        "kind": "official_faq",
-        "ref": "en:p12"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "督法者近战数值：汉化版 p6 的官方中文卡图把两把近战武器的数值写反——「镇压短棍」印成 4/3+/4/4、「统御之棰与突击盾」印成 3/3+/2/3；英文 en:p1 为「Dominator maul & assault shield」4/3+/4/4（致命 5+、震荡、镇压）、「Repression baton」3/3+/2/3。汉化版同页顶部另贴了修正卡头（raw/zhimg/p06_x48），与英文一致，本数据按英文。",
-      "affected": [
-        "proctor-exactant",
-        "repression-baton",
-        "dominator-maul-and-assault-shield"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p1"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "炮手榴弹发射器：汉化版 p8 的官方中文卡图为旧面板「4/4+/4/6」，英文 en:p3 为 5/4+/4/5（26.1 勘误后）。汉化版同页顶部另贴了修正卡头（raw/zhimg/p08_x60），本数据按英文。",
-      "affected": [
-        "gunner",
-        "grenade-launcher"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p3"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "攻击模式 / R-VR 指令：汉化版 p8 的官方中文卡图仍是旧文案「选择以下一个攻击模式」「更改其攻击模式」；英文 en:p2/en:p11 为「Select two of the following attack patterns」「change one of its attack patterns」。汉化版正文已按 26.1 勘误改正，本数据按英文。",
-      "affected": [
-        "exs-attack-pattern",
-        "exs-r-vr-command"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p2"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "核实扫描：汉化版 p9 的官方中文卡图作「拥有『严重』武器规则；如果武器已经拥有本规则，则改为拥有『致命 5+』武器规则」；英文 en:p3 为「weapons have the Lethal 5+ and Severe weapon rules; if the weapon already has that weapon rule, it also has the Lethal 5+ weapon rule」。旧中文漏掉了第一句的「致命 5+」，并把「also has」误译成「改为」。本数据按英文（两者都有）。",
-      "affected": [
-        "exs-veriscant"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p3"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "侦测：汉化版 p10 的官方中文卡图（旧印刷）仍带「支援」词条与「位于该特工 3\" 的己方特工」限制，且未要求敌方特工在 8\" 内；英文 en:p3 现行为「无 SUPPORT、敌方特工须可见且在 8\" 内、己方特工无 3\" 限制」。汉化版正文已按 26.1 勘误改正，本数据按英文。",
-      "affected": [
-        "exs-spot"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p3"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "启示者带瞄准镜的霰弹手枪：汉化版 p10 的官方中文卡图「远距离」一行数值整行空缺（只印了「-」）；英文 en:p3 为「Scoped shotpistol (long range) 4/3+/3/3」。汉化版同页顶部另贴了修正卡头（raw/zhimg/p10_x74），本数据按英文。",
-      "affected": [
-        "revelatum",
-        "scoped-shotpistol"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p3"
-      }
-    },
-    {
-      "version": "en 对照（留档待确认）",
-      "kind": "en_diff",
-      "text": "侦测的英文更新日志自相矛盾：en:p11「PREVIOUS ERRATAS」把该行动的新版文字记作仍含「SUPPORT.」与「operative within 3\" of this operative」，但 en:p3 卡面正文已经既无 SUPPORT 也无 3\" 限制。汉化版 v11.0 的 26.1 勘误（删除支援、去除 3\" 限制）与 en:p3 卡面一致。本数据按 en:p3 卡面处理，更新日志差异留档待确认。",
-      "affected": [
-        "exs-spot"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p11"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "束犬大师武器表：英文 en:p11 更新日志记为新增「Shotpistol」；汉化版 p8 的官方中文卡图已含「霰弹手枪」4/4+/3/3，与英文 en:p2 一致，无实际差异（留档说明汉化版领先于该条更新日志）。",
-      "affected": [
-        "leashmaster",
-        "shotpistol"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p11"
-      }
-    },
-    {
-      "version": "en 对照",
-      "kind": "en_diff",
-      "text": "处刑命令：汉化版 v11.0（2026-01-30）早于英文 OCTOBER ’26 勘误，正文只写「任务行动（操作舱门除外）」，缺少「破拆（Breach）」；英文 en:p8 为「(excluding Breach and Operate Hatch)」。本数据按英文补上「Breach」，并保留此差异。",
-      "affected": [
-        "exs-ff-execution-order"
-      ],
-      "source": {
-        "kind": "en_check",
-        "ref": "en:p8"
-      }
-    }
-  ],
-  "sources": {
-    "zh": {
-      "file": "强征小队 官中修订版 v11.0 .pdf",
-      "pdf_pages": 12,
-      "sha256": "a1eae0bda58cd7cda02696aef31c159767825f236178e1796b161ccf17f15d32",
-      "version": "v11.0（26.1 勘误；25.10 WCW；25.05 1.2；25.03 1.1；24.11 1.0；PDF 创建 2026-01-30）"
-    },
-    "en": {
-      "file": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
-      "pdf_pages": 16,
-      "sha256": "93dff6825b9ace6b44da58c9445e8ae24bef408831069c34dc828f34fb0a71e1",
-      "version": "2026-10-28（含 OCTOBER ’26 勘误与 PREVIOUS RULES COMMENTARIES）"
-    },
-    "core_rules": {
-      "file": "中文AI精校KT总规纯文字版本.md",
-      "version": "v0.1 核验草案（2026-10-15）"
-    },
-    "app_shots": [],
-    "extracted_at": "2026-12-03",
-    "extractor": "tools/extract_team.py + tools/extract_fullbody.py（自动归属 0 张，已逐张看图手工命名）+ AI 人工精校"
-  },
-  "features": {
-    "equipment": {
-      "slots": 4,
-      "pool": [
-        "faction",
-        "common"
-      ],
-      "note": "专属与通用装备混合，合计任选 4 项；同一选项每场每局限选一次（阵营装备每项也只能选一次）。"
-    },
-    "modules": [
-      "exaction-watch"
-    ]
+  "notes": "本数据包以官方英文版 2026-10-28（含 OCTOBER '26 勘误）为最高依据，中文文本基于汉化版 v11.0 精校润色。汉化版 p6–p11 的官方中文卡图是旧印刷，三处与英文新版冲突（督法者两把近战武器数值互换、炮手榴弹发射器旧面板、启示者带瞄准镜霰弹手枪远距离行空缺），汉化版已在同页贴出修正卡头（raw/zhimg/p06_x48、p08_x60、p10_x74），本数据取英文值并全部写入 errata（kind=en_diff）。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081（计谋通常 1CP）显示。卡面标题为「裁决官◯◯」（Arbites 前缀），规则正文用简称，本数据统一用简称。本队独特机制（标记审判之标记、R-VR 攻击模式 3 选 2、天鹰使节标识）用 features.modules + 专属模块 exaction-watch 表达。zh 12 页 / en 16 页，均含文字层与外链图片，已逐张看图核对卡面。 本页英文来源为本机GW官方PDF快照（），不是当前线上版本保证；规则证据缺少en_check字段的正文/计谋/能力当前按待核处理。",
+  "rule_review": {
+   "status": "pending_current_gw",
+   "checked_at": "2026-12-03",
+   "note": "指定本地GW英文PDF快照用于逐条核对；未证明其为当前官网/App最新活文档。发布前需再核下载页/FAQ。"
   }
+ },
+ "selection": {
+  "composition": {
+   "leaders": 1,
+   "troopers": 10,
+   "note": "1 名强征小队·督法者特工（两种武装任选其一）+ 10 名强征小队·特工（从列表中选择）。除炮手、冲覆者、警戒者外每名特工只能编入一次；炮手最多 2 名（每名装备选项必须不同），冲覆者最多 4 名。"
+  },
+  "option_groups": [
+   {
+    "targets": [
+     "proctor-exactant"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "督法者 · 武装二选一",
+    "choices": [
+     [
+      "combat-shotgun",
+      "repression-baton"
+     ],
+     [
+      "shotpistol",
+      "dominator-maul-and-assault-shield"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "gunner"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "炮手 · 武器三选一（同名炮手不能重复同一选项）",
+    "choices": [
+     [
+      "grenade-launcher",
+      "repression-baton"
+     ],
+     [
+      "heavy-stubber",
+      "repression-baton"
+     ],
+     [
+      "webber",
+      "repression-baton"
+     ]
+    ]
+   }
+  ],
+  "restrictions": [
+   {
+    "kind": "unique_team",
+    "text": "除炮手、冲覆者、警戒者外，此列表中的每一名特工只能被纳入您的杀戮小队一次。",
+    "operatives": [
+     "proctor-exactant",
+     "castigator",
+     "chirurgant",
+     "leashmaster",
+     "cyber-mastiff",
+     "malocator",
+     "marksman",
+     "revelatum",
+     "vox-signifier"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "repeatable",
+    "text": "炮手可重复编入，但最多 2 名，且每名炮手的装备选项必须不同（榴弹发射器 / 重机枪 / 捕网枪 三选一，不能重复同一把）。",
+    "operatives": [
+     "gunner"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "repeatable",
+    "text": "冲覆者可重复编入，最多 4 名。",
+    "operatives": [
+     "subductor"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "repeatable",
+    "text": "警戒者可重复编入（规则未给单独上限，受 10 名队员总数限制）。",
+    "operatives": [
+     "vigilant"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "other",
+    "text": "本队无子阵营/印记选择，也没有「战团战术」式的首要/次要战术；阵营资源类机制为「标记审判」的敌方标记（每转折点 1 个，可换）与督法者的天鹰使节标识。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p2"
+    }
+   }
+  ]
+ },
+ "operatives": [
+  {
+   "id": "proctor-exactant",
+   "name_zh": "督法者",
+   "name_en": "Arbites Proctor-Exactant",
+   "role": "leader",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 9
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "2+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "shotpistol",
+     "name_zh": "霰弹手枪",
+     "name_en": "Shotpistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/3",
+       "range": "8\""
+      }
+     ]
+    },
+    {
+     "id": "dominator-maul-and-assault-shield",
+     "name_zh": "统御之棰与突击盾",
+     "name_en": "Dominator maul & assault shield",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "震荡",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "镇压",
+         "glossary_id": "EXS-REPRESS",
+         "text": "镇压*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "3+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-assault-shield",
+     "name_zh": "突击盾",
+     "name_en": "Assault Shield",
+     "text": "如果该特工装备有统御之棰与突击盾，那么其豁免属性为 3+。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p6"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p6",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-nuncio-aquila",
+     "name_zh": "天鹰使节",
+     "name_en": "Nuncio-aquila",
+     "text": "• 每当一名敌方特工位于己方天鹰使节标识 3\" 内时（如果该标识不位于杀戮区，则每当敌方特工位于该单位 3\" 内时），那名敌方特工在执行拾取标识或任务行动时必须多消耗 1AP。\n• 在判断对标识的控制权时，如果有至少一名争夺标识的敌方特工位于己方天鹰使节标识 3\" 内（如果标识不位于杀戮区，则是敌方特工位于该特工 3\" 内），那么将争夺标识的敌方特工的 APL 属性总和视为比原本要低 1 点。请注意，这并非对 APL 属性的修正，因此任何修正效果将与本规则的效果叠加。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p6"
+     },
+     "glossary": [
+      {
+       "term": "天鹰使节标识",
+       "glossary_id": "EXS-NUNCIO",
+       "text": "天鹰使节标识"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p6",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-deploy-nuncio-aquila",
+     "name_zh": "部署天鹰使节",
+     "name_en": "Deploy Nuncio-aquila",
+     "timing": "0AP",
+     "text": "如果天鹰使节标识不位于杀戮区内，那么将其部署在该特工水平 6\" 内的位置；若是其他情况，将己方天鹰使节标识水平移动最多 6\"。如果该特工被移出杀戮区，那么将己方天鹰使节标识移出杀戮区。\n◆该特工不能在敌方特工的控制范围内执行本行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p6"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p6",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "队长",
+    "督法者"
+   ],
+   "art": "art-proctor-exactant.jpeg",
+   "official_card_image": "card-proctor-exactant.jpg",
+   "fullbody": "fullbody-proctor-exactant.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p6"
+   }
+  },
+  {
+   "id": "castigator",
+   "name_zh": "惩戒者",
+   "name_en": "Arbites Castigator",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "excruciator-maul",
+     "name_zh": "拷打者之锤",
+     "name_en": "Excruciator maul",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "5/5",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "震荡",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-engendered-focus",
+     "name_zh": "专心致志",
+     "name_en": "Engendered Focus",
+     "text": "您可以忽略任何对此特工属性的修正（包括武器属性，但豁免属性除外）。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-zealous-dedication",
+     "name_zh": "狂热奉献",
+     "name_en": "Zealous Dedication",
+     "text": "每当一枚攻击骰对此特工造成 3 点或更多伤害时，掷一枚 D6：若结果为 5+，将这次造成的伤害减少 1 点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-castigators-arrest",
+     "name_zh": "惩戒者的逮捕",
+     "name_en": "Castigator's Arrest",
+     "text": "每当一名敌方特工位于此特工的控制范围内时，如果没有其他敌方特工位于此特工的控制范围内，那名敌方特工不能执行后撤行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "惩戒者"
+   ],
+   "art": "art-castigator.jpeg",
+   "official_card_image": "card-castigator.jpg",
+   "fullbody": "fullbody-castigator.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p7"
+   }
+  },
+  {
+   "id": "chirurgant",
+   "name_zh": "外科医生",
+   "name_en": "Arbites Chirurgant",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-medic",
+     "name_zh": "医务兵！",
+     "name_en": "Medic!",
+     "text": "在每个转折点中，第一次有位于此特工 3\" 内且他可见的另一名己方强征小队·特工将被残废而从杀戮区移除，且此特工或另一名特工都不位于敌方特工的控制范围内时，您可以使用此规则。若使用，那名己方特工不会残废且剩余 1 点耐伤，并且在那次行动期间不会被残废。在那次行动之后，那名己方特工可以立即执行一次无消耗的冲刺行动，但必须位于此特工的控制范围内结束该移动。这两名特工在各自下一次激活结束前，他们的 APL 属性减 1。如果此规则使用于那名特工的激活中，则该激活结束。如果此特工被残废，或者这是一次射击行动且此特工是主要或次要目标，则您不能使用此规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     },
+     "glossary": [
+      {
+       "term": "医务兵！",
+       "glossary_id": "EXS-MEDIC",
+       "text": "医务兵！"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-medikit",
+     "name_zh": "医疗包",
+     "name_en": "Medikit",
+     "timing": "1AP",
+     "text": "选择位于此特工控制范围内的一名己方强征小队·特工恢复最多 2D3 点失去的耐伤。使用对象不能是在同一个转折点中「医务兵！」规则的使用对象。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "医疗",
+    "外科医生"
+   ],
+   "art": "art-chirurgant.jpeg",
+   "official_card_image": "card-chirurgant.jpg",
+   "fullbody": "fullbody-chirurgant.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p7"
+   }
+  },
+  {
+   "id": "gunner",
+   "name_zh": "炮手",
+   "name_en": "Arbites Gunner",
+   "role": "trooper",
+   "repeatable": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "grenade-launcher",
+     "name_zh": "榴弹发射器",
+     "name_en": "Grenade launcher",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "4+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "heavy-stubber",
+     "name_zh": "重机枪",
+     "name_en": "Heavy stubber",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "集中",
+       "atk": 5,
+       "hit": "4+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "重型（仅限冲刺）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限冲刺）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      },
+      {
+       "label": "扫射",
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "重型（仅限冲刺）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限冲刺）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "洪流1\"",
+         "glossary_id": "KT-WE-022",
+         "text": "洪流 1\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "webber",
+     "name_zh": "捕网枪",
+     "name_en": "Webber",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "range": "12\"",
+       "rules": [
+        {
+         "term": "严重",
+         "glossary_id": "EXS-SEVERE",
+         "text": "严重",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "晕眩",
+         "glossary_id": "KT-WE-021",
+         "text": "眩晕",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "炮手"
+   ],
+   "art": "art-gunner.jpeg",
+   "official_card_image": "card-gunner.jpg",
+   "fullbody": "fullbody-gunner.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "id": "leashmaster",
+   "name_zh": "束犬大师",
+   "name_en": "Arbites Leashmaster",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "shotpistol",
+     "name_zh": "霰弹手枪",
+     "name_en": "Shotpistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "3/3",
+       "range": "8\""
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-handler",
+     "name_zh": "训犬师",
+     "name_en": "Handler",
+     "text": "每当此特工被激活时，您可以在同时激活一名就绪的己方强征小队·R-VR 赛博獒犬特工。按照任意行动顺序，一个行动、一个行动地完成他们的激活。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     },
+     "glossary": [
+      {
+       "term": "训犬师",
+       "glossary_id": "EXS-HANDLER",
+       "text": "训犬师"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-attack-pattern",
+     "name_zh": "攻击模式",
+     "name_en": "Attack Pattern",
+     "text": "第一转折点的战略计划。本场战斗中，为一名己方强征小队·R-VR 赛博獒犬特工选择以下两个攻击模式：\n• 激进：它的近战武器拥有「毫不留情」武器规则。\n• 迅捷：它的移动属性增加 2\"。\n• 防御：它的豁免属性提升 1 点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     },
+     "glossary": [
+      {
+       "term": "攻击模式",
+       "glossary_id": "EXS-ATTACK-PATTERN",
+       "text": "攻击模式"
+      },
+      {
+       "term": "毫不留情",
+       "glossary_id": "EXS-RELENTLESS",
+       "text": "毫不留情"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-r-vr-command",
+     "name_zh": "R-VR 指令",
+     "name_en": "R-VR Command",
+     "timing": "0AP",
+     "text": "选择一名己方强征小队·R-VR 赛博獒犬特工并更改其中一个攻击模式。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     },
+     "glossary": [
+      {
+       "term": "R-VR 指令",
+       "glossary_id": "EXS-R-VR-COMMAND",
+       "text": "R-VR 指令"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "束犬大师"
+   ],
+   "art": "art-leashmaster.jpeg",
+   "official_card_image": "card-leashmaster.jpg",
+   "fullbody": "fullbody-leashmaster.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "id": "cyber-mastiff",
+   "name_zh": "R-VR 赛博獒犬",
+   "name_en": "R-VR Cyber-Mastiff",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 25,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "mechanical-bite",
+     "name_zh": "机械撕咬",
+     "name_en": "Mechanical bite",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "3/5",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-beast",
+     "name_zh": "野兽",
+     "name_en": "Beast",
+     "text": "此特工不能执行除了扣押、冲锋、冲刺、后撤、近战、戒备、转移、拾取标识和放置标识以外的任何行动。此特工不能使用任何不在其数据卡上的武器。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-apprehend",
+     "name_zh": "扣押",
+     "name_en": "Apprehend",
+     "timing": "0AP",
+     "text": "选择位于该特工控制范围内的一名敌方特工。直到那名敌方特工不再位于此特工的控制范围内为止，或者直到此特工再次执行本行动前（以先满足的条件为准），那名敌方特工所有武器的命中属性降低 1 点（这个效果不会与受创效果叠加）；此外，那名敌方特工不能执行后撤行动。\n◆除非有一名敌方特工位于此特工的控制范围内，否则此特工不能执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     },
+     "glossary": [
+      {
+       "term": "扣押",
+       "glossary_id": "EXS-APPREHEND",
+       "text": "扣押"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "R-VR 赛博獒犬"
+   ],
+   "art": "art-cyber-mastiff.jpeg",
+   "official_card_image": "card-cyber-mastiff.jpg",
+   "fullbody": "fullbody-cyber-mastiff.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "id": "malocator",
+   "name_zh": "定迹者",
+   "name_en": "Arbites Malocator",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-acute-focus",
+     "name_zh": "极度专注",
+     "name_en": "Acute Focus",
+     "text": "此特工的每次激活期间限一次，此特工执行拾取标识、放置标识、核实扫描或任务行动时可以少消耗 1AP。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-veriscant",
+     "name_zh": "核实扫描",
+     "name_en": "Veriscant",
+     "timing": "1AP",
+     "text": "选择一名对此特工可见的敌方特工。直到此特工的下一次激活开始、直到此特工被残废、或直到此特工再次执行本行动（以先满足的条件为准），每当一名己方强征小队·特工对那名敌方特工射击、近战或反击时，那名己方特工的武器拥有「致命 5+」和「严重」武器规则；如果该武器已经拥有该武器规则，那么它也拥有「致命 5+」武器规则。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     },
+     "glossary": [
+      {
+       "term": "核实扫描",
+       "glossary_id": "EXS-VERISCANT",
+       "text": "核实扫描"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "定迹者"
+   ],
+   "art": "art-malocator.jpeg",
+   "official_card_image": "card-malocator.jpg",
+   "fullbody": "fullbody-malocator.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "id": "marksman",
+   "name_zh": "神枪手",
+   "name_en": "Arbites Marksman",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "executioner-shotgun",
+     "name_zh": "处刑者霰弹枪",
+     "name_en": "Executioner shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "隐匿",
+       "atk": 4,
+       "hit": "2+",
+       "dmg": "4/0",
+       "rules": [
+        {
+         "term": "毁灭4",
+         "glossary_id": "KT-WE-007",
+         "text": "毁灭 4",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "重型",
+         "glossary_id": "KT-WE-008",
+         "text": "重型",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "隐匿位置",
+         "glossary_id": "EXS-CONCEALED-POSITION",
+         "text": "隐匿位置*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      },
+      {
+       "label": "移动",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4"
+      },
+      {
+       "label": "静止",
+       "atk": 4,
+       "hit": "2+",
+       "dmg": "4/0",
+       "rules": [
+        {
+         "term": "毁灭4",
+         "glossary_id": "KT-WE-007",
+         "text": "毁灭 4",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "重型",
+         "glossary_id": "KT-WE-008",
+         "text": "重型",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-concealed-position",
+     "name_zh": "隐匿位置",
+     "name_en": "Concealed Position",
+     "text": "此特工只有在战斗中第一次执行射击行动时才可以使用本武器。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p10"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p10",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-optics",
+     "name_zh": "瞄准镜",
+     "name_en": "Optics",
+     "timing": "1AP",
+     "text": "直到此特工下一次激活开始：\n• 处刑者霰弹枪的隐匿和静止数据拥有「致命 5+」武器规则。\n• 每当此特工使用处刑者霰弹枪射击时，敌方特工不能拥有遮挡。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p10"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p10",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "神枪手"
+   ],
+   "art": "art-marksman.jpeg",
+   "official_card_image": "card-marksman.jpg",
+   "fullbody": "fullbody-marksman.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p10"
+   }
+  },
+  {
+   "id": "revelatum",
+   "name_zh": "启示者",
+   "name_en": "Arbites Revelatum",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "scoped-shotpistol",
+     "name_zh": "带瞄准镜的霰弹手枪",
+     "name_en": "Scoped shotpistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/3",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/3"
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-first-in-the-field",
+     "name_zh": "率先入场",
+     "name_en": "First in the Field",
+     "text": "第一转折点的战略计划。如果此特工完全位于您的降落区内，此特工可以立即执行一次无消耗的转移行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p10"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p10",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    },
+    {
+     "id": "exs-spot",
+     "name_zh": "侦测",
+     "name_en": "Spot",
+     "timing": "1AP",
+     "text": "选择一名对此特工可见且位于其 8\" 内的敌方特工。直到此转折点结束，每当一名己方强征小队·特工对那名敌方特工射击时，您可以使用此效果。若使用：\n• 那名己方特工的远程武器拥有「追踪轻型」武器规则。\n• 那名敌方特工不能拥有遮挡。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p10"
+     },
+     "glossary": [
+      {
+       "term": "侦测",
+       "glossary_id": "EXS-SPOT",
+       "text": "侦测"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p10",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "启示者"
+   ],
+   "art": "art-revelatum.jpeg",
+   "official_card_image": "card-revelatum.jpg",
+   "fullbody": "fullbody-revelatum.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p10"
+   }
+  },
+  {
+   "id": "subductor",
+   "name_zh": "冲覆者",
+   "name_en": "Arbites Subductor",
+   "role": "trooper",
+   "repeatable": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "shotpistol",
+     "name_zh": "霰弹手枪",
+     "name_en": "Shotpistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "3/3",
+       "range": "8\""
+      }
+     ]
+    },
+    {
+     "id": "shock-maul-and-assault-shield",
+     "name_zh": "震荡棰与突击盾",
+     "name_en": "Shock maul & assault shield",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "4+",
+       "dmg": "4/4",
+       "rules": [
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "震荡",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        },
+        {
+         "term": "镇压",
+         "glossary_id": "EXS-REPRESS",
+         "text": "镇压*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-stubborn-subjugator",
+     "name_zh": "顽固镇压者",
+     "name_en": "Stubborn Subjugator",
+     "text": "您可以忽略任何对此特工近战武器命中属性的修正效果。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p11"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p11",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "冲覆者"
+   ],
+   "art": "art-subductor.jpeg",
+   "official_card_image": "card-subductor.jpg",
+   "fullbody": "fullbody-subductor.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p11"
+   }
+  },
+  {
+   "id": "vigilant",
+   "name_zh": "警戒者",
+   "name_en": "Arbites Vigilant",
+   "role": "trooper",
+   "repeatable": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-close-quarters-vigilance",
+     "name_zh": "近距离警戒",
+     "name_en": "Close Quarters Vigilance",
+     "text": "此特工可以在位于敌方特工的控制范围内时执行射击行动（不能执行戒备行动），前提是此特工在该激活期间未曾执行过冲锋行动，此特工在它的反应期间也可以执行上述行动。请注意，这不会限制此特工在进行射击行动之后再执行冲锋行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p11"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p11",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "警戒者"
+   ],
+   "art": "art-vigilant.jpeg",
+   "official_card_image": "card-vigilant.jpg",
+   "fullbody": "fullbody-vigilant.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p11"
+   }
+  },
+  {
+   "id": "vox-signifier",
+   "name_zh": "辨音者",
+   "name_en": "Arbites Vox-Signifier",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 28,
+   "stats": {
+    "apl": 2,
+    "move": "6\"",
+    "save": "4+",
+    "wounds": 8
+   },
+   "weapons": [
+    {
+     "id": "combat-shotgun",
+     "name_zh": "战斗霰弹枪",
+     "name_en": "Combat shotgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "近距离",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/4",
+       "range": "6\""
+      },
+      {
+       "label": "远距离",
+       "atk": 4,
+       "hit": "5+",
+       "dmg": "2/2"
+      }
+     ]
+    },
+    {
+     "id": "repression-baton",
+     "name_zh": "镇压短棍",
+     "name_en": "Repression baton",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 3,
+       "hit": "4+",
+       "dmg": "2/3"
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "exs-signal",
+     "name_zh": "传讯",
+     "name_en": "Signal",
+     "timing": "1AP",
+     "text": "支援。选择对此特工可见的另一名己方强征小队·特工。直到被选择特工的下一次激活结束，其 APL 属性增加 1 点。\n◆此特工不能在位于敌方特工的控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p11"
+     },
+     "glossary": [
+      {
+       "term": "支援",
+       "glossary_id": "EXS-SUPPORT",
+       "text": "支援"
+      }
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p11",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
+    }
+   ],
+   "keywords": [
+    "强征小队",
+    "帝国",
+    "法务部",
+    "辨音者"
+   ],
+   "art": "art-vox-signifier.jpeg",
+   "official_card_image": "card-vox-signifier.jpg",
+   "fullbody": "fullbody-vox-signifier.webp",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p11"
+   }
+  }
+ ],
+ "faction_rules": [
+  {
+   "id": "exs-marked-for-justice",
+   "name_zh": "标记审判",
+   "name_en": "Marked for Justice",
+   "text": "战略计划。选择一名敌方特工作为本转折点中您的标记。每当一名己方强征小队·特工对您标记的特工射击、近战或反击时，那名己方特工的武器拥有「重击」武器规则。每当您标记的特工被残废时，您可以选择一名新的敌方特工作为本转折点中您的标记（并且在该转折点期间可以多次进行此操作）。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   },
+   "glossary": [
+    {
+     "term": "标记审判",
+     "glossary_id": "EXS-MARKED-FOR-JUSTICE",
+     "text": "标记审判"
+    },
+    {
+     "term": "重击",
+     "glossary_id": "EXS-PUNISHING",
+     "text": "重击"
+    }
+   ],
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
+   }
+  },
+  {
+   "id": "exs-repress",
+   "name_zh": "镇压",
+   "name_en": "Repress",
+   "text": "本杀戮小队规则中的一些武器拥有「镇压」武器规则，具体如下。\n*镇压：每当此特工使用本武器时：\n• 您的每一次格挡可以被用来抵挡两次未结算的成功（而不是一次）。\n• 如果此特工在反击，您先结算第一枚攻击骰（也就是防守方先结算，而不是攻击方）。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   },
+   "glossary": [
+    {
+     "term": "镇压",
+     "glossary_id": "EXS-REPRESS",
+     "text": "镇压"
+    }
+   ],
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
+   }
+  },
+  {
+   "id": "exs-ruthless-efficiency",
+   "name_zh": "无情效率",
+   "name_en": "Ruthless Efficiency",
+   "text": "每当一名己方强征小队·特工射击（破片和穿甲手雷除外），且您正在选择有效目标时，您可以使用本规则。若使用，位于敌方特工的控制范围内其他己方强征小队·特工不会阻止您将该敌方特工选为有效目标。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   },
+   "glossary": [
+    {
+     "term": "无情效率",
+     "glossary_id": "EXS-RUTHLESS-EFFICIENCY",
+     "text": "无情效率"
+    }
+   ],
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
+   }
+  }
+ ],
+ "tactics": [],
+ "ploys": {
+  "strategic": [
+   {
+    "id": "exs-strat-guilt-reveals-itself",
+    "name_zh": "罪恶自我揭示",
+    "name_en": "Guilt Reveals Itself",
+    "cp": "1CP",
+    "text": "每当您为一名己方强征小队·特工选择有效目标时，位于那名己方特工 4\" 内的所有敌方特工无法拥有掩护（而不是 2\"）。虽然这能够让上述特工成为有效目标（假设他们可见），但并不会移除他们的任何掩护豁免（若有），除非己方强征小队·特工位于那名特工的 2\" 内（即遵守正常的掩护规则）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    },
+    "glossary": [
+     {
+      "term": "掩护",
+      "glossary_id": "KT-CORE-078",
+      "text": "掩护"
+     },
+     {
+      "term": "有效目标",
+      "glossary_id": "KT-CORE-080",
+      "text": "有效目标"
+     }
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-strat-inviolate-jurisdiction",
+    "name_zh": "不可侵犯的权威",
+    "name_en": "Inviolate Jurisdiction",
+    "cp": "1CP",
+    "text": "每当一名特工对位于一枚目标标识或一名敌方特工 2\" 内的一名己方强征小队·特工射击时，您可以重掷一枚您的防御骰。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-strat-dispense-justice",
+    "name_zh": "施予正义",
+    "name_en": "Dispense Justice",
+    "cp": "1CP",
+    "text": "每当一名己方强征小队·特工近战或反击时，如果那名特工在本次激活期间它的移动没有超过其移动属性，或者此时是他的反应，则他的近战武器拥有「无休」武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    },
+    "glossary": [
+     {
+      "term": "无休",
+      "glossary_id": "KT-WE-006",
+      "text": "无休"
+     }
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-strat-terminal-decree",
+    "name_zh": "最终判决",
+    "name_en": "Terminal Decree",
+    "cp": "1CP",
+    "text": "每当一名己方强征小队·特工对一名位于其 6\" 内的敌方特工射击时，或每当一名己方强征小队·炮手特工射击时，那名己方特工的远程武器拥有「平衡」武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    },
+    "glossary": [
+     {
+      "term": "平衡",
+      "glossary_id": "KT-WE-003",
+      "text": "平衡"
+     }
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   }
+  ],
+  "firefight": [
+   {
+    "id": "exs-ff-long-arm-of-emperors-law",
+    "name_zh": "帝皇律法的长臂",
+    "name_en": "Long Arm of the Emperor's Law",
+    "cp": "1CP",
+    "when": "在一名己方强征小队·特工执行射击行动、且您选择了一件拥有「范围 X」武器规则的武器时（破片和穿甲手雷除外）",
+    "text": "在一名己方强征小队·特工执行射击行动时，且您选择了一件拥有「范围 X」武器规则的武器（破片和穿甲手雷除外），使用本交战计谋。直到本行动结束，X 增加 3\"。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "glossary": [
+     {
+      "term": "范围x",
+      "glossary_id": "KT-WE-014",
+      "text": "范围 X"
+     }
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-ff-exact-punishment",
+    "name_zh": "实行制裁",
+    "name_en": "Exact Punishment",
+    "cp": "1CP",
+    "when": "在一名敌方特工对位于他 6\" 内的己方强征小队·特工射击或近战后，且那名己方特工没有因此而残废时",
+    "text": "在一名敌方特工对位于他 6\" 内的一名己方强征小队·特工射击或近战后，且那名己方特工没有因此而残废，使用本交战计谋。那名己方特工可以立即执行一次无消耗的射击行动或一次无消耗的近战行动，但在这次行动期间，其他敌方特工不能被选为有效目标或近战对象（但处理「爆炸」武器规则时，次要目标依然能被选为目标）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-ff-brutal-backup",
+    "name_zh": "残暴支援",
+    "name_en": "Brutal Backup",
+    "cp": "1CP",
+    "when": "在一名己方强征小队·特工的激活期间，在他执行一次行动之前或者之后",
+    "text": "在一名己方强征小队·特工的激活期间，在它执行行动之前或之后，使用本交战计谋。选择一名位于那名己方特工控制范围内的敌方特工，另一名己方强征小队·特工可以立即执行一次无消耗的近战行动，但只能以那名敌方特工作为近战对象。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-ff-execution-order",
+    "name_zh": "处刑命令",
+    "name_en": "Execution Order",
+    "cp": "1CP",
+    "when": "在一名敌方特工执行任务行动（破拆和操作舱门除外）时；或在交战阶段结束时，选择一名控制一枚目标标识的敌方特工",
+    "text": "在一名敌方特工执行一次任务行动（破拆和操作舱门除外）时，使用本交战计谋。或者，在交战阶段结束时选择一名控制一枚目标标识的敌方特工，使用本交战计谋。\n在上述任意情况中，当您的对手下一次将要激活那名敌方特工时，您可以打断那次激活，并激活一名就绪的己方强征小队·特工。若如此做，在那次激活期间，那名己方特工必须对那名敌方特工近战或射击，并且直到完成上述条件前，不能对其他敌方特工近战或射击（如果无法做到，取消那名己方特工的激活）。\n在完成那名己方特工的激活后，继续那名敌方特工的激活（若可能）。直到那名敌方特工被激活或残废前，您无法再次使用本交战计谋。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   }
+  ]
+ },
+ "equipment": {
+  "faction": [
+   {
+    "id": "exs-eq-manacles",
+    "name_zh": "镣铐",
+    "name_en": "Manacles",
+    "limit": "每场每选项一次",
+    "text": "每当一名位于己方强征小队·特工控制范围内的敌方特工将要执行后撤行动时，如果那名己方特工的控制范围内没有其他敌方特工，那么您可以使用本规则。若使用，掷两枚 D6，但如果那名敌方特工的耐伤属性大于那名己方特工，改为掷一枚 D6。如果任何掷骰结果为 4+，那名敌方特工不能在那次激活或反应期间执行该行动（该行动不会消耗 AP），并且您不能在这个转折点中再次使用这个规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p3"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p3",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-eq-strobing-lumen",
+    "name_zh": "频闪磷光灯",
+    "name_en": "Strobing Phosphor-Lumen",
+    "limit": "每场每选项一次",
+    "text": "每当一名敌方特工对位于他 2\" 内的己方强征小队·特工射击、近战或反击时，您的对手不能重掷他结果为 1 的攻击骰。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p3"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p3",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-eq-special-issue-shells",
+    "name_zh": "特殊弹药",
+    "name_en": "Special Issue Shells",
+    "limit": "每场每选项一次（效果每个转折点限两次）",
+    "text": "每个转折点限两次，当一名己方强征小队·特工执行射击行动时，且您选择了战斗霰弹枪、处刑者霰弹枪、带瞄准镜的霰弹手枪或霰弹手枪，则您可以使用本规则。若使用，选择以下一个武器规则，该武器获得此规则，直到该行动结束：\n• 集中。\n• 穿刺 1，但是只有在目标的豁免属性为 3+ 或更佳时才有效。\n• 洪流 1\"，但是您选择的次要目标不能超过一个。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p3"
+    },
+    "glossary": [
+     {
+      "term": "集中",
+      "glossary_id": "KT-WE-017",
+      "text": "集中"
+     },
+     {
+      "term": "穿刺1",
+      "glossary_id": "KT-WE-012",
+      "text": "穿刺 1"
+     },
+     {
+      "term": "洪流1\"",
+      "glossary_id": "KT-WE-022",
+      "text": "洪流 1\""
+     }
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p3",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   },
+   {
+    "id": "exs-eq-reinforced-mirror-visor",
+    "name_zh": "加固目镜",
+    "name_en": "Reinforced Mirror-Visor",
+    "limit": "每场每选项一次",
+    "text": "您可以忽略任何对己方强征小队·特工的 APL 属性的修正，并且他们不会受敌方特工「震荡」武器规则的影响。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p3"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p3",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
+   }
+  ],
+  "common": [
+   {
+    "id": "common-ammo",
+    "name_zh": "1× 弹药储备",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-razor",
+    "name_zh": "1× 铁丝网",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-comms",
+    "name_zh": "1× 通讯装置",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-mine",
+    "name_zh": "1× 地雷",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-light-cover",
+    "name_zh": "2× 轻型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-heavy-cover",
+    "name_zh": "1× 重型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-ladder",
+    "name_zh": "2× 爬梯",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-movable",
+    "name_zh": "1× 可移动掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-smoke",
+    "name_zh": "功能型手雷：2 枚烟雾",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-shock",
+    "name_zh": "功能型手雷：2 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-mixed",
+    "name_zh": "功能型手雷：1 枚烟雾 + 1 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag",
+    "name_zh": "爆破型手雷：2 枚破片",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-krak",
+    "name_zh": "爆破型手雷：2 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag-krak",
+    "name_zh": "爆破型手雷：1 枚破片 + 1 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-demo",
+    "name_zh": "破拆炸药",
+    "limit": "每场每选项一次"
+   }
+  ]
+ },
+ "errata": [
+  {
+   "version": "v11.0",
+   "date": "2026-01-30",
+   "kind": "update",
+   "text": "v11.0 版本说明：26.1 勘误；更新了 25 年 10 月的 WCW 更新（紫色）；更新严重；更新洪流；更新 25 年 5 月的 1.2 更新；更新 25 年 3 月的 1.1 更新；更新 24 年 11 月的 1.0（无实际更新）；修正队长数据串行问题；启示者数据遗漏问题。",
+   "affected": [
+    "meta.version_zh"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p1"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "封面颜色说明：绿色字体为校对者为方便玩家理解额外补充的说明（如有质疑，无视即可）；红色字体为官方 FAQ；紫色为 WCW/版本更新。",
+   "affected": [
+    "封面说明"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p1"
+   }
+  },
+  {
+   "version": "26.1 勘误",
+   "kind": "official_faq",
+   "text": "镣铐：最后一句加上使用限制——「并且您不能在这个转折点中再次使用这个规则」。英文版（en:p8）正文同样含此限制。",
+   "affected": [
+    "exs-eq-manacles"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p3"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "镣铐：GW 翻译把「两枚 D6」错写成「2D6」；且比较的是「耐伤属性」（Wounds stat），不是剩余耐伤。英文原文为「roll two D6, or one D6 if that enemy operative has a higher Wounds stat」。",
+   "affected": [
+    "exs-eq-manacles"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p3"
+   }
+  },
+  {
+   "version": "WCW 更新",
+   "kind": "update",
+   "text": "特殊弹药：改为「每个转折点限两次」（英文 en:p9「Up to twice per turning point」）；新增「集中」选项，并把「穿刺 1」「洪流 1\"」列入可选项。",
+   "affected": [
+    "exs-eq-special-issue-shells"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p3"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "加固目镜：中文的「您可以忽略」表示这是可选项——玩家可以选择让哪些 APL 修正生效（例如正向修正），并非强制忽略全部修正。",
+   "affected": [
+    "exs-eq-reinforced-mirror-visor"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p3"
+   }
+  },
+  {
+   "version": "1.1 FAQ",
+   "kind": "official_faq",
+   "text": "罪恶自我揭示：如果对手的规则说它不能被选为有效目标（如远行者猎手的各就各位、追踪、制高点地形等，优先于 2\" 内的例外），本计谋会把该 2\" 例外改为 4\"（英文 en:p12 同一问答答 Yes）。",
+   "affected": [
+    "exs-strat-guilt-reveals-itself"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p4"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "施予正义：「移动没有超过其移动属性」指移动实际花费的距离（包括因取整花费的距离）；超过移动属性的场景即冲锋 +2\"。",
+   "affected": [
+    "exs-strat-dispense-justice"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p4"
+   }
+  },
+  {
+   "version": "1.2 更新",
+   "kind": "update",
+   "text": "处刑命令：澄清触发打断的时机——是在「您对手下一次将要激活那名敌方特工」时打断（英文 en:p8「the next time your opponent would activate that enemy operative」），而不是已经激活之后。",
+   "affected": [
+    "exs-ff-execution-order"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "处刑命令：GW 曾把「交战阶段（Firefight phase）」错译成「交战行动」；本行动作「在交战阶段结束时」使用。",
+   "affected": [
+    "exs-ff-execution-order"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.1 更新",
+   "kind": "update",
+   "text": "医务兵：澄清细节——特工不会残废、剩 1 点耐伤，且「那次行动期间不会被残废」；该次行动之后才可立即执行无消耗冲刺；不能用在本特工自身被残废时，也不能是射击行动且本特工为主要/次要目标时。",
+   "affected": [
+    "exs-medic"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p7"
+   }
+  },
+  {
+   "version": "26.1 勘误",
+   "kind": "official_faq",
+   "text": "攻击模式：由「选择以下一个攻击模式」改为「选择以下两个攻击模式」（英文 en:p2「Select two of the following attack patterns」）。R-VR 指令相应改为「更改其中一个攻击模式」（英文 en:p11 更新日志同）。",
+   "affected": [
+    "exs-attack-pattern",
+    "exs-r-vr-command"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "26.1 勘误",
+   "kind": "official_faq",
+   "text": "榴弹发射器：面板更新——攻击由 4 改为 5、伤害由 4/6 改为 4/5（英文 en:p3 卡面与 en:p11 更新日志「Atk stat changed to '5'. Dmg stats changed to '4/5'」一致）。汉化版 p8 的官方中文卡图仍是旧面板，同页顶部另贴了修正后的卡头。",
+   "affected": [
+    "gunner",
+    "grenade-launcher"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "1.2 更新 / WCW",
+   "kind": "update",
+   "text": "核实扫描：澄清「致命 5+」的叠加——获得严重时也会同时获得致命 5+（汉化版紫色 WCW 更新把「和致命 5+」写入正文）；英文 en:p11 更新日志补一句「若武器已拥有该武器规则，则它也拥有致命 5+ 武器规则」。",
+   "affected": [
+    "exs-veriscant"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "核实扫描：GW 的官方中文卡面译作「拥有『严重』武器规则；如果武器已经拥有本规则，则改为拥有『致命 5+』武器规则」，语义有歧义。按 GW 英文原文（en:p3/en:p11）：目标武器同时获得「致命 5+」与「严重」；若已拥有该规则，则也拥有「致命 5+」。即已有「严重」的武器不会「改成」只有致命 5+，而是两者都有。",
+   "affected": [
+    "exs-veriscant"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "version": "26.1 勘误",
+   "kind": "official_faq",
+   "text": "侦测：删除「支援」词条；增加「敌方特工须位于其 8\" 内」的限制；删除「己方特工须位于其 3\" 内」的限制。英文新版卡面（en:p3）与汉化版正文一致。",
+   "affected": [
+    "exs-spot"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p10"
+   }
+  },
+  {
+   "version": "OCTOBER ’26 勘误",
+   "kind": "official_faq",
+   "text": "处刑命令（官方英文 2026-10 勘误）：第一段第一句改为「当敌方特工执行任务行动（破拆和操作舱门除外）时」，即在排除「操作舱门」之外新增排除「破拆（Breach）」。英文 en:p8 卡面已同步。",
+   "affected": [
+    "exs-ff-execution-order"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p10"
+   }
+  },
+  {
+   "version": "官方问答",
+   "kind": "official_faq",
+   "text": "处刑命令：若己方特工试图射击/近战处刑命令指定的敌方特工，但被对手规则阻止（如净化者 Confessor 的 Commanding Declamation、见习修女的 Blinding Aura），该次激活不会被取消——按「已满足处刑命令要求」继续完成激活。",
+   "affected": [
+    "exs-ff-execution-order"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p12"
+   }
+  },
+  {
+   "version": "官方问答",
+   "kind": "official_faq",
+   "text": "残暴支援：束犬大师与 R-VR 赛博獒犬因训犬师规则同时激活时，不能用本计谋选择「本激活中已经近战过的特工」再打一次（答：No）。",
+   "affected": [
+    "exs-ff-brutal-backup"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p12"
+   }
+  },
+  {
+   "version": "官方问答",
+   "kind": "official_faq",
+   "text": "标记审判：若本次行动一次射击多个目标（如爆炸/洪流）期间标记被残废，新的标记在该行动结束、残废特工移出后才选择。",
+   "affected": [
+    "exs-marked-for-justice"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p12"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "督法者近战数值：汉化版 p6 的官方中文卡图把两把近战武器的数值写反——「镇压短棍」印成 4/3+/4/4、「统御之棰与突击盾」印成 3/3+/2/3；英文 en:p1 为「Dominator maul & assault shield」4/3+/4/4（致命 5+、震荡、镇压）、「Repression baton」3/3+/2/3。汉化版同页顶部另贴了修正卡头（raw/zhimg/p06_x48），与英文一致，本数据按英文。",
+   "affected": [
+    "proctor-exactant",
+    "repression-baton",
+    "dominator-maul-and-assault-shield"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p1"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "炮手榴弹发射器：汉化版 p8 的官方中文卡图为旧面板「4/4+/4/6」，英文 en:p3 为 5/4+/4/5（26.1 勘误后）。汉化版同页顶部另贴了修正卡头（raw/zhimg/p08_x60），本数据按英文。",
+   "affected": [
+    "gunner",
+    "grenade-launcher"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "攻击模式 / R-VR 指令：汉化版 p8 的官方中文卡图仍是旧文案「选择以下一个攻击模式」「更改其攻击模式」；英文 en:p2/en:p11 为「Select two of the following attack patterns」「change one of its attack patterns」。汉化版正文已按 26.1 勘误改正，本数据按英文。",
+   "affected": [
+    "exs-attack-pattern",
+    "exs-r-vr-command"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p2"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "核实扫描：汉化版 p9 的官方中文卡图作「拥有『严重』武器规则；如果武器已经拥有本规则，则改为拥有『致命 5+』武器规则」；英文 en:p3 为「weapons have the Lethal 5+ and Severe weapon rules; if the weapon already has that weapon rule, it also has the Lethal 5+ weapon rule」。旧中文漏掉了第一句的「致命 5+」，并把「also has」误译成「改为」。本数据按英文（两者都有）。",
+   "affected": [
+    "exs-veriscant"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "侦测：汉化版 p10 的官方中文卡图（旧印刷）仍带「支援」词条与「位于该特工 3\" 的己方特工」限制，且未要求敌方特工在 8\" 内；英文 en:p3 现行为「无 SUPPORT、敌方特工须可见且在 8\" 内、己方特工无 3\" 限制」。汉化版正文已按 26.1 勘误改正，本数据按英文。",
+   "affected": [
+    "exs-spot"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "启示者带瞄准镜的霰弹手枪：汉化版 p10 的官方中文卡图「远距离」一行数值整行空缺（只印了「-」）；英文 en:p3 为「Scoped shotpistol (long range) 4/3+/3/3」。汉化版同页顶部另贴了修正卡头（raw/zhimg/p10_x74），本数据按英文。",
+   "affected": [
+    "revelatum",
+    "scoped-shotpistol"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "version": "en 对照（留档待确认）",
+   "kind": "en_diff",
+   "text": "侦测的英文更新日志自相矛盾：en:p11「PREVIOUS ERRATAS」把该行动的新版文字记作仍含「SUPPORT.」与「operative within 3\" of this operative」，但 en:p3 卡面正文已经既无 SUPPORT 也无 3\" 限制。汉化版 v11.0 的 26.1 勘误（删除支援、去除 3\" 限制）与 en:p3 卡面一致。本数据按 en:p3 卡面处理，更新日志差异留档待确认。",
+   "affected": [
+    "exs-spot"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p11"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "束犬大师武器表：英文 en:p11 更新日志记为新增「Shotpistol」；汉化版 p8 的官方中文卡图已含「霰弹手枪」4/4+/3/3，与英文 en:p2 一致，无实际差异（留档说明汉化版领先于该条更新日志）。",
+   "affected": [
+    "leashmaster",
+    "shotpistol"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p11"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "处刑命令：汉化版 v11.0（2026-01-30）早于英文 OCTOBER ’26 勘误，正文只写「任务行动（操作舱门除外）」，缺少「破拆（Breach）」；英文 en:p8 为「(excluding Breach and Operate Hatch)」。本数据按英文补上「Breach」，并保留此差异。",
+   "affected": [
+    "exs-ff-execution-order"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p8"
+   }
+  }
+ ],
+ "sources": {
+  "zh": {
+   "file": "强征小队 官中修订版 v11.0 .pdf",
+   "pdf_pages": 12,
+   "sha256": "a1eae0bda58cd7cda02696aef31c159767825f236178e1796b161ccf17f15d32",
+   "version": "v11.0（26.1 勘误；25.10 WCW；25.05 1.2；25.03 1.1；24.11 1.0；PDF 创建 2026-01-30）"
+  },
+  "en": {
+   "file": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+   "pdf_pages": 16,
+   "sha256": "93dff6825b9ace6b44da58c9445e8ae24bef408831069c34dc828f34fb0a71e1",
+   "version": "",
+   "authority": "gw_team_rule",
+   "checked_at": "2026-12-03",
+   "note": "本机已读取的GW官方英文PDF快照；不代表2026-12-01之后官网/APP未有更新。请发布前核对当前GW下载页。",
+   "status": "local_gw_snapshot_read",
+   "page_count": 16,
+   "checked_urls": [
+    "https://www.warhammer-community.com/en-gb/downloads/kill-team/"
+   ],
+   "live_current_verified": false,
+   "manifest_sha256": "93dff6825b9ace6b44da58c9445e8ae24bef408831069c34dc828f34fb0a71e1",
+   "manifest_version_excerpt": "",
+   "manifest_page_count": 16
+  },
+  "core_rules": {
+   "file": "中文AI精校KT总规纯文字版本.md",
+   "version": "v0.1 核验草案（2026-10-15）"
+  },
+  "app_shots": [],
+  "extracted_at": "2026-12-03",
+  "extractor": "tools/extract_team.py + tools/extract_fullbody.py（自动归属 0 张，已逐张看图手工命名）+ AI 人工精校"
+ },
+ "features": {
+  "equipment": {
+   "slots": 4,
+   "pool": [
+    "faction",
+    "common"
+   ],
+   "note": "专属与通用装备混合，合计任选 4 项；同一选项每场每局限选一次（阵营装备每项也只能选一次）。"
+  },
+  "modules": [
+   "exaction-watch"
+  ]
+ }
 }

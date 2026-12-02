@@ -23,7 +23,12 @@
    "混沌",
    "阿斯塔特叛军"
   ],
-  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主，数值逐张读中文卡图并与官方英文版卡面核对，两版一致。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。颜色语义：绿=校注（translator_note）、紫=WCW/版本更新（update）、红=官方FAQ/勘误（official_faq）。本队特色：混沌印记（5 选 1，每人可不同，邪火使徒不能选恐虐）——见 marks 与 features.marks。汉化版 v11.1 未收录英文版 2026-10 勘误，差异见 errata。"
+  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主，数值逐张读中文卡图并与官方英文版卡面核对，两版一致。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。颜色语义：绿=校注（translator_note）、紫=WCW/版本更新（update）、红=官方FAQ/勘误（official_faq）。本队特色：混沌印记（5 选 1，每人可不同，邪火使徒不能选恐虐）——见 marks 与 features.marks。汉化版 v11.1 未收录英文版 2026-10 勘误，差异见 errata。 本页英文来源为本机GW官方PDF快照（），不是当前线上版本保证；规则证据缺少en_check字段的正文/计谋/能力当前按待核处理。",
+  "rule_review": {
+   "status": "pending_current_gw",
+   "checked_at": "2026-12-03",
+   "note": "指定本地GW英文PDF快照用于逐条核对；未证明其为当前官网/App最新活文档。发布前需再核下载页/FAQ。"
+  }
  },
  "selection": {
   "composition": {
@@ -263,7 +268,14 @@
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -277,17 +289,38 @@
         {
          "term": "过热",
          "glossary_id": "KT-WE-009",
-         "text": "过热"
+         "text": "过热",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -308,7 +341,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -328,7 +368,14 @@
         {
          "term": "残暴",
          "glossary_id": "KT-WE-005",
-         "text": "残暴"
+         "text": "残暴",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -348,7 +395,14 @@
         {
          "term": "震荡",
          "glossary_id": "KT-WE-019",
-         "text": "震荡"
+         "text": "震荡",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -368,7 +422,14 @@
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -388,7 +449,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -404,6 +472,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -455,7 +532,14 @@
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -469,17 +553,38 @@
         {
          "term": "过热",
          "glossary_id": "KT-WE-009",
-         "text": "过热"
+         "text": "过热",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -500,7 +605,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -520,7 +632,14 @@
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -536,6 +655,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p8"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -546,6 +674,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p8"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -610,7 +747,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -638,7 +782,16 @@
        "glossary_id": "KT-WE-010",
        "text": "致命 5+"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
     }
    ],
    "keywords": [
@@ -700,22 +853,52 @@
        "rules": [
         {
          "term": "灵能",
-         "text": "灵能"
+         "text": "灵能",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_team_rule",
+          "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+          "version": "2026-10-28",
+          "page": "",
+          "checked_at": "2026-12-03",
+          "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+         }
         },
         {
          "term": "爆炸2\"",
          "glossary_id": "KT-WE-004",
-         "text": "爆炸 2\""
+         "text": "爆炸 2\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "1\"毁灭1",
          "glossary_id": "KT-WE-007",
-         "text": "1\" 毁灭 1"
+         "text": "1\" 毁灭 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "集中",
          "glossary_id": "KT-WE-017",
-         "text": "集中"
+         "text": "集中",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -734,17 +917,40 @@
        "rules": [
         {
          "term": "灵能",
-         "text": "灵能"
+         "text": "灵能",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_team_rule",
+          "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+          "version": "2026-10-28",
+          "page": "",
+          "checked_at": "2026-12-03",
+          "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+         }
         },
         {
          "term": "集中",
          "glossary_id": "KT-WE-017",
-         "text": "集中"
+         "text": "集中",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "吸魂*",
          "glossary_id": "LGN-SIPHON",
-         "text": "吸魂*"
+         "text": "吸魂*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -763,17 +969,40 @@
        "rules": [
         {
          "term": "灵能",
-         "text": "灵能"
+         "text": "灵能",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_team_rule",
+          "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+          "version": "2026-10-28",
+          "page": "",
+          "checked_at": "2026-12-03",
+          "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+         }
         },
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "吸魂*",
          "glossary_id": "LGN-SIPHON",
-         "text": "吸魂*"
+         "text": "吸魂*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -849,7 +1078,14 @@
         {
          "term": "残暴",
          "glossary_id": "KT-WE-005",
-         "text": "残暴"
+         "text": "残暴",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -865,6 +1101,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p9"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -929,12 +1174,26 @@
         {
          "term": "集中",
          "glossary_id": "KT-WE-017",
-         "text": "集中"
+         "text": "集中",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "洪流2\"",
          "glossary_id": "KT-WE-022",
-         "text": "洪流 2\""
+         "text": "洪流 2\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -955,12 +1214,26 @@
         {
          "term": "毁灭4",
          "glossary_id": "KT-WE-007",
-         "text": "毁灭 4"
+         "text": "毁灭 4",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "穿刺2",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 2"
+         "text": "穿刺 2",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -981,7 +1254,14 @@
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -994,17 +1274,38 @@
         {
          "term": "过热",
          "glossary_id": "KT-WE-009",
-         "text": "过热"
+         "text": "过热",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -1087,12 +1388,26 @@
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "关键穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "关键穿刺 1"
+         "text": "关键穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -1105,17 +1420,38 @@
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "关键穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "关键穿刺 1"
+         "text": "关键穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "洪流1\"",
          "glossary_id": "KT-WE-022",
-         "text": "洪流 1\""
+         "text": "洪流 1\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -1136,12 +1472,26 @@
         {
          "term": "爆炸2\"",
          "glossary_id": "KT-WE-004",
-         "text": "爆炸 2\""
+         "text": "爆炸 2\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -1154,12 +1504,26 @@
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -1180,16 +1544,39 @@
         {
          "term": "无休",
          "glossary_id": "KT-WE-006",
-         "text": "无休"
+         "text": "无休",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "重击",
-         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。"
+         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_team_rule",
+          "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+          "version": "2026-10-28",
+          "page": "",
+          "checked_at": "2026-12-03",
+          "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+         }
         }
        ]
       },
@@ -1202,21 +1589,51 @@
         {
          "term": "无休",
          "glossary_id": "KT-WE-006",
-         "text": "无休"
+         "text": "无休",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "重型（仅限转移）",
          "glossary_id": "KT-WE-008",
-         "text": "重型（仅限转移）"
+         "text": "重型（仅限转移）",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "重击",
-         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。"
+         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_team_rule",
+          "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+          "version": "2026-10-28",
+          "page": "",
+          "checked_at": "2026-12-03",
+          "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+         }
         },
         {
          "term": "洪流2\"",
          "glossary_id": "KT-WE-022",
-         "text": "洪流 2\""
+         "text": "洪流 2\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -1336,6 +1753,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p11"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p11",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -1353,7 +1779,16 @@
        "glossary_id": "LGN-TAINTED",
        "text": "污染目标标识"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p11",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
     }
    ],
    "keywords": [
@@ -1416,7 +1851,14 @@
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -1432,6 +1874,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p12"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p12",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -1442,6 +1893,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p12"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p12",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -1460,7 +1920,16 @@
        "glossary_id": "LGN-GRISLY-MARK",
        "text": "血腥标记"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p12",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
     }
    ],
    "keywords": [
@@ -1568,7 +2037,16 @@
        "glossary_id": "LGN-INFERNAL-PACT",
        "text": "炼狱契约"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p12",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     }
     }
    ],
    "keywords": [
@@ -1616,12 +2094,28 @@
        "term": "严重",
        "text": "严重：如果您没有保留任何关键成功，您可以将您的一次普通成功改为一次关键成功。"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "checked_at": "2026-12-03",
+      "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
+     }
     }
    ],
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "checked_at": "2026-12-03",
+    "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
    }
   },
   {
@@ -1642,12 +2136,28 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p2"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "checked_at": "2026-12-03",
+      "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
      }
     }
    ],
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "checked_at": "2026-12-03",
+    "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
    }
   },
   {
@@ -1668,12 +2178,28 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p2"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "checked_at": "2026-12-03",
+      "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
      }
     }
    ],
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "checked_at": "2026-12-03",
+    "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
    }
   },
   {
@@ -1700,12 +2226,28 @@
        "term": "严重",
        "text": "严重：如果您没有保留任何关键成功，您可以将您的一次普通成功改为一次关键成功。"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "checked_at": "2026-12-03",
+      "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
+     }
     }
    ],
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "checked_at": "2026-12-03",
+    "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
    }
   },
   {
@@ -1733,12 +2275,28 @@
        "glossary_id": "KT-WE-006",
        "text": "无休"
       }
-     ]
+     ],
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+      "version": "2026-10-28",
+      "checked_at": "2026-12-03",
+      "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
+     }
     }
    ],
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "checked_at": "2026-12-03",
+    "note": "标记能力需按本地英文小队文件对应页及核心规则全文复核；未登记逐条英文引文，暂不作规则裁决。"
    }
   }
  ],
@@ -1758,7 +2316,16 @@
      "glossary_id": "LGN-MARKS",
      "text": "混沌印记"
     }
-   ]
+   ],
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
+   }
   },
   {
    "id": "lgn-astartes",
@@ -1775,7 +2342,16 @@
      "glossary_id": "LGN-ASTARTES",
      "text": "阿斯塔特"
     }
-   ]
+   ],
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
+   }
   }
  ],
  "tactics": [],
@@ -1791,7 +2367,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "这回合全军近战更凶：非恐虐特工第一次出击额外造成 1 点伤害（总伤最多 7 点）；恐虐特工的近战武器两个伤害数值各 +1（最多到 7）。比如恐虐兵用链锯剑，4/5 变 5/6，一刀更疼；普通兵靠第一击的 +1 收残血。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-strat-implacable",
@@ -1815,7 +2399,15 @@
       "text": "关键穿刺 1"
      }
     ],
-    "plain": "这回合敌人射击军团兵时，穿刺1 武器降级成关键穿刺1（得先留关键成功才扣你防御骰）；纳垢特工还能无视受创的属性下降。比如敌人用等离子枪打纳垢兵，原本每枪都少拿一颗防御骰，现在只有出关键成功才扣，残血也不掉命中。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-strat-quicksilver-speed",
@@ -1827,7 +2419,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "本回合已经移动过的军团兵近战时，敌方近战武器命中 -1；色孽特工在 6\" 外被射击时，敌方远程命中也 -1。用好它：冲锋本身算移动，所以先冲锋上去开打，敌人反击就 3+ 变 4+；注意同一次激活里冲锋前不能再转移/冲刺、冲锋后也不能再移动（KT-CORE-026），别想着“先冲刺再冲锋”。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-strat-fickle-fates",
@@ -1846,7 +2446,15 @@
       "text": "平衡"
      }
     ],
-    "plain": "这回合军团兵射击「就绪」的敌人时，远程武器带「平衡」可重掷一颗攻击骰；奸奇特工被射击时若留着关键成功，还能把一颗失败改成普通成功。比如敌人还没激活先手射它，打偏的那颗可以重掷；奸奇兵则更扛射。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    }
   ],
   "firefight": [
@@ -1864,7 +2472,15 @@
     "marks": [
      "khorne"
     ],
-    "plain": "恐虐军团兵在近战或反击中被打死时用：移除前，可以用一枚还没结算的成功再出击一次。比如你四颗攻击骰里还有一颗没打，哪怕这回合被打死，也能在倒下前再砍一刀，可能拉着对面同归于尽。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-ff-mutability-and-change",
@@ -1880,7 +2496,15 @@
     "marks": [
      "tzeentch"
     ],
-    "plain": "奸奇特工激活时用：这次激活 APL +1，但同一种行动不能做两次。比如奸奇战士 APL 变 4，可以射击、冲刺、近战、做任务各来一次，但不能连开两枪；若它是战士，本回合混沌印记还不能被改。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-ff-malignant-aura",
@@ -1903,7 +2527,15 @@
     "marks": [
      "nurgle"
     ],
-    "plain": "纳垢特工执行射击、选目标时用：这次行动里，射击 3 英寸内的敌人（含次要目标）时远程武器带「穿刺1」。比如纳垢炮手用火焰喷射器的洪流贴脸喷两个挤在一起的敌人，两个目标都少拿一颗防御骰。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "lgn-ff-sickening-captivation",
@@ -1919,7 +2551,15 @@
     "marks": [
      "slaanesh"
     ],
-    "plain": "色孽特工激活时用：指一个 4 英寸内可见的敌人，它下次激活结束前 APL -1。比如对面 3AP 的领袖要冲过来，先指它一下，下回合它只剩 2AP、少做一个行动，抢点或近战都慢一拍。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    }
   ]
  },
@@ -1934,6 +2574,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    },
    {
@@ -1952,7 +2601,16 @@
       "glossary_id": "KT-WE-016",
       "text": "撕裂"
      }
-    ]
+    ],
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "eq-chaos-talismans",
@@ -1963,6 +2621,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    },
    {
@@ -1974,6 +2641,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    }
   ],
@@ -2440,7 +3116,20 @@
   "en": {
    "file": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
    "pdf_pages": 15,
-   "version": "2026-10-28"
+   "version": "",
+   "authority": "gw_team_rule",
+   "checked_at": "2026-12-03",
+   "note": "本机已读取的GW官方英文PDF快照；不代表2026-12-01之后官网/APP未有更新。请发布前核对当前GW下载页。",
+   "sha256": "abd3e49d1da7db37702b78a52069ce963fb6b058c594239b9e8018c5ab1a1cdf",
+   "status": "local_gw_snapshot_read",
+   "page_count": 15,
+   "checked_urls": [
+    "https://www.warhammer-community.com/en-gb/downloads/kill-team/"
+   ],
+   "live_current_verified": false,
+   "manifest_sha256": "abd3e49d1da7db37702b78a52069ce963fb6b058c594239b9e8018c5ab1a1cdf",
+   "manifest_version_excerpt": "",
+   "manifest_page_count": 15
   },
   "core_rules": {
    "file": "中文AI精校KT总规纯文字版本.md",

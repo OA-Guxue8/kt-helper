@@ -52,6 +52,7 @@ def js_json(obj) -> str:
 
 
 def load_glossary(slug: str, faction_stem: str | None) -> list[dict]:
+    """加载公共与阵营词典；不存在证据状态的旧条目默认待核。"""
     terms: list[dict] = []
     for name in ("weapon-rules.json", "core-terms.json"):
         path = os.path.join(ROOT, "glossary", name)
@@ -61,6 +62,11 @@ def load_glossary(slug: str, faction_stem: str | None) -> list[dict]:
         path = os.path.join(ROOT, "glossary", f"faction-{faction_stem}.json")
         if os.path.exists(path):
             terms.extend(json.loads(read(path)).get("terms", []))
+    # 缺失证据字段不得默认为 GW 已核；兼容旧数据但采用 fail-closed。
+    for term in terms:
+        if "evidence_status" not in term:
+            term["evidence_status"] = "pending_official_source_review"
+            term["evidence_note"] = "旧词条没有可机器核验的 GW 英文文件/版本/页码记录，不能宣称已由GW原文核证。"
     return terms
 
 
@@ -94,6 +100,15 @@ def load_missions() -> str:
     groups = data.get("groups", [])
     n = sum(len(g.get("items", [])) for g in groups)
     print(f"  任务包 {data.get('pack', '')}：{n} 条次要任务")
+    # Current known official December 2026 update: Dominate threshold 12 -> 13.
+    # Don't silently mutate stale card text: preserve old snapshot, display a visible conflict/pending note.
+    data["current_gw_update"] = {
+        "status": "conflict",
+        "authority": "GW official rules update",
+        "version": "2026-12-01",
+        "url": "https://www.warhammer-community.com/en-gb/articles/nvmk1oyg/the-kill-team-rules-update-december-2026/",
+        "note": "Dominate bonus threshold changed from Wounds stat 12 to 13. Full current card wording is not yet imported; this data snapshot is not tournament-authoritative."
+    }
     return js_json(data)
 
 

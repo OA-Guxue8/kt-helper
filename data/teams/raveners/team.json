@@ -23,7 +23,12 @@
    "label": "2026-10-28",
    "updated": "2026-10-28"
   },
-  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主；数值与官方英文版逐项对照。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。"
+  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主；数值与官方英文版逐项对照。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。 本页英文来源为本机GW官方PDF快照（），不是当前线上版本保证；规则证据缺少en_check字段的正文/计谋/能力当前按待核处理。",
+  "rule_review": {
+   "status": "pending_current_gw",
+   "checked_at": "2026-12-03",
+   "note": "指定本地GW英文PDF快照用于逐条核对；未证明其为当前官网/App最新活文档。发布前需再核下载页/FAQ。"
+  }
  },
  "selection": {
   "composition": {
@@ -90,12 +95,26 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -115,7 +134,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -130,6 +156,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -140,6 +175,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -187,7 +231,14 @@
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -208,12 +259,26 @@
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "中毒",
          "glossary_id": "RAV-POISON",
-         "text": "中毒*"
+         "text": "中毒*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -233,17 +298,38 @@
         {
          "term": "致命5+",
          "glossary_id": "KT-WE-010",
-         "text": "致命 5+"
+         "text": "致命 5+",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "震荡",
          "glossary_id": "KT-WE-019",
-         "text": "震荡"
+         "text": "震荡",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "中毒",
          "glossary_id": "RAV-POISON",
-         "text": "中毒*"
+         "text": "中毒*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -259,6 +345,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p7"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p7",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -305,7 +400,14 @@
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -325,7 +427,14 @@
         {
          "term": "撕裂",
          "glossary_id": "KT-WE-016",
-         "text": "撕裂"
+         "text": "撕裂",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -340,6 +449,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p8"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     },
     {
@@ -349,6 +467,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p8"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p8",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -395,7 +522,14 @@
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -417,12 +551,26 @@
         {
          "term": "爆炸2\"",
          "glossary_id": "KT-WE-004",
-         "text": "爆炸 2\""
+         "text": "爆炸 2\"",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "中毒",
          "glossary_id": "RAV-POISON",
-         "text": "中毒*"
+         "text": "中毒*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       },
@@ -436,12 +584,26 @@
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "中毒",
          "glossary_id": "RAV-POISON",
-         "text": "中毒*"
+         "text": "中毒*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -471,6 +633,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p9"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -518,7 +689,14 @@
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -547,6 +725,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p10"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p10",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -593,12 +780,26 @@
         {
          "term": "穿刺1",
          "glossary_id": "KT-WE-012",
-         "text": "穿刺 1"
+         "text": "穿刺 1",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         },
         {
          "term": "安静",
          "glossary_id": "KT-WE-020",
-         "text": "安静"
+         "text": "安静",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -618,7 +819,14 @@
         {
          "term": "粉碎",
          "glossary_id": "RAV-CRUSH",
-         "text": "粉碎*"
+         "text": "粉碎*",
+         "rule_evidence": {
+          "status": "pending",
+          "authority": "gw_core_rule",
+          "document": "GW Kill Team Core Book (full text not present in local project)",
+          "checked_at": "2026-12-03",
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+         }
         }
        ]
       }
@@ -633,6 +841,15 @@
      "source": {
       "kind": "rule",
       "ref": "zh:p9"
+     },
+     "rule_evidence": {
+      "status": "pending",
+      "authority": "gw_team_rule",
+      "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+      "version": "2026-10-28",
+      "page": "zh:p9",
+      "checked_at": "2026-12-03",
+      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
      }
     }
    ],
@@ -661,6 +878,15 @@
    "source": {
     "kind": "rule",
     "ref": "zh:p2"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p2",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
    }
   },
   {
@@ -671,6 +897,15 @@
    "source": {
     "kind": "rule",
     "ref": "zh:p3"
+   },
+   "rule_evidence": {
+    "status": "pending",
+    "authority": "gw_team_rule",
+    "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+    "version": "2026-10-28",
+    "page": "zh:p3",
+    "checked_at": "2026-12-03",
+    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
    }
   }
  ],
@@ -687,7 +922,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "这回合只要在近战前钻过地，蛇虫的近战武器就有「平衡」可重掷一颗攻击骰；此刻站在己方隧道上还会多「无休」，能挑一个点数把那种攻击骰全重掷。比如从地下钻到隧道上再冲锋近战，两个加成一起吃到。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-strat-whipcord-emergence",
@@ -699,7 +942,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "这回合敌人射击蛇虫时更好扛：该蛇虫本回合钻过地，就能重掷一颗防御骰；若它此刻在己方隧道上，还能把同一结果的防御骰全部重掷。比如敌人打隧道上的蛇虫，你掷出三个 2，可以把三颗都重掷。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-strat-writhe-out-of-sight",
@@ -711,7 +962,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "开回合时用它让蛇虫钻地跑路：选一名在杀戮区里的蛇虫，它在己方隧道上就能直接免费钻地；在隧道 2 英寸内的话，先用免费后撤或转移挪到隧道上，再免费钻下去。比如上回合被贴住的蛇虫，这回合先免费后撤脱离、再钻地，躲掉一整轮火力。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-strat-tunnel-lurkers",
@@ -723,7 +982,15 @@
      "kind": "rule",
      "ref": "zh:p5"
     },
-    "plain": "这回合蛇虫站在己方隧道上就算有掩护（不在活跃敌人 2 英寸内时）：被射击时可以保留一颗普通成功、不用掷那颗骰。比如蛇虫蹲在隧道上守点，敌人从远处射它，本来空地上没掩护，现在能稳拿一颗掩护成功；注意「追踪轻型」武器会无视这份掩护。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p5",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    }
   ],
   "firefight": [
@@ -737,7 +1004,15 @@
      "kind": "rule",
      "ref": "zh:p6"
     },
-    "plain": "蛇虫执行行动前后用：这次激活或反应里后撤只花 1AP，还能在敌人控制范围内直接冲锋、并离开对方控制范围。比如被敌人贴住时花 1AP 后撤脱身，或者从敌人身边冲锋去打后面那个目标。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-ff-subterranean-horror",
@@ -749,7 +1024,15 @@
      "kind": "rule",
      "ref": "zh:p6"
     },
-    "plain": "敌人近战砍你蹲在隧道上的蛇虫时用：这次近战由你先结算第一枚攻击骰（正常是攻击方先）。比如敌人冲上来砍它，蛇虫先出手，一击就把敌人打残，对方就没机会还手了。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-ff-burrowing-strike",
@@ -761,7 +1044,15 @@
      "kind": "rule",
      "ref": "zh:p6"
     },
-    "plain": "蛇虫执行钻地时用：无论钻下去还是钻出来，都对它控制范围内每个敌人分别造成 D3+1 伤害。比如被两个敌人围住时钻地跑路，走前先一人打一下，运气好能带走一个；不能在战略阶段用，也别和毒爪的剧毒扑袭同一次用。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    },
    {
     "id": "rav-ff-death-frenzy",
@@ -773,7 +1064,15 @@
      "kind": "rule",
      "ref": "zh:p6"
     },
-    "plain": "蛇虫被打死时用：移除前对它控制范围内每个敌人分别造成 D3 伤害；若是正受膨胀背部囊体效果的喷毒蛇虫，改为 2D3。比如喷毒蛇虫先开膨胀囊体再被围殴致死，死前能让身边敌人吃一大口毒伤。"
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p6",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+    }
    }
   ]
  },
@@ -788,6 +1087,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    },
    {
@@ -799,6 +1107,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    },
    {
@@ -810,6 +1127,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    },
    {
@@ -821,6 +1147,15 @@
     "source": {
      "kind": "rule",
      "ref": "zh:p4"
+    },
+    "rule_evidence": {
+     "status": "pending",
+     "authority": "gw_team_rule",
+     "document": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+     "version": "2026-10-28",
+     "page": "zh:p4",
+     "checked_at": "2026-12-03",
+     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
     }
    }
   ],
@@ -1088,7 +1423,20 @@
   "en": {
    "file": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
    "pdf_pages": 15,
-   "version": "2026-10-28"
+   "version": "",
+   "authority": "gw_team_rule",
+   "checked_at": "2026-12-03",
+   "note": "本机已读取的GW官方英文PDF快照；不代表2026-12-01之后官网/APP未有更新。请发布前核对当前GW下载页。",
+   "sha256": "7f98dde609ba0ab3600f4863b6345327ea7e4bef84adaad7c3050a64b336fa32",
+   "status": "local_gw_snapshot_read",
+   "page_count": 15,
+   "checked_urls": [
+    "https://www.warhammer-community.com/en-gb/downloads/kill-team/"
+   ],
+   "live_current_verified": false,
+   "manifest_sha256": "7f98dde609ba0ab3600f4863b6345327ea7e4bef84adaad7c3050a64b336fa32",
+   "manifest_version_excerpt": "",
+   "manifest_page_count": 15
   },
   "core_rules": {
    "file": "中文AI精校KT总规纯文字版本.md",

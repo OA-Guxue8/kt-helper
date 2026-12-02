@@ -1,8 +1,8 @@
 {
   "pack": "认证行动任务包 2025",
   "pack_en": "Approved Ops 2025",
-  "version": "总规 v0.1 核验草案（2026-10-15）",
-  "note": "次要任务与小队无关；按任务包选择。来源：KT-OP-101～109、KT-OP-201～212。",
+  "version": "总规 v0.1 中文转述（2026-10-15）；GW Tournament Companion 2026-08-26；GW Update Log 2026-10-28；Dominate threshold update 2026-12-01",
+  "note": "以下任务文本为中文参考稿，不是已核验GW任务卡。发布用此区仅供查找；任务条件、计分须核对当前GW Approved Ops卡片和更新。",
   "groups": [
     {
       "id": "crit",
@@ -17,9 +17,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-101"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-101",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-102",
@@ -29,9 +39,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-102"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-102",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-103",
@@ -41,9 +61,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-103"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-103",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-104",
@@ -53,9 +83,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-104"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-104",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-105",
@@ -65,9 +105,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-105"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-105",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-106",
@@ -77,9 +127,19 @@
           "vp": "1＋1/枚",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-106"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-106",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-107",
@@ -89,9 +149,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-107"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-107",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-108",
@@ -101,9 +171,19 @@
           "vp": "1＋1/点",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-108"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-108",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-109",
@@ -113,9 +193,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-109"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-109",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         }
       ]
     },
@@ -132,21 +222,44 @@
           "vp": "1/2",
           "confidence": "low",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-201"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-201",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-202",
           "name_zh": "主宰",
           "name_en": "Dominate",
-          "text": "揭示：己方特工首次使敌方特工残废。每当己方特工使敌方特工残废，致残废的己方特工获得1枚己方主宰指示物；如果该敌方特工耐伤属性（Wounds stat）至少12，改获2枚。比较属性，不是残废前剩余耐伤。\n第3和第4转折点结束时，可从仍在杀戮区且未残废的己方特工上移除主宰指示物；每移除一枚得1VP，每转折点最多3VP。获得指示物时不立即得分，不能从已残废或已离开杀戮区的特工兑现。归因及消耗品见KT-OP-301—302。旧预览只给一枚、未写仍在杀戮区的措辞已被现行[U]替换，不叠加执行。",
+          "text": "揭示：己方特工首次使敌方特工残废。每当己方特工使敌方特工残废，致残废的己方特工获得1枚己方主宰指示物；如果该敌方特工耐伤属性（Wounds stat）至少13，改获2枚。比较属性，不是残废前剩余耐伤。\n第3和第4转折点结束时，可从仍在杀戮区且未残废的己方特工上移除主宰指示物；每移除一枚得1VP，每转折点最多3VP。获得指示物时不立即得分，不能从已残废或已离开杀戮区的特工兑现。归因及消耗品见KT-OP-301—302。旧预览只给一枚、未写仍在杀戮区的措辞已被现行[U]替换，不叠加执行。\n【GW 更新，2026-12】官方 December 2026 更新将获得第二枚 Dominated token 的门槛从 Wounds stat 12 改为 13；本中文任务包原文与 2026-10 英文更新日志均早于此更新。官方公告未提供完整替换句；此处只更新明确变更的阈值，完整卡面措辞待当前官方下载文件复核。",
           "vp": "1/枚（最多3）",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-202"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-202",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "conflict",
+            "authority": "gw_update_log",
+            "document": "The Kill Team rules update – December 2026",
+            "version": "2026-12-01",
+            "page": "HTML article (no PDF page)",
+            "url": "https://www.warhammer-community.com/en-gb/articles/nvmk1oyg/the-kill-team-rules-update-december-2026/",
+            "checked_at": "2026-12-03",
+            "quote_en": "The Dominate Tac Op now gives additional points for incapacitating operatives of 13 wounds, rather than 12.",
+            "note": "官方公告确认阈值12→13；完整当前任务卡替换正文仍未取得，不能声称全卡核证。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-203",
@@ -156,9 +269,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-203"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-203",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-204",
@@ -168,9 +291,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-204"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-204",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-205",
@@ -180,9 +313,19 @@
           "vp": "1/枚",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-205"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-205",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-206",
@@ -192,9 +335,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-206"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-206",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-207",
@@ -204,9 +357,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-207"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-207",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-208",
@@ -216,9 +379,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-208"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-208",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-209",
@@ -228,9 +401,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-209"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-209",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-210",
@@ -240,9 +423,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-210"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-210",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-211",
@@ -252,9 +445,19 @@
           "vp": "1/2",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-211"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-211",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         },
         {
           "id": "KT-OP-212",
@@ -264,11 +467,40 @@
           "vp": "1＋1/枚",
           "confidence": "normal",
           "source": {
-            "kind": "rule",
-            "ref": "KT-OP-212"
-          }
+            "kind": "pending",
+            "ref": "KT-OP-212",
+            "note": "内部KT-OP编号不是GW来源定位；完整GW任务卡全文尚未取得。"
+          },
+          "rule_evidence": {
+            "status": "pending",
+            "authority": "translated_reference",
+            "document": "中文AI精校KT总规 v0.1",
+            "version": "2026-10-15",
+            "checked_at": "2026-12-03",
+            "note": "当前工作区没有Approved Ops 2025卡片组GW英文原文全文，只取得2026-10 Tournament Companion与Update Log；不能据中文总规编号宣称已逐条核实GW卡面。"
+          },
+          "render_status": "pending_official_full_text"
         }
       ]
     }
-  ]
+  ],
+  "current_gw_updates": [
+    {
+      "date": "2026-12-01",
+      "authority": "GW official rules update",
+      "document": "The Kill Team rules update – December 2026",
+      "url": "https://www.warhammer-community.com/en-gb/articles/nvmk1oyg/the-kill-team-rules-update-december-2026/",
+      "subject": "Approved Ops 2025 / Dominate Tac Op",
+      "quote_en": "The Dominate Tac Op now gives additional points for incapacitating operatives of 13 wounds, rather than 12.",
+      "change": "旧卡快照标注12 wounds；官方公告已改为13。当前完整卡片替换文字待从GW最新下载/App逐条复核。",
+      "status": "pending_full_replacement_text"
+    }
+  ],
+  "pack_source_evidence": {
+    "status": "pending",
+    "authority": "translated_reference",
+    "document": "中文AI精校KT总规纯文字版本.md",
+    "version": "v0.1 / 2026-10-15",
+    "note": "未取得GW Approved Ops Card Pack 2025任务卡全文；2026-08 Tournament Companion非完整任务卡源。2026-12 Dominate update只见GW公告摘要，完整替换文案待下载验证。"
+  }
 }

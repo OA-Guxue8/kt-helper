@@ -289,6 +289,7 @@ main { padding-bottom: 4rem; }
 .wpn .mode { font-size: .66rem; color: var(--text-dark-dim); font-weight: 400; margin-left: .1rem; }
 .wpn td.num { text-align: center; font-weight: 600; letter-spacing: .02em; }
 .wpn td.rules { font-size: .74rem; }
+.kw-pending { color: var(--text-dim); border-bottom: 1px dotted var(--text-dim); cursor: help; }
 .op-abilities { margin-top: .6rem; display: grid; gap: .55rem 1.1rem; }
 @media (min-width: 860px) { .op-abilities { grid-template-columns: 1fr 1fr; } }
 .ability h4 { font-size: .84rem; letter-spacing: .02em; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
@@ -694,4 +695,7 @@ main { padding-bottom: 4rem; }
 .mgroup .mission-grid { padding: .7rem; }
 details.plain summary { cursor: pointer; font-size: .64rem; letter-spacing: .1em; color: var(--accent-2); text-transform: uppercase; }
 details.plain[open] summary { margin-bottom: .25rem; }
+.plain-pending, .md-warn { margin-top:.45rem; font-size:.68rem; color:var(--text-dim); border-top:1px dotted var(--line); padding-top:.35rem; }
+.pending-text { margin-top:.35rem; font-size:.68rem; color:var(--text-dim); }
+.pending-text summary { cursor:pointer; color:var(--text-dim); }
 .m-bad { font-size: .62rem; color: #ff9d7a; border: 1px solid rgba(242,91,33,.45); border-radius: 2px; padding: .02rem .3rem; margin-left: .15rem; }
