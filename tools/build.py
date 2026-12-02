@@ -170,6 +170,7 @@ def main() -> None:
 
     html = read(os.path.join(TEMPLATE, "index.html.tpl"))
     values = {
+        "HOME_HREF": "../",
         "TITLE": f"{meta['name_zh']} · {meta['name_en']}｜Kill Team 队伍辅助",
         "DESCRIPTION": f"{meta['name_zh']}（{meta['name_en']}）小队数据卡、计谋、装备与编队工具（不是官方产品）",
         "NAME_ZH": meta["name_zh"],

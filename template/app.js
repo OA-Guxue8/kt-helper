@@ -141,9 +141,13 @@
   function abilitiesHTML(op) {
     return (op.abilities || []).map(function (a) {
       var badge = a.timing ? '<span class="badge">' + esc(a.timing) + "</span>" : "";
+      var ev = a.rule_evidence;
+      var ok = ev && ev.status === "verified" && ev.document && ev.version && ev.page && ev.checked_at && ev.quote_en;
+      var body = ok ? rich(a.text) : '<p class="md-warn">本能力未记录可回查的 GW 英文依据；忠实保留来源文本，不另作中译中。</p>' +
+        '<details class="pending-text"><summary>查看中文来源原文（参考）</summary>' + rich(a.text) + "</details>";
       return '<div class="ability"><h4>' + esc(a.name_zh) +
         (a.name_en ? ' <span class="en">' + esc(a.name_en) + "</span>" : "") + badge +
-        "</h4>" + rich(a.text) + "</div>";
+        "</h4>" + body + "</div>";
     }).join("");
   }
 
@@ -265,8 +269,7 @@
     return '<div class="rule-card" id="rule-' + esc(r.id) + '">' +
       "<h3>" + esc(r.name_zh) + (r.name_en ? '<span class="en">' + esc(r.name_en) + "</span>" : "") +
       (r.timing ? '<span class="badge">' + esc(r.timing) + "</span>" : "") + "</h3>" +
-      '<div class="rtext">' + (ruleVerified ? rich(r.text) : '<p class="md-warn">GW英文来源未完成可回查核证（需文件/版本/页码/英文引文）；本条正文暂不作为权威规则显示。</p>') + "</div>" +
-      (ruleVerified ? "" : '<details class="pending-text"><summary>查看中文参考稿（未核，不作裁决）</summary>' + rich(r.text) + "</details>") + diagramHTML + "</div>";
+      '<div class="rtext">' + (ruleVerified ? rich(r.text) : '<p class="md-warn">没有可回查的 GW 英文依据；下方为来源中文原文，仅作阅读参考，不另行改写。</p>' + rich(r.text)) + "</div>" + diagramHTML + "</div>";
   }
 
   function ployCard(p) {
@@ -277,8 +280,7 @@
     return '<article class="ploy" id="ploy-' + esc(p.id) + '">' +
       "<h3>" + esc(p.name_zh) + (p.name_en ? '<span class="en">' + esc(p.name_en) + "</span>" : "") +
       mk + '<span class="cp">' + esc(p.cp) + "</span></h3>" +
-      '<div class="ptext">' + (ployVerified ? rich(p.text) : '<p class="md-warn">GW英文来源未完成可回查核证；本条正文暂不作为权威规则显示。</p>') + "</div>" +
-      (ployVerified ? "" : '<details class="pending-text"><summary>查看中文参考稿（未核，不作裁决）</summary>' + rich(p.text) + "</details>") +
+      '<div class="ptext">' + (ployVerified ? rich(p.text) : '<p class="md-warn">没有可回查的 GW 英文依据；以下忠实保留来源中文规则文本。</p>' + rich(p.text)) + "</div>" +
       (p.plain && p.plain_evidence && p.plain_evidence.status === "verified"
         ? '<details class="plain"><summary>新手看懂 ▸</summary>' + rich(p.plain) + "</details>"
         : p.plain_status === "pending_gw_source_review" ? '<p class="plain-pending">新手说明待按GW英文规则、FAQ/更新与核心规则逐条复核，暂不展示。</p>' : "") + "</article>";
@@ -293,8 +295,7 @@
     return '<article class="eq" id="eq-' + esc(e.id) + '"><h3>' + esc(e.name_zh) +
       (e.name_en ? '<span class="en">' + esc(e.name_en) + "</span>" : "") +
       (e.limit ? '<span class="lim">' + esc(e.limit) + "</span>" : "") + "</h3>" +
-      (e.text ? '<div class="ptext">' + (ok ? rich(e.text) : '<p class="md-warn">GW英文来源未完成可回查核证；本条正文暂不作为权威规则显示。</p>') + "</div>" +
-        (!ok ? '<details class="pending-text"><summary>查看中文参考稿（未核，不作裁决）</summary>' + rich(e.text) + "</details>" : "") : "") + "</article>";
+      (e.text ? '<div class="ptext">' + (ok ? rich(e.text) : '<p class="md-warn">没有可回查的 GW 英文依据；以下忠实保留来源中文装备文本。</p>' + rich(e.text)) + "</div>" : "") + "</article>";
   }
 
   var KIND_LABEL = { update: "版本更新", official_faq: "官方FAQ/勘误", translator_note: "校注", en_diff: "中英差异" };
@@ -360,9 +361,8 @@
           (m.prototype || []).map(function (p) { return '<span class="chip accent">' + esc(p) + "</span>"; }).join("") +
           (m.base_keywords || []).map(function (k) { return '<span class="chip">' + esc(k) + "</span>"; }).join("") +
           '<span class="chip">汉化 ' + esc(m.version_zh.label) + "</span>" +
-          '<span class="chip">GW ' + esc(m.version_en ? m.version_en.updated : "") + "</span>" +
+          '<span class="chip">GW存档 ' + esc(m.version_en ? m.version_en.updated : "") + "</span>" +
         "</div>" +
-        '<p class="lead" style="margin-top:.8rem">' + esc(m.notes || "") + "</p>" +
       "</div>";
     }
   }
@@ -1081,6 +1081,23 @@
   }
 
   function boot() {
+    var homeLink = $("#home-link");
+    if (homeLink) {
+      var path = window.location.pathname;
+      var dir = path.slice(0, path.lastIndexOf("/") + 1);
+      var fallback = "#overview";
+      homeLink.href = fallback; // 离线单文件打开：稳妥回到本页总览，不依赖旁边有 index.html
+      if (window.location.hostname.endsWith("github.io")) {
+        var parts = path.split("/").filter(Boolean);
+        var repoRoot = parts.length >= 1 ? "/" + parts[0] + "/" : "/";
+        homeLink.href = repoRoot;
+      } else if (path.indexOf("/site/") >= 0) {
+        var basePath = dir + "index.html";
+        fetch(basePath, { method: "HEAD", cache: "no-store" }).then(function (r) {
+          if (r && r.ok) homeLink.href = basePath;
+        }).catch(function () {});
+      }
+    }
     var main = $("#main");
     var html = "";
     allSections().forEach(function (s) {

@@ -275,7 +275,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -296,7 +297,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -308,7 +310,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -320,7 +323,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -347,7 +351,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -372,8 +377,9 @@
       "version": "2026-08-26",
       "page": "zh:p7",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     },
     {
      "id": "aod-iron-halo",
@@ -391,8 +397,9 @@
       "version": "2026-08-26",
       "page": "zh:p7",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     }
    ],
    "keywords": [
@@ -445,7 +452,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -457,7 +465,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -485,7 +494,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -514,7 +524,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -535,7 +546,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -547,7 +559,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -559,7 +572,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -600,7 +614,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -627,7 +642,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -654,7 +670,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -666,7 +683,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -691,8 +709,9 @@
       "version": "2026-08-26",
       "page": "zh:p8",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     },
     {
      "id": "aod-chapter-veteran",
@@ -710,8 +729,9 @@
       "version": "2026-08-26",
       "page": "zh:p8",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     }
    ],
    "keywords": [
@@ -764,7 +784,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -791,7 +812,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -819,7 +841,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -831,7 +854,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -843,7 +867,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -905,7 +930,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -932,7 +958,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -959,7 +986,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -971,7 +999,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -996,8 +1025,9 @@
       "version": "2026-08-26",
       "page": "zh:p9",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     },
     {
      "id": "aod-chapter-veteran",
@@ -1015,8 +1045,9 @@
       "version": "2026-08-26",
       "page": "zh:p9",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     }
    ],
    "keywords": [
@@ -1070,7 +1101,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1109,8 +1141,9 @@
       "version": "2026-08-26",
       "page": "zh:p10",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     }
    ],
    "keywords": [
@@ -1164,7 +1197,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1252,7 +1286,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1264,7 +1299,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1276,7 +1312,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1288,7 +1325,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1308,7 +1346,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1320,7 +1359,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1332,7 +1372,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1352,7 +1393,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1364,7 +1406,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1376,7 +1419,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1388,7 +1432,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1427,8 +1472,9 @@
       "version": "2026-08-26",
       "page": "zh:p11",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     },
     {
      "id": "aod-optics",
@@ -1447,8 +1493,9 @@
       "version": "2026-08-26",
       "page": "zh:p11",
       "checked_at": "2026-12-03",
-      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-     }
+      "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+     },
+     "plain_status": "pending_gw_source_review"
     }
    ],
    "keywords": [
@@ -1516,7 +1563,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1536,7 +1584,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1548,7 +1597,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1620,7 +1670,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1648,7 +1699,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1668,7 +1720,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1695,7 +1748,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1723,7 +1777,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1735,7 +1790,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1747,7 +1803,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1827,7 +1884,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1854,7 +1912,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1882,7 +1941,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1894,7 +1954,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         },
         {
@@ -1906,7 +1967,8 @@
           "authority": "gw_core_rule",
           "document": "GW Kill Team Core Book (full text not present in local project)",
           "checked_at": "2026-12-03",
-          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。"
+          "note": "ID仅为项目词典候选。英文队伍PDF列出关键词，但不包含其完整核心定义；未取得GW英文核心规则全文，故不显示词条释义。",
+          "version": "2026-08-26"
          }
         }
        ]
@@ -1976,8 +2038,9 @@
     "version": "2026-08-26",
     "page": "zh:p3",
     "checked_at": "2026-12-03",
-    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-chapter-tactics",
@@ -1995,8 +2058,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-bolt-weapon",
@@ -2014,8 +2078,9 @@
     "version": "2026-08-26",
     "page": "zh:p1",
     "checked_at": "2026-12-03",
-    "note": "本地队规快照条文；须记录实际英文页与原句后方可verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   }
  ],
  "tactics": [
@@ -2036,8 +2101,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-dueller",
@@ -2056,8 +2122,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-resolute",
@@ -2076,8 +2143,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-stealthy",
@@ -2096,8 +2164,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-mobile",
@@ -2116,8 +2185,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-hardy",
@@ -2136,8 +2206,9 @@
     "version": "2026-08-26",
     "page": "zh:p2",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-sharpshooter",
@@ -2156,8 +2227,9 @@
     "version": "2026-08-26",
     "page": "zh:p3",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   },
   {
    "id": "aod-tactic-siege-specialist",
@@ -2176,8 +2248,9 @@
     "version": "2026-08-26",
     "page": "zh:p3",
     "checked_at": "2026-12-03",
-    "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-   }
+    "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
+   },
+   "plain_status": "pending_gw_source_review"
   }
  ],
  "ploys": {
@@ -2207,7 +2280,8 @@
      "page": "zh:p5",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-strat-know-no-fear",
@@ -2227,7 +2301,8 @@
      "page": "zh:p5",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-strat-adaptive-tactics",
@@ -2247,7 +2322,8 @@
      "page": "zh:p5",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-strat-indomitus",
@@ -2267,7 +2343,8 @@
      "page": "zh:p5",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    }
   ],
   "firefight": [
@@ -2290,7 +2367,8 @@
      "page": "zh:p6",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-ff-transhuman-physiology",
@@ -2311,7 +2389,8 @@
      "page": "zh:p6",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-ff-shock-assault",
@@ -2339,7 +2418,8 @@
      "page": "zh:p6",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    },
    {
     "id": "aod-ff-wrath-of-vengeance",
@@ -2360,7 +2440,8 @@
      "page": "zh:p6",
      "checked_at": "2026-12-03",
      "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
-    }
+    },
+    "plain_status": "pending_gw_source_review"
    }
   ]
  },
@@ -2383,7 +2464,7 @@
      "version": "2026-08-26",
      "page": "zh:p4",
      "checked_at": "2026-12-03",
-     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
     }
    },
    {
@@ -2410,7 +2491,7 @@
      "version": "2026-08-26",
      "page": "zh:p4",
      "checked_at": "2026-12-03",
-     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
     }
    },
    {
@@ -2430,7 +2511,7 @@
      "version": "2026-08-26",
      "page": "zh:p4",
      "checked_at": "2026-12-03",
-     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
     }
    },
    {
@@ -2462,7 +2543,7 @@
      "version": "2026-08-26",
      "page": "zh:p4",
      "checked_at": "2026-12-03",
-     "note": "本地GW英文快照存在；该条尚未登记逐条英文原句/页码并经二次审核，不能标verified。"
+     "note": "本机有此版本英文PDF快照；网页/条文尚未生成逐条可回查引文审核记录。"
     }
    }
   ],
@@ -2931,7 +3012,7 @@
   "en": {
    "file": "eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg.pdf",
    "pdf_pages": 14,
-   "version": "",
+   "version": "2026-08-26",
    "authority": "gw_team_rule",
    "checked_at": "2026-12-03",
    "note": "本机已读取的GW官方英文PDF快照；不代表2026-12-01之后官网/APP未有更新。请发布前核对当前GW下载页。",

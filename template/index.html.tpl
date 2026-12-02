@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="generator" content="kt-helper（自建工具，非官方）">
 <title>{{TITLE}}</title>
@@ -16,6 +17,9 @@
 <header class="mast">
   <div class="wrap">
     <div class="mast-head">
+      <a class="back-home" href="../" id="home-link" aria-label="返回队伍总览" title="返回队伍总览">
+        <span class="back-chevron" aria-hidden="true">‹</span><span class="back-copy"><small>KT FIELD GUIDE</small><b>队伍总览</b></span>
+      </a>
       <img class="emblem" src="{{EMBLEM}}" alt="" width="40" height="40">
       <div class="mast-title">
         <h1>{{NAME_ZH}}<span class="en">{{NAME_EN}}</span></h1>

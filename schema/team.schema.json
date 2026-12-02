@@ -189,6 +189,16 @@
           },
           "rule_evidence": {
             "$ref": "#/$defs/rule_evidence"
+          },
+          "plain_evidence": {
+            "$ref": "#/$defs/plain_evidence"
+          },
+          "short_status": {
+            "type": "string",
+            "enum": [
+              "pending_gw_source_review",
+              "hidden"
+            ]
           }
         }
       }
@@ -788,6 +798,13 @@
         },
         "plain_evidence": {
           "$ref": "#/$defs/plain_evidence"
+        },
+        "plain_status": {
+          "type": "string",
+          "enum": [
+            "pending_gw_source_review",
+            "hidden"
+          ]
         }
       }
     },
@@ -847,6 +864,13 @@
         },
         "plain_evidence": {
           "$ref": "#/$defs/plain_evidence"
+        },
+        "plain_status": {
+          "type": "string",
+          "enum": [
+            "pending_gw_source_review",
+            "hidden"
+          ]
         }
       }
     },
@@ -906,6 +930,13 @@
         },
         "plain_evidence": {
           "$ref": "#/$defs/plain_evidence"
+        },
+        "plain_status": {
+          "type": "string",
+          "enum": [
+            "pending_gw_source_review",
+            "hidden"
+          ]
         }
       }
     },

@@ -80,6 +80,10 @@ def main() -> int:
                     errors.append(f"计谋声称verified但GW证据字段不全 {slug}/{pid}")
                 if ploy.get("plain") and (ploy.get("plain_evidence") or {}).get("status") != "verified":
                     errors.append(f"未经审核的plain仍保留文本；必须删除或隐藏 {slug}/{pid}")
+                if ploy.get("plain_evidence", {}).get("status") == "verified":
+                    pe = ploy["plain_evidence"]
+                    if not pe.get("checked_against") or not pe.get("checked_at") or not pe.get("reviewer"):
+                        errors.append(f"plain声称verified但缺规则清单/审核日期/复核人 {slug}/{pid}")
                 for pattern, message in PLAIN_RED_FLAGS:
                     if re.search(pattern, ploy.get("plain", "")):
                         errors.append(f"plain风险 {slug}/{pid}: {message}")
