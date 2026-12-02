@@ -91,6 +91,7 @@
         },
         "name_zh": { "type": "string" },
         "name_en": { "type": "string" },
+        "subtitle_zh": { "type": "string", "description": "队名下的副标题，如「隧道中的隐秘袭者」" },
         "faction_group": { "type": "string", "description": "大分类，如 帝国 / 混沌 / 异形" },
         "prototype": {
           "type": "array",
@@ -318,12 +319,13 @@
     "equipment_item": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name_zh", "text", "source"],
+      "required": ["id", "name_zh"],
       "properties": {
         "id": { "type": "string" },
         "name_zh": { "type": "string" },
         "name_en": { "type": "string" },
         "limit": { "type": "string", "description": "如 每场每选项一次 / 每转折点一次" },
+        "_note": { "type": "string", "description": "通用装备条目可省略 text/source，规则见总规第三章" },
         "text": { "type": "string" },
         "source": { "$ref": "#/$defs/source_ref" },
         "glossary": {

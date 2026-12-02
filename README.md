@@ -88,13 +88,15 @@ kt-helper/
 | 阶段 | 产物 | 状态 |
 | --- | --- | --- |
 | 需求与边界 | `docs/00-需求与边界.md` | ✅ 已定稿 v1 |
-| 数据规范 | `schema/team.schema.json`、`docs/01-数据规范.md` | 🟡 草案 v0.1 |
+| 数据规范 | `schema/team.schema.json`、`docs/01-数据规范.md` | 🟡 草案 v0.1（已用蛇虫验证） |
 | 验收清单 | `docs/04-验收清单.md` | ✅ 已定稿 |
-| 单卡原型 | 官方设计语言验证（手机/桌面两档） | ⬜ 下一步 |
-| 死亡天使金标准 | `data/teams/angels-of-death/team.json` | ⬜ |
-| 抽取工具 | `tools/extract_*.py` | ⬜ |
-| 页面模板 | `template/` | ⬜ |
-| 第二支队验证 | 军团 / 探路者 | ⬜ |
+| 页面模板 | `template/` | ✅ v0.1（官方设计语言，手机/桌面自适应） |
+| 抽取流程 | `docs/03-抽取流程.md`、`tools/extract_team.py` | ✅ v0.1 已跑通 |
+| 素材管线 | `tools/prepare_assets.py` | ✅ 立绘 / 官方原卡 / 示意图 + 哈希清单 |
+| 渲染器 | `tools/build.py` | ✅ schema 校验 + 单文件输出 |
+| 首支队伍（蛇虫 Raveners） | `data/teams/raveners/team.json` → `dist/raveners.html` | 🟡 MVP：6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
+| 关键词词典 | `glossary/` 26 条 | 🟡 覆盖蛇虫，待随队伍扩展 |
+| 第二支队验证 | 军团 / 探路者（必须含武器选项组） | ⬜ 下一步 |
 | 批量 48 队 | — | ⬜ |
 
 ## 8. 快速开始
@@ -103,12 +105,17 @@ kt-helper/
 # 1. 复制本机路径配置（不入库）
 Copy-Item config/paths.example.json config/paths.local.json
 
-# 2. 抽取一支队（待实现）
-python tools/extract.py angels-of-death
+# 2. 抽取一支队（PDF → raw/，保留颜色语义与内嵌图）
+python tools/extract_team.py raveners
 
-# 3. 渲染成品（待实现）
-python tools/build.py angels-of-death
+# 3. 整理素材（raw/ → assets/ + manifest.json）
+python tools/prepare_assets.py raveners
+
+# 4. 校验并渲染单文件成品
+python tools/build.py raveners      # -> dist/raveners.html
 ```
+
+模板与数据分离：改样式只动 `template/`，重新 build 即可，不必重抽数据。
 
 ## 9. 外部资料（不入库）
 
