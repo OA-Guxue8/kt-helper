@@ -8,6 +8,7 @@
   var TEAM = window.TEAM || {};
   var GLOSSARY = (window.GLOSSARY || []).slice();
   var ASSETS = window.ASSETS || {};
+  var NO_ART = !!window.NO_ART;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -141,6 +142,10 @@
 
   function operativeCard(op, idx) {
     var card = asset(op.official_card_image);
+    var artSrc = asset(op.art);
+    var artHTML = artSrc
+      ? '<div class="op-art" style="background-image:url(' + artSrc + ')" role="img" aria-label="' + esc(op.name_zh) + ' 立绘"></div>'
+      : '<div class="op-art empty" role="img" aria-label="' + esc(op.name_zh) + '"><span>' + esc(op.name_en || "") + "</span></div>";
     return '<article class="op-card" id="oper-' + esc(op.id) + '" data-op="' + esc(op.id) + '">' +
       '<header class="op-head">' +
         '<div class="op-id">' +
@@ -149,7 +154,7 @@
           "<h3>" + esc(op.name_zh) + "</h3>" +
           (op.name_en ? '<span class="en">' + esc(op.name_en) + "</span>" : "") +
         "</div>" +
-        '<div class="op-art" style="background-image:url(' + asset(op.art) + ')" role="img" aria-label="' + esc(op.name_zh) + ' 立绘"></div>' +
+        artHTML +
         '<div class="op-stats">' + statsHTML(op.stats) + "</div>" +
       "</header>" +
       '<div class="op-body">' +
@@ -175,11 +180,11 @@
 
   function ruleCard(r, diagrams) {
     var diagramHTML = "";
-    if (r.id === "aod-burrow" && diagrams.tunnel) {
+    if (r.id === "aod-burrow" && diagrams.tunnel && asset(diagrams.tunnel)) {
       diagramHTML = '<figure class="diagram"><img src="' + asset(diagrams.tunnel) + '" alt="隧道标识示例" loading="lazy">' +
         "<figcaption>汉化版 p2 原图：特工 A、B 在隧道上，C 不在（标识顺序不对）。</figcaption></figure>";
     }
-    if (r.id === "aod-predatory-instinct" && diagrams.tokens) {
+    if (r.id === "aod-predatory-instinct" && diagrams.tokens && asset(diagrams.tokens)) {
       diagramHTML = '<figure class="diagram"><img src="' + asset(diagrams.tokens) + '" alt="标识与指示物" loading="lazy">' +
         "<figcaption>汉化版 p3 原图：标识 / 指示物说明。</figcaption></figure>";
     }
@@ -662,7 +667,7 @@
       "</ul></div>" +
       "<div><h4>版本与免责</h4><ul>" +
         "<li>汉化 " + esc(m.version_zh.label) + " / GW " + esc(m.version_en ? m.version_en.updated : "") + "</li>" +
-        "<li>官方美术版权归 Games Workshop，仅供个人对局使用。</li>" +
+        (NO_ART ? "<li>公开版：不含官方美术，立绘位置以排版占位。</li>" : "<li>官方美术版权归 Games Workshop，仅供个人对局使用。</li>") +
       "</ul></div></div>" +
       '<p class="warn">本页是规则整理辅助，<b>不替代官方规则书与官方 FAQ</b>。遇到中英差异或版本冲突，以官方最新英文/任务包为准；正式比赛请与裁判确认。</p></div>';
 

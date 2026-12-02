@@ -25,7 +25,7 @@ CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 
 
 def load_config() -> dict:
-    with open(CONFIG, encoding="utf-8") as f:
+    with open(CONFIG, encoding="utf-8-sig") as f:
         return json.load(f)
 
 

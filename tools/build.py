@@ -26,6 +26,15 @@ TEMPLATE = os.path.join(ROOT, "template")
 SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></svg>'
 UP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
 
+# 公开版（--no-art）用的自绘占位徽记：六边形 + 折线，不含任何官方美术
+PLACEHOLDER_EMBLEM = (
+    "data:image/svg+xml;charset=utf-8,"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'>"
+    "<polygon points='20,2.5 37,11.5 37,28.5 20,37.5 3,28.5 3,11.5' fill='none' stroke='%23f25b21' stroke-width='2.4'/>"
+    "<path d='M13 26.5V14l7 6.2 7-6.2v12.5' fill='none' stroke='%23f25b21' stroke-width='2.6' stroke-linejoin='round'/>"
+    "</svg>"
+)
+
 MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml"}
 
 
@@ -88,8 +97,9 @@ def validate(team: dict) -> None:
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
-        raise SystemExit("用法: python tools/build.py <slug> [--out <path>]")
+        raise SystemExit("用法: python tools/build.py <slug> [--no-art] [--out <path>]")
     slug = args[0]
+    no_art = "--no-art" in sys.argv
     out_path = None
     for i, a in enumerate(sys.argv):
         if a == "--out" and i + 1 < len(sys.argv):
@@ -104,9 +114,15 @@ def main() -> None:
     glossary = load_glossary(slug, source.get("glossary_stem", slug))
     print(f"  词典 {len(glossary)} 条")
 
-    assets = load_assets(team_dir)
+    if no_art:
+        assets: dict[str, str] = {}
+        emblem = PLACEHOLDER_EMBLEM
+        print("  公开版：不含官方美术（立绘/原卡/示意图全部省略）")
+    else:
+        assets = load_assets(team_dir)
+        emblem = assets.get("emblem.png", "")
+
     meta = team["meta"]
-    emblem = assets.get("emblem.png", "")
 
     html = read(os.path.join(TEMPLATE, "index.html.tpl"))
     values = {
@@ -117,6 +133,7 @@ def main() -> None:
         "SUBTITLE": meta.get("subtitle_zh", ""),
         "VERSION_ZH": f"汉化 {meta['version_zh']['label']}",
         "EMBLEM": emblem,
+        "NO_ART": "true" if no_art else "false",
         "SEARCH_ICON": SEARCH_ICON,
         "UP_ICON": UP_ICON,
         "CSS": read(os.path.join(TEMPLATE, "app.css")),
@@ -129,7 +146,8 @@ def main() -> None:
         html = html.replace("{{" + key + "}}", val)
 
     if out_path is None:
-        out_path = os.path.join(ROOT, "dist", f"{slug}.html")
+        out_path = os.path.join(ROOT, "dist", "site" if no_art else "", f"{slug}.html")
+        out_path = os.path.normpath(out_path)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html)

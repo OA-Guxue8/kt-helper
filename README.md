@@ -69,11 +69,27 @@ kt-helper/
 
 ## 5. 怎么分享
 
+**线上地址（公开无美术版）：https://oa-guxue8.github.io/kt-helper-site/**
+
 | 对象 | 给什么 | 怎么给 |
 | --- | --- | --- |
-| 新手朋友 | `dist/<slug>.html` 单文件 | 微信/网盘直接发，双击即开，断网可用 |
+| 新手朋友 | `dist/<slug>.html` 单文件（约 1.5 MB，含图） | 微信/网盘直接发，双击即开，断网可用 |
+| 不想传文件 | 公开站链接 | 微信里直接点开，手机/电脑都适配 |
 | 会折腾的朋友 | 本仓库 | 他们按 `docs/01` + `docs/03` 自己做下一支队 |
-| 想在线看的人 | 静态托管 | GitHub Pages / Cloudflare Pages；**公开站不要带官方美术**（见第 6 节） |
+
+```powershell
+# 私发版（含官方美术，只小范围发）
+python tools/build.py raveners
+
+# 公开版（无美术，可挂公网）
+python tools/build.py raveners --no-art
+python tools/build_index.py
+
+# 一条命令：重建所有队的公开版 + 总目录 + 同步 + 推送
+python tools/publish_site.py --push
+```
+
+完整部署/微信注意事项见 [docs/05-分享与部署](docs/05-分享与部署.md)。
 
 ## 6. 版权边界
 
@@ -81,7 +97,7 @@ kt-helper/
 
 - 本仓库**不存原画**：`assets/` 与 `dist/` 已 gitignore，可随时用 `tools/` 从原始 PDF 重新抽取
 - 个人与本地桌面使用没有问题
-- 公开发布（vibedrop 之类）建议使用"无图版"或仅私有分享
+- **公开站（`--no-art`）不含官方美术**，只含整理后的规则文本，标注"非官方、仅供个人对局查阅"
 
 ## 7. 当前状态
 
@@ -96,6 +112,7 @@ kt-helper/
 | 渲染器 | `tools/build.py` | ✅ schema 校验 + 单文件输出 |
 | 首支队伍（蛇虫 Raveners） | `data/teams/raveners/team.json` → `dist/raveners.html` | 🟡 MVP：6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
 | 关键词词典 | `glossary/` 26 条 | 🟡 覆盖蛇虫，待随队伍扩展 |
+| 公开站 | `dist/site` + `tools/publish_site.py` | ✅ https://oa-guxue8.github.io/kt-helper-site/ |
 | 第二支队验证 | 军团 / 探路者（必须含武器选项组） | ⬜ 下一步 |
 | 批量 48 队 | — | ⬜ |
 

@@ -58,7 +58,7 @@ def color_tag(color: int) -> str:
 def load_config() -> dict:
     if not os.path.exists(CONFIG):
         raise SystemExit("缺少 config/paths.local.json，请先从 paths.example.json 复制")
-    with open(CONFIG, encoding="utf-8") as f:
+    with open(CONFIG, encoding="utf-8-sig") as f:
         return json.load(f)
 
 

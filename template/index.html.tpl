@@ -56,6 +56,7 @@
 window.TEAM = {{TEAM_JSON}};
 window.GLOSSARY = {{GLOSSARY_JSON}};
 window.ASSETS = {{ASSETS_JSON}};
+window.NO_ART = {{NO_ART}};
 </script>
 <script>
 {{JS}}
