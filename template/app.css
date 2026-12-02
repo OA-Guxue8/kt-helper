@@ -624,3 +624,22 @@ main { padding-bottom: 4rem; }
   .icon-btn { width: 34px; height: 34px; }
   .tabs button { font-size: .74rem; padding: .34rem .42rem .4rem; }
 }
+
+/* ── 混沌印记（多形态）────────────────────────────────────────────── */
+.mk-badge {
+  display: inline-block; font-size: .62rem; letter-spacing: .06em; padding: .06rem .38rem;
+  border: 1px solid var(--line); border-radius: 2px; color: var(--text-dim); margin-left: .3rem;
+}
+.mk-badge.on { border-color: var(--accent); color: var(--accent-2); background: rgba(242, 91, 33, .12); }
+.slot-mark span { color: var(--accent-2); }
+.mark-grid { display: grid; gap: .8rem; }
+@media (min-width: 820px) { .mark-grid { grid-template-columns: 1fr 1fr; } }
+.mark-card { background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: .8rem .9rem; }
+.mark-card h4 { font-size: .9rem; display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
+.mark-card h4 .en { font-size: .6rem; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
+.mark-card .mk-short { font-size: .78rem; color: var(--text-soft); margin: .3rem 0 .45rem; }
+.mark-card .ability h4 { font-size: .8rem; }
+.mark-card .ability p, .mark-card .ability ul { font-size: .78rem; }
+.mark-card .mk-ploys { margin-top: .45rem; font-size: .72rem; color: var(--text-dim); }
+.mark-card .mk-kws { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .45rem; }
+.mark-card .mk-kws .chip { font-size: .62rem; padding: .08rem .4rem; }

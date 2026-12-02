@@ -148,6 +148,35 @@
     return (c || []).map(function (x) { return WPN_NAME[x] || x; }).join(" + ");
   }
 
+  /* ── 多形态（混沌印记）─────────────────────────────────────────────── */
+  function marksList() { return TEAM.marks || []; }
+  function marksFeature() { return (TEAM.features && TEAM.features.marks) || null; }
+  function markById(id) {
+    var hit = null;
+    marksList().forEach(function (m) { if (m.id === id) hit = m; });
+    return hit;
+  }
+  function markName(id) { var m = markById(id); return m ? m.name_zh : id; }
+  function rosterHasMark(id) {
+    return (roster.slots || []).some(function (s) { return s.mark === id; });
+  }
+  function markChoicesFor(op) {
+    var f = marksFeature();
+    if (!op || !op.mark || op.mark.mode === "none" || !f) return [];
+    var ids = (op.mark.choices && op.mark.choices.length) ? op.mark.choices : (f.choices || marksList().map(function (m) { return m.id; }));
+    return ids.map(markById).filter(Boolean);
+  }
+  function markSelectHTML(index) {
+    var op = opById(roster.slots[index].id);
+    var choices = markChoicesFor(op);
+    if (!choices.length) return "";
+    var cur = roster.slots[index].mark || "";
+    var opts = '<option value="">（未选）</option>' + choices.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === cur ? " selected" : "") + ">" + esc(m.name_zh) + "</option>";
+    }).join("");
+    return '<label class="slot-group slot-mark"><span>印记</span><select data-slot-mark="' + index + '">' + opts + "</select></label>";
+  }
+
   function shortLabel(g, gi) {
     var raw = g.label || ("选项" + (gi + 1));
     var parts = raw.split("·");
@@ -232,9 +261,12 @@
   }
 
   function ployCard(p) {
+    var mk = (p.marks || []).map(function (id) {
+      return '<span class="mk-badge' + (rosterHasMark(id) ? " on" : "") + '">' + esc(markName(id)) + "</span>";
+    }).join("");
     return '<article class="ploy" id="ploy-' + esc(p.id) + '">' +
       "<h3>" + esc(p.name_zh) + (p.name_en ? '<span class="en">' + esc(p.name_en) + "</span>" : "") +
-      '<span class="cp">' + esc(p.cp) + "</span></h3>" +
+      mk + '<span class="cp">' + esc(p.cp) + "</span></h3>" +
       '<div class="ptext">' + rich(p.text) + "</div></article>";
   }
 
@@ -440,7 +472,8 @@
 
   function resetRoster() {
     roster.slots = [];
-    for (var i = 0; i < slotCount(); i++) roster.slots.push({ id: "", choices: {} });
+    var defMark = (marksFeature() && marksFeature().default) || "";
+    for (var i = 0; i < slotCount(); i++) roster.slots.push({ id: "", choices: {}, mark: defMark });
     roster.equipment = ["", "", "", ""];
     roster.tactics = { primary: "", secondary: "", extra: "" };
   }
@@ -452,7 +485,7 @@
       if (!raw) return;
       var r = JSON.parse(raw);
       if (!r || !Array.isArray(r.slots) || r.slots.length !== slotCount()) return;
-      roster.slots = r.slots.map(function (s) { return { id: s.id || "", choices: s.choices || {} }; });
+      roster.slots = r.slots.map(function (s) { return { id: s.id || "", choices: s.choices || {}, mark: s.mark || "" }; });
       var pool = eqPool().map(function (e) { return e.id; });
       var saved = (r.equipment || []);
       roster.equipment = [];
@@ -507,7 +540,7 @@
     return '<div class="slot' + (isLeader ? " slot--leader" : "") + '">' +
       '<div class="slot-head"><span class="slot-tag">' + tag + "</span>" + slotSelectHTML(index) +
       (op && fb ? '<img class="slot-thumb" src="' + fb + '" alt="" loading="lazy">' : "") + "</div>" +
-      '<div class="slot-body">' + slotGroupsHTML(index) + "</div></div>";
+      '<div class="slot-body">' + slotGroupsHTML(index) + markSelectHTML(index) + "</div></div>";
   }
 
   function eqChosen() { return roster.equipment.filter(function (x) { return !!x; }); }
@@ -560,6 +593,8 @@
       var v = ch[gi];
       parts.push(v !== undefined && v !== "" ? choiceLabel(g.choices[v]) : shortLabel(g, gi) + "：未选");
     });
+    var mk = roster.slots[index] && roster.slots[index].mark ? "印记 " + markName(roster.slots[index].mark) : "";
+    if (mk) parts.unshift(mk);
     return op.name_zh + (parts.length ? "（" + parts.join("；") + "）" : "");
   }
 
@@ -660,7 +695,7 @@
       var slotAttr = t.getAttribute("data-slot");
       if (slotAttr !== null && slotAttr !== undefined && slotAttr !== "") {
         var i = parseInt(slotAttr, 10);
-        roster.slots[i] = { id: t.value, choices: {} };
+        roster.slots[i] = { id: t.value, choices: {}, mark: (marksFeature() && marksFeature().default) || "" };
         if (i === 0) roster.tactics.extra = "";
         refreshSlots();
         if (i === 0) refreshTactics();
@@ -674,6 +709,12 @@
         var ch = roster.slots[idx].choices || (roster.slots[idx].choices = {});
         if (t.value === "") delete ch[gi]; else ch[gi] = parseInt(t.value, 10);
         refreshSlots();
+        touchRoster();
+        return;
+      }
+      var mkSlot = t.getAttribute("data-slot-mark");
+      if (mkSlot !== null && mkSlot !== "") {
+        roster.slots[parseInt(mkSlot, 10)].mark = t.value;
         touchRoster();
         return;
       }

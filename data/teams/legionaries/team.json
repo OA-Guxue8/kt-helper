@@ -1,0 +1,2471 @@
+{
+ "schema_version": "0.1",
+ "meta": {
+  "slug": "legionaries",
+  "name_zh": "军团",
+  "name_en": "Legionaries",
+  "subtitle_zh": "混沌星际战士老兵",
+  "faction_group": "混沌",
+  "prototype": [
+   "安全保护",
+   "搜索与摧毁"
+  ],
+  "version_zh": {
+   "label": "v11.1",
+   "updated": "2026-08-29"
+  },
+  "version_en": {
+   "label": "2026-10-28",
+   "updated": "2026-10-28"
+  },
+  "base_keywords": [
+   "军团",
+   "混沌",
+   "阿斯塔特叛军"
+  ],
+  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主，数值逐张读中文卡图并与官方英文版卡面核对，两版一致。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。颜色语义：绿=校注（translator_note）、紫=WCW/版本更新（update）、红=官方FAQ/勘误（official_faq）。本队特色：混沌印记（5 选 1，每人可不同，邪火使徒不能选恐虐）——见 marks 与 features.marks。汉化版 v11.1 未收录英文版 2026-10 勘误，差异见 errata。"
+ },
+ "selection": {
+  "composition": {
+   "leaders": 1,
+   "troopers": 5,
+   "note": "1 名领袖（野心勇士 / 神选者 二选一）+ 5 名从下方列表中选择的军团·特工（战士可重复，用来补满）"
+  },
+  "option_groups": [
+   {
+    "targets": [
+     "aspiring-champion"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "野心勇士 · 手枪（选项一）",
+    "choices": [
+     [
+      "plasma-pistol"
+     ],
+     [
+      "tainted-bolt-pistol"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "aspiring-champion"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "野心勇士 · 近战武器（选项二）",
+    "choices": [
+     [
+      "power-fist"
+     ],
+     [
+      "power-maul"
+     ],
+     [
+      "power-weapon"
+     ],
+     [
+      "tainted-chainsword"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "chosen"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "神选者 · 武器组合（固定组合，二选一）",
+    "choices": [
+     [
+      "plasma-pistol",
+      "daemon-blade"
+     ],
+     [
+      "tainted-bolt-pistol",
+      "daemon-blade"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "icon-bearer"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "持徽手 · 武器组合（二选一）",
+    "choices": [
+     [
+      "boltgun",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "chainsword"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "warrior"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "战士 · 武器组合（二选一，可重复编入者各自选择）",
+    "choices": [
+     [
+      "boltgun",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "chainsword"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "gunner"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "炮手 · 武器组合（三选一）",
+    "choices": [
+     [
+      "bolt-pistol",
+      "flamer",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "meltagun",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "plasma-gun",
+      "fists"
+     ]
+    ]
+   },
+   {
+    "targets": [
+     "heavy-gunner"
+    ],
+    "mode": "pick_one_per_group",
+    "label": "重炮手 · 武器组合（三选一）",
+    "choices": [
+     [
+      "bolt-pistol",
+      "heavy-bolter",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "missile-launcher",
+      "fists"
+     ],
+     [
+      "bolt-pistol",
+      "reaper-chaincannon",
+      "fists"
+     ]
+    ]
+   }
+  ],
+  "restrictions": [
+   {
+    "kind": "unique_team",
+    "text": "除了战士特工以外，上述的每一名特工只能被纳入您的杀戮小队一次。",
+    "operatives": [
+     "aspiring-champion",
+     "chosen",
+     "anointed",
+     "balefire-acolyte",
+     "butcher",
+     "gunner",
+     "heavy-gunner",
+     "icon-bearer",
+     "shrivetalon"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "repeatable",
+    "text": "战士特工可以重复编入，用来补满 5 名队员。",
+    "operatives": [
+     "warrior"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "mutual_exclusion",
+    "text": "领袖二选一：野心勇士或神选者，只能编入其中 1 名（编成表只给 1 个领袖位）。",
+    "operatives": [
+     "aspiring-champion",
+     "chosen"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   },
+   {
+    "kind": "other",
+    "text": "混沌印记：每名特工各选一个关键词（可互不相同），邪火使徒不能选恐虐；每场战斗开始时确定。",
+    "operatives": [
+     "aspiring-champion",
+     "chosen",
+     "anointed",
+     "balefire-acolyte",
+     "butcher",
+     "gunner",
+     "heavy-gunner",
+     "icon-bearer",
+     "shrivetalon",
+     "warrior"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p2"
+    }
+   }
+  ]
+ },
+ "operatives": [
+  {
+   "id": "aspiring-champion",
+   "name_zh": "野心勇士",
+   "name_en": "Aspiring Champion",
+   "role": "leader",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 15
+   },
+   "weapons": [
+    {
+     "id": "plasma-pistol",
+     "name_zh": "等离子手枪",
+     "name_en": "Plasma pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "label": "标准",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "label": "过载",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "过热",
+         "glossary_id": "KT-WE-009",
+         "text": "过热"
+        },
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tainted-bolt-pistol",
+     "name_zh": "腐化爆矢手枪",
+     "name_en": "Tainted bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "power-fist",
+     "name_zh": "动力拳套",
+     "name_en": "Power fist",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "4+",
+       "dmg": "5/7",
+       "rules": [
+        {
+         "term": "残暴",
+         "glossary_id": "KT-WE-005",
+         "text": "残暴"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "power-maul",
+     "name_zh": "动力槌",
+     "name_en": "Power maul",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/6",
+       "rules": [
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "震荡"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "power-weapon",
+     "name_zh": "动力武器",
+     "name_en": "Power weapon",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/6",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tainted-chainsword",
+     "name_zh": "腐化链锯剑",
+     "name_en": "Tainted chainsword",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-in-the-eyes-of-the-gods",
+     "name_zh": "诸神的注视",
+     "name_en": "In the Eyes of the Gods",
+     "text": "该特工的每次激活期间限一次，如果此特工将一名敌方特工残废，那么直到此激活结束，此特工的APL 属性增加1 点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     }
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "队长",
+    "野心勇士"
+   ],
+   "art": "art-aspiring-champion.jpeg",
+   "official_card_image": "card-aspiring-champion.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p7"
+   },
+   "fullbody": "fullbody-aspiring-champion.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "chosen",
+   "name_zh": "神选者",
+   "name_en": "Chosen",
+   "role": "leader",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 15
+   },
+   "weapons": [
+    {
+     "id": "plasma-pistol",
+     "name_zh": "等离子手枪",
+     "name_en": "Plasma pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "label": "标准",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "label": "过载",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "过热",
+         "glossary_id": "KT-WE-009",
+         "text": "过热"
+        },
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tainted-bolt-pistol",
+     "name_zh": "腐化爆矢手枪",
+     "name_en": "Tainted bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "daemon-blade",
+     "name_zh": "恶魔之刃",
+     "name_en": "Daemon blade",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/7",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-daemonic-aura",
+     "name_zh": "恶魔光环",
+     "name_en": "Daemonic Aura",
+     "text": "每当位于该特工控制范围内的一名敌方特工执行后撤行动时，您可以使用本规则。若使用，则掷一枚D6：若结果为3+，该敌方特工在此次激活或反应中，不能执行该行动（返还被消耗的AP)。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     }
+    },
+    {
+     "id": "lgn-soul-gorge",
+     "name_zh": "灵魂盛宴",
+     "name_en": "Soul Gorge",
+     "text": "在该特工进行近战或者反击后，如果该特工没有残废，但是在此次流程中将敌方特工残废，那么该特工回复D3+1 点失去的耐伤。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     }
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "队长",
+    "神选者"
+   ],
+   "art": "art-chosen.jpeg",
+   "official_card_image": "card-chosen.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p8"
+   },
+   "fullbody": "fullbody-chosen.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "anointed",
+   "name_zh": "受选者",
+   "name_en": "Anointed",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "daemonic-claw",
+     "name_zh": "恶魔之爪",
+     "name_en": "Daemonic claw",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-unleash-daemon",
+     "name_zh": "释放恶魔",
+     "name_en": "Unleash Daemon",
+     "text": "每场战斗限一次，在该特工被激活时，您可以使用本规则。若使用，那么直到战斗结束前：\n•该特工不能执行拾取标识或者任务行动（操作舱门除外)。如果该特工此时正携带一枚标识，那么必须立刻消耗0AP 执行放置标识行动（本规则的优先度高于其他所有规则)。\n•大于等于4 的普通和关键伤害对该特工造成的伤害减少1 点。如果此特工拥有纳垢关键词，您对同一枚攻击骰减少的伤害量不能大于1。换句话说，您不能通过使用此规则和纳垢规则，将4 或以上的普通伤害降低2 点。\n•该特工的恶魔之爪拥有“无休”和“致命5+”武器规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     },
+     "glossary": [
+      {
+       "term": "无休",
+       "glossary_id": "KT-WE-006",
+       "text": "无休"
+      },
+      {
+       "term": "致命5+",
+       "glossary_id": "KT-WE-010",
+       "text": "致命 5+"
+      }
+     ]
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "受选者"
+   ],
+   "art": "art-anointed.jpeg",
+   "official_card_image": "card-anointed.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p8"
+   },
+   "fullbody": "fullbody-anointed.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "balefire-acolyte",
+   "name_zh": "邪火使徒",
+   "name_en": "Balefire Acolyte",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "fireblast",
+     "name_zh": "火焰冲击",
+     "name_en": "Fireblast",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "灵能",
+         "text": "灵能"
+        },
+        {
+         "term": "爆炸2\"",
+         "glossary_id": "KT-WE-004",
+         "text": "爆炸 2\""
+        },
+        {
+         "term": "1\"毁灭1",
+         "glossary_id": "KT-WE-007",
+         "text": "1\" 毁灭 1"
+        },
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "集中"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "life-siphon",
+     "name_zh": "灵魂虹吸",
+     "name_en": "Life siphon",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "3/3",
+       "rules": [
+        {
+         "term": "灵能",
+         "text": "灵能"
+        },
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "集中"
+        },
+        {
+         "term": "吸魂*",
+         "glossary_id": "LGN-SIPHON",
+         "text": "吸魂*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fell-dagger",
+     "name_zh": "邪恶匕首",
+     "name_en": "Fell dagger",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "灵能",
+         "text": "灵能"
+        },
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        },
+        {
+         "term": "吸魂*",
+         "glossary_id": "LGN-SIPHON",
+         "text": "吸魂*"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "灵能者",
+    "邪火使徒"
+   ],
+   "art": "art-balefire-acolyte.jpeg",
+   "official_card_image": "card-balefire-acolyte.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   },
+   "fullbody": "fullbody-balefire-acolyte.webp",
+   "mark": {
+    "mode": "choose",
+    "choices": [
+     "nurgle",
+     "slaanesh",
+     "tzeentch",
+     "undivided"
+    ],
+    "note": "邪火使徒特工不能拥有恐虐关键词（zh:p2）。"
+   },
+   "unique": true
+  },
+  {
+   "id": "butcher",
+   "name_zh": "屠夫",
+   "name_en": "Butcher",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "double-handed-chainaxe",
+     "name_zh": "双手链锯斧",
+     "name_en": "Double-handed chainaxe",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "4+",
+       "dmg": "5/7",
+       "rules": [
+        {
+         "term": "残暴",
+         "glossary_id": "KT-WE-005",
+         "text": "残暴"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-devastating-onslaught",
+     "name_zh": "毁灭性猛攻",
+     "name_en": "Devastating Onslaught",
+     "text": "•每当该特工进行近战或者反击时，敌方特工不能协助。\n•在每名敌方特工的激活或反应结束时，您可以选择位于该特工2\"内的一名敌方特工。此特工可以执行一次无消耗的冲锋行动（您可以将其命令改为交战从而进行执行冲锋行动），但他不能移动超过2\"，且结束移动时必须位于被选择特工的控制范围内。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     }
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "屠夫"
+   ],
+   "art": "art-butcher.jpeg",
+   "official_card_image": "card-butcher.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   },
+   "fullbody": "fullbody-butcher.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "gunner",
+   "name_zh": "炮手",
+   "name_en": "Gunner",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "flamer",
+     "name_zh": "火焰喷射器",
+     "name_en": "Flamer",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "2+",
+       "dmg": "3/3",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "集中"
+        },
+        {
+         "term": "洪流2\"",
+         "glossary_id": "KT-WE-022",
+         "text": "洪流 2\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "meltagun",
+     "name_zh": "热熔枪",
+     "name_en": "Meltagun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "6/3",
+       "range": "6\"",
+       "rules": [
+        {
+         "term": "毁灭4",
+         "glossary_id": "KT-WE-007",
+         "text": "毁灭 4"
+        },
+        {
+         "term": "穿刺2",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 2"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plasma-gun",
+     "name_zh": "等离子枪",
+     "name_en": "Plasma gun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/6",
+       "label": "标准",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "5/6",
+       "label": "过载",
+       "rules": [
+        {
+         "term": "过热",
+         "glossary_id": "KT-WE-009",
+         "text": "过热"
+        },
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fists",
+     "name_zh": "双拳",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "炮手"
+   ],
+   "art": "art-gunner.jpeg",
+   "official_card_image": "card-gunner.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p10"
+   },
+   "fullbody": "fullbody-gunner.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "heavy-gunner",
+   "name_zh": "重炮手",
+   "name_en": "Heavy Gunner",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "heavy-bolter",
+     "name_zh": "重型爆矢枪",
+     "name_en": "Heavy bolter",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "label": "集中",
+       "rules": [
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        },
+        {
+         "term": "关键穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "关键穿刺 1"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "label": "扫射",
+       "rules": [
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        },
+        {
+         "term": "关键穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "关键穿刺 1"
+        },
+        {
+         "term": "洪流1\"",
+         "glossary_id": "KT-WE-022",
+         "text": "洪流 1\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "missile-launcher",
+     "name_zh": "导弹发射器",
+     "name_en": "Missile launcher",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "label": "破片",
+       "rules": [
+        {
+         "term": "爆炸2\"",
+         "glossary_id": "KT-WE-004",
+         "text": "爆炸 2\""
+        },
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "5/7",
+       "label": "穿甲",
+       "rules": [
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "reaper-chaincannon",
+     "name_zh": "收割者机炮",
+     "name_en": "Reaper chaincannon",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "3/4",
+       "label": "集中",
+       "rules": [
+        {
+         "term": "无休",
+         "glossary_id": "KT-WE-006",
+         "text": "无休"
+        },
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        },
+        {
+         "term": "重击",
+         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。"
+        }
+       ]
+      },
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "label": "扫射",
+       "rules": [
+        {
+         "term": "无休",
+         "glossary_id": "KT-WE-006",
+         "text": "无休"
+        },
+        {
+         "term": "重型（仅限转移）",
+         "glossary_id": "KT-WE-008",
+         "text": "重型（仅限转移）"
+        },
+        {
+         "term": "重击",
+         "text": "重击：如果您保留了任何关键成功，那么您可以将一次失败作为成功的普通成功进行保留，而不是将其舍弃。"
+        },
+        {
+         "term": "洪流2\"",
+         "glossary_id": "KT-WE-022",
+         "text": "洪流 2\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fists",
+     "name_zh": "双拳",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "重炮手"
+   ],
+   "art": "art-heavy-gunner.jpeg",
+   "official_card_image": "card-heavy-gunner.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p11"
+   },
+   "fullbody": "fullbody-heavy-gunner.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "icon-bearer",
+   "name_zh": "持徽手",
+   "name_en": "Icon Bearer",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "boltgun",
+     "name_zh": "爆矢枪",
+     "name_en": "Boltgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "chainsword",
+     "name_zh": "链锯剑",
+     "name_en": "Chainsword",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "fists",
+     "name_zh": "双拳",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-icon-bearer",
+     "name_zh": "持徽手",
+     "name_en": "Icon Bearer",
+     "text": "在判断一个标识的控制时，将该特工的APL 属性视为比原本高1 点。请注意，这并非对APL 属性的修正，因此任何修正会与本规则叠加。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p11"
+     }
+    },
+    {
+     "id": "lgn-favoured-dark-gods",
+     "name_zh": "黑暗诸神的青睐",
+     "name_en": "Favoured of the Dark Gods",
+     "text": "在每个战略阶段的就绪步骤中，如果该特工控制一个没有被污染的目标标识，则该目标标识被污染，且您获得1CP。注意如果任何特工（包括敌方特工）已经污染了该目标标识，则您不能污染该目标标识。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p11"
+     },
+     "glossary": [
+      {
+       "term": "污染目标标识",
+       "glossary_id": "LGN-TAINTED",
+       "text": "污染目标标识"
+      }
+     ]
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "持徽手"
+   ],
+   "art": "art-icon-bearer.jpeg",
+   "official_card_image": "card-icon-bearer.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p11"
+   },
+   "fullbody": "fullbody-icon-bearer.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "shrivetalon",
+   "name_zh": "赦罪之爪",
+   "name_en": "Shrivetalon",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "flensing-blades",
+     "name_zh": "剥皮刀",
+     "name_en": "Flensing blades",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "3/5",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-vicious-reflexes",
+     "name_zh": "险恶反应力",
+     "name_en": "Vicious Reflexes",
+     "text": "每当该特工进行反击时，您先结算第一枚攻击骰（即由防守方先进行结算，而不是进攻方)。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p12"
+     }
+    },
+    {
+     "id": "lgn-horrifying-dismemberment",
+     "name_zh": "可怕肢解",
+     "name_en": "Horrifying Dismemberment",
+     "text": "每当该特工在近战或反击期间，将一名敌方特工残废时，选择位于该特工或那名被残废的敌方特工3\"内且上述特工可见的另一名敌方特工。直到那名敌方特工的下一次激活结束，其APL 属性减少1点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p12"
+     }
+    },
+    {
+     "id": "lgn-grisly-mark",
+     "name_zh": "血腥标记",
+     "name_en": "Grisly Mark",
+     "timing": "2AP",
+     "text": "将一枚己方血腥标识放置在位于该特工控制范围内的位置。\n•每当一名敌方特工位于己方血腥标识3\"内时，该敌方特工执行拾取标识或者任务行动时，对手必须额外消耗1AP。\n•每当判断一枚标识的控制时，如果至少一名争夺该标识的敌方特工位于己方血腥标识的3\"内，那么将争夺标识的所有敌方特工的APL 属性总和，视为比原本低1 点。请注意，这不是对APL 属性的修正，因此任何修正会与本规则叠加。\n该特工在每场战斗中只能执行本行动一次。不能在位于敌方特工控制范围内时执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p12"
+     },
+     "glossary": [
+      {
+       "term": "血腥标记",
+       "glossary_id": "LGN-GRISLY-MARK",
+       "text": "血腥标记"
+      }
+     ]
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "赦罪之爪"
+   ],
+   "art": "art-shrivetalon.jpeg",
+   "official_card_image": "card-shrivetalon.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p12"
+   },
+   "fullbody": "fullbody-shrivetalon.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": true
+  },
+  {
+   "id": "warrior",
+   "name_zh": "战士",
+   "name_en": "Warrior",
+   "role": "trooper",
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "6\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "boltgun",
+     "name_zh": "爆矢枪",
+     "name_en": "Boltgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "chainsword",
+     "name_zh": "链锯剑",
+     "name_en": "Chainsword",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "fists",
+     "name_zh": "双拳",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "lgn-infernal-pact",
+     "name_zh": "炼狱契约",
+     "name_en": "Infernal Pact",
+     "text": "每场对战限一次。在一名己方军团·特工被激活时，您可以使用此规则。若使用，改变该特工的混沌印记关键词。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p12"
+     },
+     "glossary": [
+      {
+       "term": "炼狱契约",
+       "glossary_id": "LGN-INFERNAL-PACT",
+       "text": "炼狱契约"
+      }
+     ]
+    }
+   ],
+   "keywords": [
+    "军团",
+    "混沌",
+    "阿斯塔特叛军",
+    "战士"
+   ],
+   "art": "art-warrior.jpeg",
+   "official_card_image": "card-warrior.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p12"
+   },
+   "fullbody": "fullbody-warrior.webp",
+   "mark": {
+    "mode": "choose"
+   },
+   "unique": false,
+   "repeatable": true
+  }
+ ],
+ "marks": [
+  {
+   "id": "khorne",
+   "name_zh": "恐虐",
+   "name_en": "Khorne",
+   "short": "近战武器有「严重」：没有关键成功时把一次普通成功改成关键成功。",
+   "keywords": [
+    "恐虐",
+    "KHORNE"
+   ],
+   "abilities": [
+    {
+     "id": "lgn-mark-khorne-wrathful-onslaught",
+     "name_zh": "狂怒攻势",
+     "name_en": "Wrathful Onslaught",
+     "text": "此特工的近战武器拥有“严重”武器规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p2"
+     },
+     "glossary": [
+      {
+       "term": "严重",
+       "text": "严重：如果您没有保留任何关键成功，您可以将您的一次普通成功改为一次关键成功。"
+      }
+     ]
+    }
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "id": "nurgle",
+   "name_zh": "纳垢",
+   "name_en": "Nurgle",
+   "short": "受到 ≥3 点普通伤害时掷 D6，5+ 让这次伤害 -1。",
+   "keywords": [
+    "纳垢",
+    "NURGLE"
+   ],
+   "abilities": [
+    {
+     "id": "lgn-mark-nurgle-disgusting-vigour",
+     "name_zh": "恼人生命力",
+     "name_en": "Disgusting Vigour",
+     "text": "每当此特工受到一次大于等于3 的普通伤害时，掷一枚D6：若结果为5+，这次造成的伤害减少1 点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p2"
+     }
+    }
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "id": "slaanesh",
+   "name_zh": "色孽",
+   "name_en": "Slaanesh",
+   "short": "移动属性 +1\"（跑得更快）。",
+   "keywords": [
+    "色孽",
+    "SLAANESH"
+   ],
+   "abilities": [
+    {
+     "id": "lgn-mark-slaanesh-unnatural-agility",
+     "name_zh": "超凡敏捷",
+     "name_en": "Unnatural Agility",
+     "text": "此特工的移动属性增加1\"。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p2"
+     }
+    }
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "id": "tzeentch",
+   "name_zh": "奸奇",
+   "name_en": "Tzeentch",
+   "short": "远程武器有「严重」：没有关键成功时把一次普通成功改成关键成功。",
+   "keywords": [
+    "奸奇",
+    "TZEENTCH"
+   ],
+   "abilities": [
+    {
+     "id": "lgn-mark-tzeentch-empyreal-guidance",
+     "name_zh": "亚空间指引",
+     "name_en": "Empyreal Guidance",
+     "text": "此特工的远程武器拥有“严重”武器规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p2"
+     },
+     "glossary": [
+      {
+       "term": "严重",
+       "text": "严重：如果您没有保留任何关键成功，您可以将您的一次普通成功改为一次关键成功。"
+      }
+     ]
+    }
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "id": "undivided",
+   "name_zh": "无分",
+   "name_en": "Undivided",
+   "short": "对 6\" 内目标射击/近战/反击时武器有「无休」：可重掷任意数量某一结果点数的攻击骰。",
+   "keywords": [
+    "无分",
+    "UNDIVIDED"
+   ],
+   "abilities": [
+    {
+     "id": "lgn-mark-undivided-vicious-reavers",
+     "name_zh": "凶恶劫掠者",
+     "name_en": "Vicious Reavers",
+     "text": "每当此特工对一名位于他6\"内的一名敌方特工进行射击、近战或者反击时，此特工的武器拥有“无休”武器规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p2"
+     },
+     "glossary": [
+      {
+       "term": "无休",
+       "glossary_id": "KT-WE-006",
+       "text": "无休"
+      }
+     ]
+    }
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  }
+ ],
+ "faction_rules": [
+  {
+   "id": "lgn-marks-of-chaos",
+   "name_zh": "混沌印记",
+   "name_en": "Marks of Chaos",
+   "text": "在为每场战斗选择每一名军团·特工时，您必须选择以下一个关键词，该特工将在本次战斗中拥有被选择的关键词：恐虐、纳垢、色孽、奸奇、无分。每一名特工的关键词都可以是不同的，但邪火使徒特工不能拥有恐虐关键词。\n己方军团·特工将根据此关键词获得额外的规则。此外，军团·计谋会对拥有对应关键词的特工产生额外的效果。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   },
+   "glossary": [
+    {
+     "term": "混沌印记",
+     "glossary_id": "LGN-MARKS",
+     "text": "混沌印记"
+    }
+   ]
+  },
+  {
+   "id": "lgn-astartes",
+   "name_zh": "阿斯塔特",
+   "name_en": "Astartes",
+   "text": "在每一名己方军团·特工的激活期间，该特工可以执行两次射击行动、或者两次近战行动。如果执行两次射击行动，那么其中至少一次必须选择使用爆矢手枪、爆矢枪，或腐化爆矢手枪。\n每一名己方军团·特工无论其拥有什么命令，都可以进行反应。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   },
+   "glossary": [
+    {
+     "term": "阿斯塔特",
+     "glossary_id": "LGN-ASTARTES",
+     "text": "阿斯塔特"
+    }
+   ]
+  }
+ ],
+ "tactics": [],
+ "ploys": {
+  "strategic": [
+   {
+    "id": "lgn-strat-blood-for-the-blood-god",
+    "name_zh": "血祭血神",
+    "name_en": "Blood for the Blood God",
+    "cp": "1CP",
+    "text": "每当一名己方军团·特工（恐虐除外）进行近战时，在该次流程中，您第一次的出击造成额外1 点伤害（总伤害最多7 点）。\n己方军团·恐虐特工的近战武器的两个伤害属性都提升1 点（属性最多到7）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   },
+   {
+    "id": "lgn-strat-implacable",
+    "name_zh": "坚不可摧",
+    "name_en": "Implacable",
+    "cp": "1CP",
+    "text": "每当一名特工对己方军团·特工射击时，拥有穿刺1 武器规则的武器，改为拥有关键穿刺1 武器规则。\n您可以忽略己方军团·纳垢特工因受创而导致的对任何属性的修改（包含他们的武器属性）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "glossary": [
+     {
+      "term": "穿刺1",
+      "glossary_id": "KT-WE-012",
+      "text": "穿刺 1"
+     },
+     {
+      "term": "关键穿刺1",
+      "glossary_id": "KT-WE-012",
+      "text": "关键穿刺 1"
+     }
+    ]
+   },
+   {
+    "id": "lgn-strat-quicksilver-speed",
+    "name_zh": "迅捷速度",
+    "name_en": "Quicksilver Speed",
+    "cp": "1CP",
+    "text": "每当一名在本转折点期间，执行过一次行动，且在该行动期间它移动过的己方军团·特工近战时，该敌方特工的近战武器的命中属性降低1 点。\n每当一名特工对一名己方军团·色孽特工射击时，如果那名己方特工与那名特工的距离大于6 寸，且该己方特工在本转折点期间，执行过一次行动，且在该行动期间它移动过的，那么该敌方特工武器的命中属性降低1 点。\n无论此计谋中的哪种情况，不能与受创导致的效果叠加。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   },
+   {
+    "id": "lgn-strat-fickle-fates",
+    "name_zh": "无常命运",
+    "name_en": "Fickle Fates",
+    "cp": "1CP",
+    "text": "每当一名己方军团·特工对一名就绪的敌方特工射击时，该己方特工的远程武器拥有“平衡”武器规则。\n每当一名特工对一名就绪的己方军团·奸奇特工进行射击时，在掷防御骰步骤中，如果您保留了任何关键成功，那么您可以将一次您的失败作为普通成功进行保留，而不将其舍弃。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    },
+    "glossary": [
+     {
+      "term": "平衡",
+      "glossary_id": "KT-WE-003",
+      "text": "平衡"
+     }
+    ]
+   }
+  ],
+  "firefight": [
+   {
+    "id": "lgn-ff-unending-bloodshed",
+    "name_zh": "无尽杀戮",
+    "name_en": "Unending Bloodshed",
+    "cp": "1CP",
+    "when": "当一名己方军团·恐虐特工在近战或反击期间残废时",
+    "text": "使用本交战计谋。在此特工移出杀戮区之前，您可以使用您的一次未结算的成功对此次流程中的那个敌方特工出击。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    },
+    "marks": [
+     "khorne"
+    ]
+   },
+   {
+    "id": "lgn-ff-mutability-and-change",
+    "name_zh": "变异与扭转",
+    "name_en": "Mutability and Change",
+    "cp": "1CP",
+    "when": "当一名己方军团·奸奇特工被激活时",
+    "text": "使用本交战计谋。直到该特工的激活结束，他的APL 属性增加1 点，但是它在该激活期间不能执行相同的行动超过一次。如果那名特工是一名战士特工，该特工的混沌印记关键词不能更改，直到此转折点结束（见炼狱契约规则）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    },
+    "marks": [
+     "tzeentch"
+    ]
+   },
+   {
+    "id": "lgn-ff-malignant-aura",
+    "name_zh": "邪恶光环",
+    "name_en": "Malignant Aura",
+    "cp": "1CP",
+    "when": "在一名己方军团·纳垢特工执行射击行动期间，在您选择有效目标时",
+    "text": "使用本交战计谋。直到本次行动结束，每当此特工对位于他3\"内的一名敌方特工进行射击时（包括次要目标，若有)，他的远程武器拥有“穿刺1”武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    },
+    "glossary": [
+     {
+      "term": "穿刺1",
+      "glossary_id": "KT-WE-012",
+      "text": "穿刺 1"
+     }
+    ],
+    "marks": [
+     "nurgle"
+    ]
+   },
+   {
+    "id": "lgn-ff-sickening-captivation",
+    "name_zh": "不祥迷惑",
+    "name_en": "Sickening Captivation",
+    "cp": "1CP",
+    "when": "在一名己方军团·色孽特工的激活期间，在他执行一次行动之前或者之后",
+    "text": "使用本交战计谋。选择位于此己方特工4\"内、且他可见的一名敌方特工。直到该敌方特工的下一次激活结束，该敌方特工APL 属性减少1 点。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    },
+    "marks": [
+     "slaanesh"
+    ]
+   }
+  ]
+ },
+ "equipment": {
+  "faction": [
+   {
+    "id": "eq-warded-armour",
+    "name_zh": "守护护甲",
+    "name_en": "Warded Armour",
+    "limit": "每场每选项一次",
+    "text": "战略计划。选择一名己方军团·特工。持续至下一次战略阶段的就绪步骤，将该特工的豁免属性变为2+。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   },
+   {
+    "id": "eq-tainted-rounds",
+    "name_zh": "腐化弹药",
+    "name_en": "Tainted Rounds",
+    "limit": "每转折点一次",
+    "text": "每个转折点限一次，在一名己方军团·特工执行射击行动时，且您选择使用爆矢手枪或者爆矢枪，则您可以使用本规则。若使用，直到本次行动结束，该武器拥有“撕裂”武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    },
+    "glossary": [
+     {
+      "term": "撕裂",
+      "glossary_id": "KT-WE-016",
+      "text": "撕裂"
+     }
+    ]
+   },
+   {
+    "id": "eq-chaos-talismans",
+    "name_zh": "混沌护身符",
+    "name_en": "Chaos Talismans",
+    "limit": "每场每选项一次",
+    "text": "战略计划。选择一个混沌印记关键词。每次己方军团·特工的激活限一次，当拥有对应关键词的己方军团·特工进行射击、近战或反击时，如果您掷出了两次或更多失败，那么您可以对这名己方特工造成D3 点伤害，来舍弃其中一次失败并将另一次失败作为普通成功进行保留。请注意，如果这是一次射击行动，并且上述伤害将己方特工残废，此次行动并不会结束（使用您成功的攻击骰继续流程）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   },
+   {
+    "id": "eq-malefic-blades",
+    "name_zh": "凶恶利刃",
+    "name_en": "Malefic Blades",
+    "limit": "被动",
+    "text": "所有己方军团·特工在战斗中装备有以下近战武器：凶恶利刃（近战，攻击5、命中3+、伤害3/4）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   }
+  ],
+  "common": [
+   {
+    "id": "common-ammo",
+    "name_zh": "1× 弹药储备",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-razor",
+    "name_zh": "1× 铁丝网",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-comms",
+    "name_zh": "1× 通讯装置",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-mine",
+    "name_zh": "1× 地雷",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-light-cover",
+    "name_zh": "2× 轻型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-heavy-cover",
+    "name_zh": "1× 重型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-ladder",
+    "name_zh": "2× 爬梯",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-movable",
+    "name_zh": "1× 可移动掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-smoke",
+    "name_zh": "功能型手雷：2 枚烟雾",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-shock",
+    "name_zh": "功能型手雷：2 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-mixed",
+    "name_zh": "功能型手雷：1 枚烟雾 + 1 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag",
+    "name_zh": "爆破型手雷：2 枚破片",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-krak",
+    "name_zh": "爆破型手雷：2 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag-krak",
+    "name_zh": "爆破型手雷：1 枚破片 + 1 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-demo",
+    "name_zh": "破拆炸药",
+    "limit": "每场每选项一次"
+   }
+  ]
+ },
+ "errata": [
+  {
+   "version": "v11.1",
+   "date": "2026-08-29",
+   "kind": "update",
+   "text": "v11.1 版本说明：更新了错译与版本号；更新了 25 年 10 月的 WCW 更新（紫色）；更新了 25 年 7 月的 1.5 更新（严重、洪流、重型词条、无常命运翻译）；修正了重型词条更新；添加了 25 年 2 月的 1.0 更新。",
+   "affected": [
+    "meta.version_zh"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p1"
+   }
+  },
+  {
+   "version": "勘误",
+   "kind": "official_faq",
+   "text": "严重：官方 FAQ——毁灭和关键穿刺武器规则依然可以使用，但是重击和撕裂规则不能使用。",
+   "affected": [
+    "严重（武器规则）",
+    "lgn-mark-khorne-wrathful-onslaught",
+    "lgn-mark-tzeentch-empyreal-guidance"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "封面颜色说明：绿色字体为校对者额外补充的说明（如有质疑，无视即可）；红色字体为官方 FAQ；紫色为 WCW 更新。",
+   "affected": [
+    "封面说明"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p1"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "混沌护身符：战略计划不花费 CP，和战略计谋都是在战略阶段的计划步骤使用，战略阶段只需要点名一个关键词即可。GW 翻译有错，此规则只有在己方特工激活才有效。",
+   "affected": [
+    "eq-chaos-talismans"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p4"
+   }
+  },
+  {
+   "version": "1.5",
+   "date": "2025-07",
+   "kind": "official_faq",
+   "text": "1.5 更新：血祭血神——增加了合计最多 7 点伤害的限制。",
+   "affected": [
+    "lgn-strat-blood-for-the-blood-god"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "血祭血神：GW 翻译多加了第二句针对恐虐的规则，已删除。",
+   "affected": [
+    "lgn-strat-blood-for-the-blood-god"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：坚不可摧——由穿刺数字 -1，改为只把穿刺 1 改为关键穿刺 1；且对穿刺 2 不再有效。",
+   "affected": [
+    "lgn-strat-implacable"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.5",
+   "date": "2025-07",
+   "kind": "official_faq",
+   "text": "1.5 更新：坚不可摧——第一和第二句话换位置，纳垢限制从前者改为后者。",
+   "affected": [
+    "lgn-strat-implacable"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：迅捷速度——执行过移动过的行动的限制增加到了第一条规则；从近战+反击有效，改为近战有效。对射击的规则增加了距离大于 6 寸的限制。",
+   "affected": [
+    "lgn-strat-quicksilver-speed"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "迅捷速度：总规则没有对命中属性的修正进行限制，可以多个 -1 叠加。此规则不能和受创的命中 -1 叠加，最多 -1，但是其他特殊效果依然可以。",
+   "affected": [
+    "lgn-strat-quicksilver-speed"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：无常命运——由重击改为无休。",
+   "affected": [
+    "lgn-strat-fickle-fates"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.5",
+   "date": "2025-07",
+   "kind": "official_faq",
+   "text": "1.5 更新：无常命运——由无休改为平衡，删除了毫不留情。",
+   "affected": [
+    "lgn-strat-fickle-fates"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：变异与扭转——增加了对战士特工的限制。",
+   "affected": [
+    "lgn-ff-mutability-and-change"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p6"
+   }
+  },
+  {
+   "version": "WCW",
+   "date": "2025-10",
+   "kind": "update",
+   "text": "WCW 更新：变异与扭转——增加「但是它在该激活期间不能执行相同的行动超过一次」。",
+   "affected": [
+    "lgn-ff-mutability-and-change"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p6"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：灵魂盛宴——删除了「曾造成过暴击伤害」的条件，必须残废；D3+3 点改为 D3+1 点。",
+   "affected": [
+    "lgn-soul-gorge"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：释放恶魔——增加了对纳垢规则叠加的限制。",
+   "affected": [
+    "lgn-unleash-daemon"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：吸魂——增加了一个转折点一次该武器规则的限制。",
+   "affected": [
+    "LGN-SIPHON",
+    "life-siphon",
+    "fell-dagger"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "毁灭性猛攻：激活或反应结束的特工，不一定是被选择的冲锋目标。",
+   "affected": [
+    "lgn-devastating-onslaught"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "version": "勘误",
+   "kind": "official_faq",
+   "text": "洪流x：增加限制「不位于其他己方特工控制范围内的」（次要目标不能再选位于其他己方特工控制范围内的敌方特工）。",
+   "affected": [
+    "洪流x（KT-WE-022）"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p10"
+   }
+  },
+  {
+   "version": "勘误",
+   "kind": "official_faq",
+   "text": "重型：增加「也不能在曾经移动过的反应期间」与「或反应期间」两处限制（重型武器不得在曾经移动过的反应期间使用，使用后同一反应期间不能移动）。",
+   "affected": [
+    "重型（KT-WE-008）"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p11"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：黑暗诸神的青睐——改为「如果该特工控制一个没有被污染的目标标识，则该目标标识被污染，且您获得 1CP。注意如果任何特工（包括敌方特工）已经污染了该目标标识，则您不能污染该目标标识」；从自动获得 1CP 修改了机制。",
+   "affected": [
+    "lgn-favoured-dark-gods"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p11"
+   }
+  },
+  {
+   "version": "勘误",
+   "kind": "official_faq",
+   "text": "血腥标记：补充限制「该特工在每场战斗中只能执行本行动一次，不能在位于敌方特工控制范围内时执行此行动」。",
+   "affected": [
+    "lgn-grisly-mark"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p12"
+   }
+  },
+  {
+   "version": "1.0",
+   "date": "2025-02",
+   "kind": "official_faq",
+   "text": "1.0 更新：炼狱契约——将修改关键词，从每个战士每次激活，限制为每次对战所有战士一次。",
+   "affected": [
+    "lgn-infernal-pact"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p12"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "炼狱契约：英文版为「Once per battle, when a friendly LEGIONARY WARRIOR operative is activated, ...」，只对战士特工生效；汉化版卡面漏译「战士」。以英文版为准。",
+   "affected": [
+    "lgn-infernal-pact"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "灵魂盛宴：英文版更新日志（previous errata）记为「…incapacitated an enemy operative or inflicted Critical Dmg during that sequence…」，但英文正文与汉化版 v11.1 均为「仅需残废」；按正文处理，差异留档。",
+   "affected": [
+    "lgn-soul-gorge"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p11"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "迅捷速度：英文版更新日志（previous errata）称第一条为「is fighting or retaliating」，但英文正文与汉化版 v11.1 均为「近战」；按正文处理，差异留档。",
+   "affected": [
+    "lgn-strat-quicksilver-speed"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p11"
+   }
+  },
+  {
+   "version": "en 对照",
+   "kind": "en_diff",
+   "text": "无常命运：英文版更新日志（previous errata）称首段附加「若武器已拥有平衡（如收割者机炮），则改为拥有无休」，但英文正文与汉化版 v11.1 均无此句；按正文处理，差异留档。",
+   "affected": [
+    "lgn-strat-fickle-fates"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p11"
+   }
+  },
+  {
+   "version": "OCTOBER '26",
+   "date": "2026-10",
+   "kind": "official_faq",
+   "text": "官方英文版 2026-10 勘误：释放恶魔第一条改为「不能执行拾取标识或任务行动（排除突破 Breach 与操作舱门 Operate Hatch）」——汉化版 v11.1 仅写「操作舱门除外」，缺「突破」。",
+   "affected": [
+    "lgn-unleash-daemon"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p10"
+   }
+  },
+  {
+   "version": "页注",
+   "kind": "translator_note",
+   "text": "计谋 CP：汉化版正文未标注计谋费用，本页按总规 KT-CORE-081「计谋通常消耗 1CP」显示为 1CP；实战以任务包/官方 App 为准。",
+   "affected": [
+    "lgn-strat-blood-for-the-blood-god",
+    "lgn-strat-implacable",
+    "lgn-strat-quicksilver-speed",
+    "lgn-strat-fickle-fates",
+    "lgn-ff-unending-bloodshed",
+    "lgn-ff-mutability-and-change",
+    "lgn-ff-malignant-aura",
+    "lgn-ff-sickening-captivation"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "KT-CORE-081"
+   }
+  }
+ ],
+ "sources": {
+  "zh": {
+   "file": "军团 官中修订版 v11.1.pdf",
+   "pdf_pages": 13,
+   "version": "v11.1（更新 25.10 WCW / 25.07 1.5 / 25.02 1.0；PDF 创建 2026-08-29）"
+  },
+  "en": {
+   "file": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+   "pdf_pages": 15,
+   "version": "2026-10-28"
+  },
+  "core_rules": {
+   "file": "中文AI精校KT总规纯文字版本.md",
+   "version": "v0.1 核验草案（2026-10-15）"
+  },
+  "app_shots": [],
+  "extracted_at": "2026-12-03",
+  "extractor": "tools/extract_team.py + AI 人工校对"
+ },
+ "features": {
+  "equipment": {
+   "slots": 4,
+   "pool": [
+    "faction",
+    "common"
+   ],
+   "note": "专属与通用装备合计选择，同一选项每局限选一次；Approved Ops 2025 战前最多选 4 个选项，其他任务按本局任务包。"
+  },
+  "marks": {
+   "label": "混沌印记",
+   "choices": [
+    "khorne",
+    "nurgle",
+    "slaanesh",
+    "tzeentch",
+    "undivided"
+   ],
+   "default": "undivided",
+   "per_operative": true,
+   "note": "每名军团·特工在每场战斗开始时各选一个印记，彼此可以不同；邪火使徒不能选恐虐（zh:p2）；战士特工可用「炼狱契约」每场战斗改一次关键词。"
+  },
+  "modules": [
+   "legion-marks"
+  ]
+ }
+}

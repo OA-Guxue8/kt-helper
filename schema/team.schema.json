@@ -119,6 +119,74 @@
             "type": "string"
           },
           "description": "专属交互模块 id，对应 template/modules/<id>.js"
+        },
+        "marks": {
+          "type": "object",
+          "description": "多形态配置：label 标题、choices 可选 ids、per_operative 是否每人可各自选、default 默认值",
+          "additionalProperties": true,
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "default": {
+              "type": "string"
+            },
+            "per_operative": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "marks": {
+      "type": "array",
+      "description": "阵营专属的多形态选项（如混沌印记）。每名特工可配置其一，能力挂在这里而不是特工上。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name_zh",
+          "abilities"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name_zh": {
+            "type": "string"
+          },
+          "name_en": {
+            "type": "string"
+          },
+          "short": {
+            "type": "string",
+            "description": "一句话人话总结"
+          },
+          "abilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/rule"
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source": {
+            "$ref": "#/$defs/source_ref"
+          }
         }
       }
     }
@@ -439,6 +507,33 @@
         "fullbody": {
           "type": "string",
           "description": "assets 下全身模型图文件名（选人页抽取，优先用于数据卡立绘）"
+        },
+        "mark": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "该特工的形态配置：choose=可选（choices 为空则用 features.marks.choices）、fixed=固定",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "choose",
+                "fixed",
+                "none"
+              ]
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fixed": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -612,6 +707,13 @@
         },
         "source": {
           "$ref": "#/$defs/source_ref"
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "仅这些印记可用；空=通用"
         }
       }
     },
@@ -654,6 +756,13 @@
           "items": {
             "$ref": "#/$defs/glossary_link"
           }
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "仅这些印记可用；空=通用"
         }
       }
     },
