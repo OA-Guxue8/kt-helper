@@ -1,0 +1,38 @@
+# ── 本机配置（含绝对路径，不入库） ──────────────────
+config/paths.local.json
+
+# ── 原始资料：体积大且含版权（不入库） ──────────────
+_raw/
+*.pdf
+*.PDF
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+
+# ── 抽取产物与美术资产（可随时从 PDF 重新生成） ─────
+assets/
+data/teams/*/assets/
+data/teams/*/raw/
+
+# ── 成品（内联官方美术，不入库） ───────────────────
+dist/*
+!dist/.gitkeep
+
+# ── Python ─────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ── Node（若模板需要构建） ─────────────────────────
+node_modules/
+
+# ── 编辑器 / 系统 ──────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

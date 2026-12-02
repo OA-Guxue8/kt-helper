@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kt-helper.local/schema/team.schema.json",
+  "title": "Kill Team 队伍数据包",
+  "description": "v0.1 草案。样本为死亡天使；第二支小队验证后升 v0.2。字段说明见 docs/01-数据规范.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "meta", "selection", "operatives", "faction_rules", "tactics", "ploys", "equipment", "sources"],
+  "properties": {
+    "schema_version": { "const": "0.1" },
+    "meta": { "$ref": "#/$defs/meta" },
+    "selection": { "$ref": "#/$defs/selection" },
+    "operatives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/operative" }
+    },
+    "faction_rules": {
+      "type": "array",
+      "description": "阵营规则，如 阿斯塔特",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "tactics": {
+      "type": "array",
+      "description": "阵营专属子战术，如 战团战术 1–8",
+      "items": { "$ref": "#/$defs/tactic" }
+    },
+    "ploys": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategic", "firefight"],
+      "properties": {
+        "strategic": { "type": "array", "items": { "$ref": "#/$defs/ploy" } },
+        "firefight": { "type": "array", "items": { "$ref": "#/$defs/ploy" } }
+      }
+    },
+    "equipment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["faction", "common"],
+      "properties": {
+        "faction": { "type": "array", "items": { "$ref": "#/$defs/equipment_item" } },
+        "common": { "type": "array", "items": { "$ref": "#/$defs/equipment_item" } }
+      }
+    },
+    "errata": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/errata" }
+    },
+    "sources": { "$ref": "#/$defs/sources" }
+  },
+
+  "$defs": {
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["rule", "translator_note", "update", "official_faq", "designer_note", "en_check"],
+          "description": "rule=正式规则；translator_note=校注；update=版本更新；official_faq=官方FAQ/勘误；designer_note=设计师注解；en_check=与英文版核对"
+        },
+        "ref": {
+          "type": "string",
+          "description": "来源定位，如 zh:p7 / en:p4 / KT-WE-012"
+        },
+        "note": { "type": "string" }
+      }
+    },
+
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "updated"],
+      "properties": {
+        "label": { "type": "string", "description": "如 v11.2 / 2026-08" },
+        "updated": { "type": "string", "description": "如 2026-08-26" }
+      }
+    },
+
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "name_zh", "name_en", "prototype", "version_zh"],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "英文小写短横线，用于文件名与锚点"
+        },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "faction_group": { "type": "string", "description": "大分类，如 帝国 / 混沌 / 异形" },
+        "prototype": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "小队原型，如 安全保护、搜索与摧毁。不设枚举，避免版本差异"
+        },
+        "base_keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "卡页脚通用关键词，如 死亡天使、帝国、阿斯塔特修会"
+        },
+        "version_zh": { "$ref": "#/$defs/version" },
+        "version_en": { "$ref": "#/$defs/version" },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["composition", "option_groups", "restrictions"],
+      "properties": {
+        "composition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["leaders", "troopers"],
+          "properties": {
+            "leaders": { "type": "integer", "minimum": 0 },
+            "troopers": { "type": "integer", "minimum": 0 },
+            "note": { "type": "string" }
+          },
+          "description": "固定编成，如 1 领袖 + 5 队员"
+        },
+        "option_groups": {
+          "type": "array",
+          "description": "特工武器/装备选项组",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["targets", "mode", "choices"],
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "适用特工 id 列表，或 [\"all\"]"
+              },
+              "mode": {
+                "type": "string",
+                "enum": ["pick_one_per_group", "fixed_combo", "any_of"]
+              },
+              "choices": {
+                "type": "array",
+                "items": { "type": "array", "items": { "type": "string" } },
+                "description": "每个选项 = 一组要同时携带的武器/装备 id"
+              },
+              "label": { "type": "string" }
+            }
+          }
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "text"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["unique_team", "repeatable", "mutual_exclusion", "version_change", "other"]
+              },
+              "text": { "type": "string" },
+              "operatives": { "type": "array", "items": { "type": "string" } },
+              "source": { "$ref": "#/$defs/source_ref" }
+            }
+          }
+        }
+      }
+    },
+
+    "operative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_zh", "role", "base_mm", "stats", "weapons", "abilities", "keywords", "source"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "role": { "type": "string", "enum": ["leader", "trooper"] },
+        "unique": { "type": "boolean", "description": "每队只能编入一次，默认 true" },
+        "repeatable": { "type": "boolean", "description": "可重复编入，如 仲裁者战士" },
+        "base_mm": { "type": "integer" },
+        "stats": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["apl", "move", "save", "wounds"],
+          "properties": {
+            "apl": { "type": "integer" },
+            "move": { "type": "string", "description": "含单位，如 6\"" },
+            "save": { "type": "string", "description": "如 3+" },
+            "wounds": { "type": "integer" }
+          }
+        },
+        "weapons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/weapon" }
+        },
+        "abilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/rule" }
+        },
+        "keywords": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "卡页脚关键词列表"
+        },
+        "art": { "type": "string", "description": "assets 下立绘文件名，可空" },
+        "official_card_image": { "type": "string", "description": "assets 下官方中文原卡图文件名" },
+        "source": { "$ref": "#/$defs/source_ref" }
+      }
+    },
+
+    "weapon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_zh", "kind", "profiles"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "kind": { "type": "string", "enum": ["ranged", "melee"] },
+        "profiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["atk", "hit", "dmg"],
+            "properties": {
+              "label": { "type": "string", "description": "模式名，如 标准/过载/重型/机动" },
+              "atk": { "type": "integer" },
+              "hit": { "type": "string", "description": "如 3+" },
+              "dmg": { "type": "string", "description": "如 3/5（普通/关键）" },
+              "range": { "type": "string", "description": "如 8\"；近战留空" },
+              "rules": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/glossary_link" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "glossary_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term", "text"],
+      "properties": {
+        "term": { "type": "string", "description": "关键词原文，如 穿刺1" },
+        "glossary_id": {
+          "type": "string",
+          "description": "词典 id，如 KT-WE-012；查不到时留空并进入待补清单"
+        },
+        "text": { "type": "string", "description": "卡面/正文原文，保留原样" }
+      }
+    },
+
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name_zh", "text", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "text": { "type": "string" },
+        "timing": { "type": "string", "description": "时机，如 每转折点一次" },
+        "cost": { "type": "string", "description": "如 1CP / 0CP" },
+        "source": { "$ref": "#/$defs/source_ref" },
+        "glossary": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/glossary_link" }
+        }
+      }
+    },
+
+    "tactic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "index", "name_zh", "text", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "index": { "type": "integer", "minimum": 1, "description": "序号，如 战团战术 1" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "text": { "type": "string" },
+        "tier": {
+          "type": "string",
+          "enum": ["primary", "secondary", "both"],
+          "description": "可作为首要/次要战术；不确定时留空"
+        },
+        "source": { "$ref": "#/$defs/source_ref" }
+      }
+    },
+
+    "ploy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_zh", "cp", "text", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "cp": { "type": "string", "description": "如 1CP / 0CP / 通常1CP" },
+        "when": { "type": "string", "description": "使用时机" },
+        "text": { "type": "string" },
+        "source": { "$ref": "#/$defs/source_ref" },
+        "glossary": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/glossary_link" }
+        }
+      }
+    },
+
+    "equipment_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_zh", "text", "source"],
+      "properties": {
+        "id": { "type": "string" },
+        "name_zh": { "type": "string" },
+        "name_en": { "type": "string" },
+        "limit": { "type": "string", "description": "如 每场每选项一次 / 每转折点一次" },
+        "text": { "type": "string" },
+        "source": { "$ref": "#/$defs/source_ref" },
+        "glossary": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/glossary_link" }
+        }
+      }
+    },
+
+    "errata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "kind", "text", "source"],
+      "properties": {
+        "version": { "type": "string" },
+        "date": { "type": "string" },
+        "kind": {
+          "type": "string",
+          "enum": ["official_faq", "update", "translator_note", "en_diff"]
+        },
+        "text": { "type": "string" },
+        "affected": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "受影响的条目 id 或名称"
+        },
+        "source": { "$ref": "#/$defs/source_ref" }
+      }
+    },
+
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zh", "en"],
+      "properties": {
+        "zh": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "pdf_pages"],
+          "properties": {
+            "file": { "type": "string" },
+            "pdf_pages": { "type": "integer" },
+            "sha256": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        },
+        "en": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "pdf_pages"],
+          "properties": {
+            "file": { "type": "string" },
+            "pdf_pages": { "type": "integer" },
+            "sha256": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        },
+        "core_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        },
+        "app_shots": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "官方 APP 参考截图（可选）"
+        },
+        "extracted_at": { "type": "string" },
+        "extractor": { "type": "string" }
+      }
+    }
+  }
+}
