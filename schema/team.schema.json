@@ -714,6 +714,10 @@
             "type": "string"
           },
           "description": "仅这些印记可用；空=通用"
+        },
+        "plain": {
+          "type": "string",
+          "description": "新手人话说明 + 一个具体使用例子（依据 FAQ/总规/族规；无依据时以『编注：』开头）"
         }
       }
     },
@@ -763,6 +767,10 @@
             "type": "string"
           },
           "description": "仅这些印记可用；空=通用"
+        },
+        "plain": {
+          "type": "string",
+          "description": "新手人话说明 + 一个具体使用例子（依据 FAQ/总规/族规；无依据时以『编注：』开头）"
         }
       }
     },

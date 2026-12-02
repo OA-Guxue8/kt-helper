@@ -678,3 +678,7 @@ main { padding-bottom: 4rem; }
 .bt-chip .bt-cp { font-size: .6rem; color: var(--text-dim); }
 .bt-chip.used { border-color: var(--text-dim); opacity: .45; text-decoration: line-through; }
 .bt-chip .mk-badge { margin-left: 0; }
+
+/* ── 计谋「新手看懂」 ─────────────────────────────────────────────── */
+.plain { margin-top: .5rem; padding: .45rem .6rem; border-left: 2px solid var(--accent); background: var(--chip-bg); font-size: .78rem; color: var(--text-soft); }
+.plain span { display: block; font-size: .62rem; letter-spacing: .12em; color: var(--accent-2); text-transform: uppercase; margin-bottom: .15rem; }
