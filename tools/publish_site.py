@@ -48,12 +48,17 @@ def main() -> None:
         raise SystemExit(f"站点目录不存在：{site_dir}")
 
     os.makedirs(OUT, exist_ok=True)
+    for name in os.listdir(OUT):  # 清掉上一次的产物，避免旧文件残留
+        fp = os.path.join(OUT, name)
+        if os.path.isfile(fp):
+            os.remove(fp)
     teams = sorted(glob.glob(os.path.join(ROOT, "data", "teams", "*", "team.json")))
     if not teams:
         raise SystemExit("data/teams 下没有队伍")
     for path in teams:
         slug = os.path.basename(os.path.dirname(path))
-        args = [sys.executable, os.path.join(ROOT, "tools", "build.py"), slug]
+        args = [sys.executable, os.path.join(ROOT, "tools", "build.py"), slug,
+                "--out", os.path.join(OUT, f"{slug}.html")]
         if no_art:
             args.append("--no-art")
         run(args)

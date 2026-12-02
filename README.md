@@ -110,12 +110,15 @@ python tools/publish_site.py --push
 | 抽取流程 | `docs/03-抽取流程.md`、`tools/extract_team.py` | ✅ v0.1 已跑通 |
 | 素材管线 | `tools/prepare_assets.py` | ✅ 立绘 / 官方原卡 / 示意图 + 哈希清单 |
 | 渲染器 | `tools/build.py` | ✅ schema 校验 + 单文件输出 |
-| 首支队伍（蛇虫 Raveners） | `data/teams/raveners/team.json` → `dist/raveners.html` | ✅ 6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
+| 队伍：蛇虫 Raveners | `data/teams/raveners/team.json` → `dist/raveners.html` | ✅ 6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
+| 队伍：死亡天使 Angels of Death | `data/teams/angels-of-death/team.json` → `dist/angels-of-death.html` | ✅ 9 特工（3 领袖）/ 8 计谋 / 8 战术 / 8 选项组 / 29 条更新 |
+| 全身图抽取工具 | `tools/extract_fullbody.py` | ✅ 从官方选人页批量抽取（含 mask 异常兜底） |
 | 数据卡版式 | 全身模型图（选人页抽取）+ 武器表 + 能力 | ✅ 已替换原卡头半身图 |
 | 编队工具 | 领袖多选一 + 武器选项组 + 装备 + 摘要 | ✅ 支持选项组（死亡天使的军士配装） |
 | 关键词词典 | `glossary/` 26 条 | 🟡 覆盖蛇虫，待随队伍扩展 |
-| 公开站 | `dist/site` + `tools/publish_site.py` | ✅ https://oa-guxue8.github.io/kt-helper-site/ |
-| 第二支队验证 | 军团 / 探路者（必须含武器选项组） | ⬜ 下一步 |
+| 公开站 | `dist/site` + `tools/publish_site.py` | ✅ https://oa-guxue8.github.io/kt-helper-site/（含美术 + 免责声明） |
+| 武器选项组 | `selection.option_groups` + 编队「配装」区 | ✅ 死亡天使 8 组（含固定组合） |
+| 第三支队验证 | 探路者 / 军团（多形态或载具） | ⬜ 下一步 |
 | 批量 48 队 | — | ⬜ |
 
 ## 8. 快速开始

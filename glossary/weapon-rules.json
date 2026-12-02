@@ -5,91 +5,253 @@
       "id": "KT-WE-016",
       "term_zh": "撕裂",
       "term_en": "Rending",
-      "aliases": ["Rending"],
+      "aliases": [
+        "Rending"
+      ],
       "category": "weapon_rule",
       "short": "只要留着关键成功，就能把一次普通成功升级成关键成功。",
       "full": "若保留任何关键成功，可将一次普通成功改为关键成功保留。此处不能把已由精准保留的普通成功再次保留；明确可改变“已保留”骰的严重是另一机制。严重带来的关键成功不能触发撕裂。",
-      "source": { "kind": "rule", "ref": "KT-WE-016" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-016"
+      }
     },
     {
       "id": "KT-WE-020",
       "term_zh": "安静",
       "term_en": "Silent",
-      "aliases": ["Silent"],
+      "aliases": [
+        "Silent"
+      ],
       "category": "weapon_rule",
       "short": "拿隐匿命令也能用这把武器射击。",
       "full": "特工拥有隐匿命令时仍可用该武器执行射击行动。只豁免命令条件，不自动免除控制范围、AP、目标或行动次数条件。",
-      "source": { "kind": "rule", "ref": "KT-WE-020" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-020"
+      }
     },
     {
       "id": "KT-WE-010",
       "term_zh": "致命x+",
       "term_en": "Lethal x+",
-      "aliases": ["致命", "Lethal"],
+      "aliases": [
+        "致命",
+        "Lethal"
+      ],
       "category": "weapon_rule",
       "short": "掷出大于等于 x 的成功，直接算关键成功。",
       "full": "数值大于或等于 x 的成功是关键成功，例如致命5+。仍须先是成功，不能使未达到命中要求的骰仅因满足 x 就成为成功。无掷骰自动保留的成功无数值，不能凭致命规则给其虚构骰面。",
-      "source": { "kind": "rule", "ref": "KT-WE-010" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-010"
+      }
     },
     {
       "id": "KT-WE-019",
       "term_zh": "震荡",
       "term_en": "Shock",
-      "aliases": ["Shock"],
+      "aliases": [
+        "Shock"
+      ],
       "category": "weapon_rule",
       "short": "本流程第一次用关键成功出击时，打掉对手一个尚未结算的成功。",
       "full": "每次结算流程中，第一次用关键成功出击时，舍弃对手一枚未结算普通成功；若没有普通成功，则舍弃一枚未结算关键成功。必须是出击，不能以关键成功格挡触发。不要与震荡手雷的APL测试混用。",
-      "source": { "kind": "rule", "ref": "KT-WE-019" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-019"
+      }
     },
     {
       "id": "KT-WE-012",
       "term_zh": "穿刺x",
       "term_en": "Piercing x",
-      "aliases": ["穿刺", "关键穿刺", "Piercing"],
+      "aliases": [
+        "穿刺",
+        "关键穿刺",
+        "Piercing"
+      ],
       "category": "weapon_rule",
       "short": "防御方少拿 x 颗防御骰。“关键穿刺”只在你留着关键成功时才生效。",
       "full": "防御方拿取的防御骰减少 x 枚。关键穿刺 x 仅在攻击方保留任何关键成功时生效。掩护豁免从实际拿取的防御骰中保留，不是在减少后的骰数之外凭空添加。",
-      "source": { "kind": "rule", "ref": "KT-WE-012" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-012"
+      }
     },
     {
       "id": "KT-WE-004",
       "term_zh": "爆炸x",
       "term_en": "Blast x",
-      "aliases": ["爆炸", "Blast"],
+      "aliases": [
+        "爆炸",
+        "Blast"
+      ],
       "category": "weapon_rule",
       "short": "主目标 x\" 内、对它可见的其他特工也会被打，各自单独掷骰。",
       "full": "正常选择的目标为主要目标。先用本武器射击主要目标，再以自选顺序射击每一个次要目标，每次射击序列独立掷骰。主要目标 x\" 内且对主要目标可见的其他特工均为次要目标。次要目标的掩护及遮挡沿用主要目标判定。",
-      "source": { "kind": "rule", "ref": "KT-WE-004" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-004"
+      }
     },
     {
       "id": "KT-WE-014",
       "term_zh": "范围x",
       "term_en": "Range x",
-      "aliases": ["范围", "Range"],
+      "aliases": [
+        "范围",
+        "Range"
+      ],
       "category": "weapon_rule",
       "short": "只有活跃特工 x\" 内的特工能成为有效目标。",
       "full": "仅活跃特工 x\" 内的特工可成为有效目标，例如范围9\"。特殊规则若明确忽略范围，则按其适用条件执行，不能一般性忽略。",
-      "source": { "kind": "rule", "ref": "KT-WE-014" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-014"
+      }
     },
     {
       "id": "KT-WE-003",
       "term_zh": "平衡",
       "term_en": "Balanced",
-      "aliases": ["Balanced"],
+      "aliases": [
+        "Balanced"
+      ],
       "category": "weapon_rule",
       "short": "可以重掷自己的一枚攻击骰。",
       "full": "可重掷自己的一枚攻击骰。不能因此重掷同一枚已重掷的骰；即使是要求对手重掷，也不能令同一枚骰第二次重掷。",
-      "source": { "kind": "rule", "ref": "KT-WE-003" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-003"
+      }
     },
     {
       "id": "KT-WE-006",
       "term_zh": "无休",
       "term_en": "Ceaseless",
-      "aliases": ["Ceaseless"],
+      "aliases": [
+        "Ceaseless"
+      ],
       "category": "weapon_rule",
       "short": "选一个点数，这种点数的攻击骰想重掷几颗就重掷几颗。",
       "full": "选择一个掷骰结果数值，可重掷任意数量具有该结果的自己的攻击骰；例如选择2，可重掷结果为2的攻击骰，而无需把所有2都重掷。不能选择多个不同数值再各自执行一次。",
-      "source": { "kind": "rule", "ref": "KT-WE-006" }
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-006"
+      }
+    },
+    {
+      "id": "KT-WE-005",
+      "term_zh": "残暴",
+      "term_en": "Brutal",
+      "aliases": [
+        "Brutal"
+      ],
+      "category": "weapon_rule",
+      "short": "对手只能用关键成功格挡。",
+      "full": "对手只能用关键成功格挡。底本校注把本项也列在射击结算防御骰时机，缺官方依据；正文按「格挡」保留，不把射击防御抵消自动判成近战格挡。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-005"
+      }
+    },
+    {
+      "id": "KT-WE-007",
+      "term_zh": "毁灭x",
+      "term_en": "Devastating x",
+      "aliases": [
+        "毁灭",
+        "Devastating"
+      ],
+      "category": "weapon_rule",
+      "short": "每留一个关键成功，立刻额外造成 x 点伤害（不能被格挡）。",
+      "full": "每保留一个关键成功，立即对本武器目标造成 x 点伤害。例如毁灭3。若前有距离，如1\"毁灭x，则目标及其指定距离内、对目标可见的每名其他特工均受 x 点伤害，包括符合条件的己方特工。造成毁灭伤害不舍弃该关键成功，该成功仍可在后续流程结算。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-007"
+      }
+    },
+    {
+      "id": "KT-WE-008",
+      "term_zh": "重型",
+      "term_en": "Heavy",
+      "aliases": [
+        "Heavy",
+        "重型（仅限冲刺）"
+      ],
+      "category": "weapon_rule",
+      "short": "同一激活里移动过就不能用；用过就不能再移动。",
+      "full": "特工在同一激活或反应中已经移动，就不能使用此武器；已经使用此武器，也不能在该激活或反应中再移动。重型（仅限x）中x为移动行动时，只允许进行该种移动，例如重型（仅限冲刺）。此规则不阻止执行戒备行动。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-008"
+      }
+    },
+    {
+      "id": "KT-WE-009",
+      "term_zh": "过热",
+      "term_en": "Hot",
+      "aliases": [
+        "Hot"
+      ],
+      "category": "weapon_rule",
+      "short": "用完掷 D6，低于命中门槛就自伤（结果×2）。",
+      "full": "特工使用本武器后掷1枚D6。结果小于本武器命中属性的数值门槛时，该特工受到等于掷骰结果×2的伤害。若一次行动多次使用该武器（如爆炸），只进行一次过热D6掷骰。射击中对武器命中属性的修改会影响这次过热D6判定。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-009"
+      }
+    },
+    {
+      "id": "KT-WE-017",
+      "term_zh": "集中／追踪",
+      "term_en": "Saturate / Seek",
+      "aliases": [
+        "集中",
+        "追踪",
+        "追踪轻型",
+        "Saturate",
+        "Seek"
+      ],
+      "category": "weapon_rule",
+      "short": "集中＝防御方不能留掩护豁免；追踪＝选目标时不能从地形拿掩护。",
+      "full": "集中：防御方不能保留掩护豁免。不能把它改为目标没有掩护或因此必定是有效目标。追踪：仅在选择有效目标时，特工不能从地形获得掩护；追踪轻型只排除轻型地形提供的掩护。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-017"
+      }
+    },
+    {
+      "id": "KT-WE-021",
+      "term_zh": "晕眩",
+      "term_en": "Stun",
+      "aliases": [
+        "Stun"
+      ],
+      "category": "weapon_rule",
+      "short": "留着关键成功，目标 APL -1 直到它下次激活结束。",
+      "full": "若保留任何关键成功，令本武器所针对特工的APL减少1，持续至该目标下一次激活结束。与震荡（Shock）的舍弃成功、功能手雷的3+测试分别记录。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-021"
+      }
+    },
+    {
+      "id": "KT-WE-022",
+      "term_zh": "洪流x",
+      "term_en": "Torrent x",
+      "aliases": [
+        "洪流",
+        "Torrent"
+      ],
+      "category": "weapon_rule",
+      "short": "主目标 x\" 内可再选几个次要目标，各自掷骰。",
+      "full": "正常选择一个有效目标为主要目标，再选择任意数量其他有效目标为次要目标；次要目标须在主要目标x\"内，且不在己方特工控制范围内。用该武器对所有这些目标射击，结算顺序自选，每个目标分别掷骰。",
+      "source": {
+        "kind": "rule",
+        "ref": "KT-WE-022"
+      }
     }
   ]
 }

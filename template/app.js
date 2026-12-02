@@ -408,13 +408,24 @@
 
   function keyFor(item) { return item.op.id + "#" + item.index; }
 
+  function shortLabel(g, gi) {
+    var raw = g.label || ("选项" + (gi + 1));
+    var parts = raw.split("·");
+    var tail = parts[parts.length - 1].trim();
+    return tail || raw;
+  }
+
   function choiceText(item) {
     var groups = optionGroupsFor(item.op.id);
     if (!groups.length) return "";
     var st = roster.options[keyFor(item)] || {}, parts = [];
     groups.forEach(function (g, gi) {
+      if (g.mode === "fixed_combo") {
+        if ((g.choices || [])[0]) parts.push("固定 " + choiceLabel(g.choices[0]));
+        return;
+      }
       var v = st[gi];
-      if (v === undefined || v === "" || v === null) parts.push((g.label || ("选项" + (gi + 1))) + "：未选");
+      if (v === undefined || v === "" || v === null) parts.push(shortLabel(g, gi) + "：未选");
       else parts.push(choiceLabel(g.choices[v]));
     });
     return parts.join("；");
@@ -423,7 +434,10 @@
     var groups = optionGroupsFor(item.op.id);
     if (!groups.length) return true;
     var st = roster.options[keyFor(item)] || {};
-    return groups.every(function (g, gi) { return st[gi] !== undefined && st[gi] !== "" && st[gi] !== null; });
+    return groups.every(function (g, gi) {
+      if (g.mode === "fixed_combo") return true;
+      return st[gi] !== undefined && st[gi] !== "" && st[gi] !== null;
+    });
   }
 
   function renderLoadout() {
@@ -439,10 +453,15 @@
       html += '<div class="loadout-row"><div class="lo-name">' + esc(item.op.name_zh) +
         (item.index > 0 ? " #" + (item.index + 1) : "") + "</div>";
       groups.forEach(function (g, gi) {
+        if (g.mode === "fixed_combo") {
+          html += '<div class="lo-fixed"><span>' + esc(shortLabel(g, gi)) + "</span><b>固定：" +
+            esc(choiceLabel((g.choices || [])[0] || [])) + "</b></div>";
+          return;
+        }
         var opts = (g.choices || []).map(function (c, ci) {
           return '<option value="' + ci + '"' + (String(st[gi]) === String(ci) ? " selected" : "") + ">" + esc(choiceLabel(c)) + "</option>";
         }).join("");
-        html += '<label class="lo-group"><span>' + esc(g.label || ("选项 " + (gi + 1))) + "</span>" +
+        html += '<label class="lo-group"><span>' + esc(shortLabel(g, gi)) + "</span>" +
           '<select data-key="' + esc(k) + '" data-group="' + gi + '"><option value="">（未选）</option>' + opts + "</select></label>";
       });
       html += "</div>";

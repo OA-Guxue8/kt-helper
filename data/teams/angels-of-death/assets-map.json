@@ -1,0 +1,43 @@
+{
+ "_comment": "该队素材映射。art=立绘（取自官方英文 PDF 数据卡卡头图片对象，已逐张核对画面）；card=官方中文卡头（取自汉化版 p7–p13 内嵌图，作『官方原卡』对照，对应关系按卡面中文标题逐张核对）；fullbody=选人页全身模型图（带 alpha，已落盘，优先于 art 用于数据卡立绘）；emblem=英文版封面左上角阵营徽记矢量裁切；diagrams 本队无示意图。",
+ "art": {
+  "space-marine-captain": "raw/enimg/p01_x107_523x216.jpeg",
+  "assault-intercessor-sergeant": "raw/enimg/p01_x110_291x198.jpeg",
+  "intercessor-sergeant": "raw/enimg/p01_x104_436x146.jpeg",
+  "assault-intercessor-grenadier": "raw/enimg/p02_x149_398x175.jpeg",
+  "assault-intercessor-warrior": "raw/enimg/p02_x146_364x147.jpeg",
+  "eliminator-sniper": "raw/enimg/p03_x177_342x146.jpeg",
+  "heavy-intercessor-gunner": "raw/enimg/p02_x143_364x193.jpeg",
+  "intercessor-gunner": "raw/enimg/p03_x180_393x146.jpeg",
+  "intercessor-warrior": "raw/enimg/p03_x183_315x146.jpeg"
+ },
+ "card": {
+  "space-marine-captain": "raw/zhimg/p07_x36_1473x363.jpeg",
+  "assault-intercessor-sergeant": "raw/zhimg/p08_x45_1475x559.jpeg",
+  "intercessor-sergeant": "raw/zhimg/p09_x49_1476x599.jpeg",
+  "assault-intercessor-grenadier": "raw/zhimg/p10_x53_1476x325.jpeg",
+  "assault-intercessor-warrior": "raw/zhimg/p10_x55_1477x316.jpeg",
+  "eliminator-sniper": "raw/zhimg/p11_x59_1477x442.jpeg",
+  "heavy-intercessor-gunner": "raw/zhimg/p11_x67_1124x356.jpeg",
+  "intercessor-gunner": "raw/zhimg/p13_x73_1477x518.jpeg",
+  "intercessor-warrior": "raw/zhimg/p13_x75_1474x437.jpeg"
+ },
+ "fullbody": {
+  "space-marine-captain": "raw/fullbody/fullbody-space-marine-captain.png",
+  "assault-intercessor-sergeant": "raw/fullbody/fullbody-assault-intercessor-sergeant.png",
+  "intercessor-sergeant": "raw/fullbody/fullbody-intercessor-sergeant.png",
+  "assault-intercessor-grenadier": "raw/fullbody/fullbody-assault-intercessor-grenadier.png",
+  "assault-intercessor-warrior": "raw/fullbody/fullbody-assault-intercessor-warrior.png",
+  "eliminator-sniper": "raw/fullbody/fullbody-eliminator-sniper.png",
+  "heavy-intercessor-gunner": "raw/fullbody/fullbody-heavy-intercessor-gunner.png",
+  "intercessor-gunner": "raw/fullbody/fullbody-intercessor-gunner.png",
+  "intercessor-warrior": "raw/fullbody/fullbody-intercessor-warrior.png"
+ },
+ "diagrams": {},
+ "emblem": {
+  "_comment": "从官方英文版封面左上角裁阵营徽记（矢量，300dpi 裁切比内嵌位图清晰）",
+  "page": 1,
+  "clip": [24, 20, 122, 118],
+  "dpi": 300
+ }
+}
