@@ -268,7 +268,7 @@
       "<h3>" + esc(p.name_zh) + (p.name_en ? '<span class="en">' + esc(p.name_en) + "</span>" : "") +
       mk + '<span class="cp">' + esc(p.cp) + "</span></h3>" +
       '<div class="ptext">' + rich(p.text) + "</div>" +
-      (p.plain ? '<div class="plain"><span>新手看懂</span>' + rich(p.plain) + "</div>" : "") + "</article>";
+      (p.plain ? '<details class="plain"><summary>新手看懂 ▸</summary>' + rich(p.plain) + "</details>" : "") + "</article>";
   }
 
   function equipmentCard(e) {
@@ -458,7 +458,7 @@
   /* ── 编队（槽位式：领袖槽 + 队员槽 + 装备 + 战术）──────────────────── */
   var FEATURES = TEAM.features || {};
   var RKEY = "kt-roster-" + ((TEAM.meta && TEAM.meta.slug) || "team");
-  var roster = { slots: [], equipment: ["", "", "", ""], tactics: { primary: "", secondary: "", extra: "" } };
+  var roster = { slots: [], equipment: ["", "", "", ""], missions: ["", ""], tactics: { primary: "", secondary: "", extra: "" } };
 
   function leadersList() { return (TEAM.operatives || []).filter(function (o) { return o.role === "leader"; }); }
   function troopersList() { return (TEAM.operatives || []).filter(function (o) { return o.role === "trooper"; }); }
@@ -477,6 +477,7 @@
     var defMark = (marksFeature() && marksFeature().default) || "";
     for (var i = 0; i < slotCount(); i++) roster.slots.push({ id: "", choices: {}, mark: defMark });
     roster.equipment = ["", "", "", ""];
+    roster.missions = ["", ""];
     roster.tactics = { primary: "", secondary: "", extra: "" };
   }
   function saveRoster() { try { localStorage.setItem(RKEY, JSON.stringify(roster)); } catch (e) {} }
@@ -496,6 +497,7 @@
         roster.equipment.push(v && pool.indexOf(v) !== -1 ? v : "");
       }
       roster.tactics = { primary: (r.tactics || {}).primary || "", secondary: (r.tactics || {}).secondary || "", extra: (r.tactics || {}).extra || "" };
+      roster.missions = Array.isArray(r.missions) ? [r.missions[0] || "", r.missions[1] || ""] : ["", ""];
     } catch (e) {}
   }
   function usedBy(id, exceptIndex) {
@@ -618,6 +620,14 @@
       if (roster.tactics.extra) tp.push(((t.extra && t.extra.label) || "额外") + " " + roster.tactics.extra);
       lines.push("战团战术：" + (tp.length ? tp.join(" / ") : "（未选）"));
     }
+    if (window.MISSIONS) {
+      var names = roster.missions.filter(Boolean).map(function (id) {
+        var hit = null;
+        (window.MISSIONS.groups || []).forEach(function (g) { (g.items || []).forEach(function (it) { if (it.id === id) hit = it; }); });
+        return hit ? hit.name_zh : id;
+      });
+      lines.push("次要任务：" + (names.length ? names.join("、") : "（未选）"));
+    }
     lines.push("版本：汉化 " + TEAM.meta.version_zh.label + " / GW " + (TEAM.meta.version_en ? TEAM.meta.version_en.updated : ""));
     return lines.join("\n");
   }
@@ -657,6 +667,7 @@
         '<div class="panel"><h3>' + esc(eq.title || "战前装备") + ' <span class="hint" id="eq-count"></span></h3>' +
           '<p class="meta">' + esc(eq.note || "同一选项每局限选一次。") + "</p><div id=\"eq-box\"></div>" +
           (FEATURES.tactics ? '<h3 style="margin-top:.9rem">' + esc(FEATURES.tactics.label || "战团战术") + '</h3><div id="tactic-box"></div>' : "") +
+          (window.MISSIONS ? '<h3 style="margin-top:.9rem">次要任务 <span class="hint">2 选，按任务包规则</span></h3><div id="mission-picks"></div>' : "") +
           '<h3 style="margin-top:.9rem">编队摘要</h3><div class="summary" id="roster-summary"></div>' +
           '<div class="msgs" id="roster-msgs"></div>' +
           '<div class="btn-row"><button type="button" class="btn" id="copy-roster">复制摘要</button>' +
@@ -666,6 +677,7 @@
 
   function touchRoster() {
     var cnt = $("#eq-count");
+    var mp = $("#mission-picks"); if (mp && window.MISSIONS) refreshMissionPicks();
     if (cnt) cnt.textContent = eqChosen().length + "/" + eqSlots();
     var sum = $("#roster-summary");
     if (sum) sum.textContent = rosterSummary();
@@ -687,6 +699,7 @@
     var eq = $("#eq-box");
     if (eq) eq.innerHTML = equipmentHTML();
     refreshTactics();
+    refreshMissionPicks();
     touchRoster();
   }
 
@@ -714,6 +727,8 @@
         touchRoster();
         return;
       }
+      var mSlot = t.getAttribute("data-roster-mission");
+      if (mSlot !== null && mSlot !== "") { roster.missions[parseInt(mSlot, 10)] = t.value; refreshMissionPicks(); touchRoster(); return; }
       var mkSlot = t.getAttribute("data-slot-mark");
       if (mkSlot !== null && mkSlot !== "") {
         roster.slots[parseInt(mkSlot, 10)].mark = t.value;
@@ -945,12 +960,15 @@
   function renderMissions() {
     var M = window.MISSIONS;
     if (!M) return '<p class="md-note">缺少任务包数据。</p>';
+    var roles = (TEAM.meta.prototype || []).map(function (p) { return '<span class="chip accent">' + esc(p) + "</span>"; }).join("");
     return '<p class="meta">' + esc(M.note || "") + "　来源：" + esc(M.version || M.pack || "") + "</p>" +
+      (roles ? '<div class="chips" style="margin:.2rem 0 .6rem"><span class="chip">本队原型</span>' + roles + "</div>" : "") +
       (M.groups || []).map(function (g) {
         var items = g.items || [];
-        return '<h3 class="sub-title">' + esc(g.name_zh) +
-          (g.name_en ? ' <span class="en">' + esc(g.name_en) + "</span>" : "") +
-          ' <span class="sub-count">' + items.length + " 条</span></h3>" +
+        return '<details class="mgroup"><summary><b>' + esc(g.name_zh) + "</b>" +
+          (g.name_en ? '<span class="en">' + esc(g.name_en) + "</span>" : "") +
+          '<span class="sub-count">' + items.length + ' 条</span>' +
+          '<span class="mgroup-hint">点击展开</span></summary>' +
           '<div class="mission-grid">' + items.map(function (it) {
             return '<article class="mission" id="mission-' + esc(it.id) + '">' +
               '<div class="m-head"><b>' + esc(it.name_zh) + "</b>" +
@@ -958,8 +976,30 @@
               '<div class="m-text">' + rich(it.text || "") + "</div>" +
               (it.confidence === "low" ? '<p class="md-warn">该条在总规中标为待确认。</p>' : "") +
               "</article>";
-          }).join("") + "</div>";
+          }).join("") + "</div></details>";
       }).join("");
+  }
+
+  /* 编队里的次要任务选择（记录用，规则以任务包为准） */
+  function missionOptionsHTML(currentId, slotIndex) {
+    var M = window.MISSIONS;
+    if (!M) return "";
+    return (M.groups || []).map(function (g) {
+      return '<optgroup label="' + esc(g.name_zh) + '">' + (g.items || []).map(function (it) {
+        var used = roster.missions.some(function (x, i) { return i !== slotIndex && x === it.id; });
+        return '<option value="' + esc(it.id) + '"' + (it.id === currentId ? " selected" : "") + (used ? " disabled" : "") + ">" + esc(it.name_zh) + "</option>";
+      }).join("") + "</optgroup>";
+    }).join("");
+  }
+  function refreshMissionPicks() {
+    var box = $("#mission-picks");
+    if (!box) return;
+    if (!window.MISSIONS) { box.innerHTML = '<p class="meta">缺少任务包数据。</p>'; return; }
+    box.innerHTML = [0, 1].map(function (i) {
+      return '<label class="slot-group"><span>次要 ' + (i + 1) + "</span>" +
+        '<select data-roster-mission="' + i + '"><option value="">（未选）</option>' +
+        missionOptionsHTML(roster.missions[i] || "", i) + "</select></label>";
+    }).join("");
   }
 
   /* ── 启动 ───────────────────────────────────────────────────────────── */

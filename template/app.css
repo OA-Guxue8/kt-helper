@@ -682,3 +682,15 @@ main { padding-bottom: 4rem; }
 /* ── 计谋「新手看懂」 ─────────────────────────────────────────────── */
 .plain { margin-top: .5rem; padding: .45rem .6rem; border-left: 2px solid var(--accent); background: var(--chip-bg); font-size: .78rem; color: var(--text-soft); }
 .plain span { display: block; font-size: .62rem; letter-spacing: .12em; color: var(--accent-2); text-transform: uppercase; margin-bottom: .15rem; }
+
+/* ── 收纳式次要任务 / 折叠 tips ─────────────────────────────────── */
+.mgroup { border: 1px solid var(--line); background: var(--bg-2); margin-bottom: .6rem; }
+.mgroup summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: .5rem; padding: .6rem .75rem; }
+.mgroup summary::-webkit-details-marker { display: none; }
+.mgroup summary b { font-size: .88rem; }
+.mgroup summary .en { font-size: .6rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+.mgroup summary .mgroup-hint { margin-left: auto; font-size: .68rem; color: var(--text-dim); }
+.mgroup[open] summary { border-bottom: 1px solid var(--line); }
+.mgroup .mission-grid { padding: .7rem; }
+details.plain summary { cursor: pointer; font-size: .64rem; letter-spacing: .1em; color: var(--accent-2); text-transform: uppercase; }
+details.plain[open] summary { margin-bottom: .25rem; }
