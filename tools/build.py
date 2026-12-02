@@ -152,6 +152,9 @@ def main() -> None:
     team_dir = os.path.join(ROOT, "data", "teams", slug)
     team = json.loads(read(os.path.join(team_dir, "team.json")))
     validate(team)
+    review = (team.get("meta") or {}).get("rule_review") or {}
+    if review.get("status") != "verified_snapshot":
+        print("  ! 规则审查状态：" + str(review.get("status", "missing")) + "（本地英文快照不能保证在线当前版；正文仅按已记录证据显示）")
 
     with open(os.path.join(team_dir, "source.json"), encoding="utf-8") as f:
         source = json.load(f)
