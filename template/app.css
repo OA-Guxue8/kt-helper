@@ -643,3 +643,38 @@ main { padding-bottom: 4rem; }
 .mark-card .mk-ploys { margin-top: .45rem; font-size: .72rem; color: var(--text-dim); }
 .mark-card .mk-kws { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .45rem; }
 .mark-card .mk-kws .chip { font-size: .62rem; padding: .08rem .4rem; }
+
+/* ── 次要任务 ─────────────────────────────────────────────────────── */
+.sub-title { font-size: .9rem; margin: .9rem 0 .5rem; display: flex; align-items: baseline; gap: .5rem; }
+.sub-title .en { font-size: .62rem; letter-spacing: .12em; color: var(--accent); text-transform: uppercase; }
+.sub-count { font-size: .68rem; color: var(--text-dim); }
+.mission-grid { display: grid; gap: .7rem; }
+@media (min-width: 820px) { .mission-grid { grid-template-columns: 1fr 1fr; } }
+.mission { background: var(--bg-2); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: .7rem .85rem; }
+.mission .m-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.mission .m-head b { font-size: .86rem; }
+.mission .m-vp { margin-left: auto; font-size: .64rem; color: var(--accent-2); border: 1px solid var(--line); padding: .04rem .34rem; border-radius: 2px; }
+.mission .m-text { font-size: .78rem; color: var(--text-soft); margin-top: .3rem; }
+.mission .m-text p { margin: .2rem 0; }
+
+/* ── 对局记录 ─────────────────────────────────────────────────────── */
+.bt-bar { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; background: var(--bg-2); border: 1px solid var(--line); padding: .55rem .7rem; margin-bottom: .7rem; }
+.bt-group { display: inline-flex; align-items: center; gap: .35rem; }
+.bt-label { font-size: .68rem; letter-spacing: .1em; color: var(--accent-2); text-transform: uppercase; }
+.bt-tp { min-width: 2.4rem; padding: .25rem .4rem; border: 1px solid var(--line); background: var(--slot-bg); color: var(--text-dim); cursor: pointer; border-radius: 2px; font-weight: 700; }
+.bt-tp.on { border-color: var(--accent); color: #fff; background: rgba(242, 91, 33, .22); }
+.bt-step { width: 26px; height: 26px; border: 1px solid var(--line); background: var(--slot-bg); color: var(--text); cursor: pointer; border-radius: 2px; }
+#bt-cp { min-width: 1.6rem; text-align: center; font-size: 1.05rem; }
+.bt-config { font-size: .76rem; color: var(--text-dim); flex: 1 1 auto; }
+.bt-tactics { display: flex; gap: .6rem; align-items: center; font-size: .8rem; margin-bottom: .7rem; flex-wrap: wrap; }
+.bt-tactics select { background: var(--input-bg); color: var(--text); border: 1px solid var(--line); padding: .22rem .4rem; font: inherit; border-radius: 2px; }
+.bt-grid { display: grid; gap: .8rem; }
+@media (min-width: 900px) { .bt-grid { grid-template-columns: 1fr 1fr; } }
+.bt-panel { background: var(--bg-2); border: 1px solid var(--line); padding: .7rem .8rem; margin-bottom: .8rem; }
+.bt-panel h3 { font-size: .82rem; margin-bottom: .45rem; display: flex; gap: .5rem; align-items: baseline; }
+.bt-h { font-size: .68rem; letter-spacing: .12em; color: var(--text-dim); text-transform: uppercase; margin: .4rem 0 .3rem; }
+.bt-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bt-chip { font-size: .74rem; padding: .28rem .5rem; border: 1px solid var(--line); background: var(--slot-bg); color: var(--text); cursor: pointer; border-radius: 2px; display: inline-flex; align-items: center; gap: .3rem; }
+.bt-chip .bt-cp { font-size: .6rem; color: var(--text-dim); }
+.bt-chip.used { border-color: var(--text-dim); opacity: .45; text-decoration: line-through; }
+.bt-chip .mk-badge { margin-left: 0; }

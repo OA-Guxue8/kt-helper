@@ -294,7 +294,9 @@
     { id: "rules", zh: "阵营规则", en: "Rules" },
     { id: "ploys", zh: "计谋", en: "Ploys" },
     { id: "equipment", zh: "装备", en: "Equipment" },
+    { id: "missions", zh: "次要任务", en: "Missions" },
     { id: "errata", zh: "更新日志", en: "Update log" },
+    { id: "battle", zh: "对局记录", en: "Battle" },
     { id: "roster", zh: "编队", en: "Roster" }
   ];
 
@@ -670,6 +672,7 @@
     var msg = $("#roster-msgs");
     if (msg) msg.innerHTML = rosterMessages().map(function (m) { return '<div class="msg ' + m.k + '">' + esc(m.t) + "</div>"; }).join("");
     saveRoster();
+    if (typeof refreshBattle === "function") refreshBattle();
   }
 
   function refreshSlots() {
@@ -850,6 +853,13 @@
     (TEAM.ploys.firefight || []).forEach(function (p) { INDEX.push({ kind: "交战计谋", title: p.name_zh, id: "ploy-" + p.id, text: p.text }); });
     (TEAM.equipment.faction || []).forEach(function (e) { INDEX.push({ kind: "阵营装备", title: e.name_zh, id: "eq-" + e.id, text: e.text || "" }); });
     (TEAM.equipment.common || []).forEach(function (e) { INDEX.push({ kind: "通用装备", title: e.name_zh, id: "equipment", text: e.limit || "" }); });
+    if (window.MISSIONS) {
+      (window.MISSIONS.groups || []).forEach(function (g) {
+        (g.items || []).forEach(function (it) {
+          INDEX.push({ kind: "次要任务·" + g.name_zh, title: it.name_zh, id: "mission-" + it.id, text: it.text || "" });
+        });
+      });
+    }
     GLOSSARY.forEach(function (t) { INDEX.push({ kind: "关键词", title: t.term_zh + (t.term_en ? " · " + t.term_en : ""), id: "", text: (t.short || "") + " " + (t.full || ""), kw: t.id }); });
   }
 
@@ -932,10 +942,165 @@
 
   }
 
+  /* ── 次要任务（共享任务包，与队伍无关）──────────────────────────── */
+  function renderMissions() {
+    var M = window.MISSIONS;
+    if (!M) return '<p class="md-note">缺少任务包数据。</p>';
+    return '<p class="meta">' + esc(M.note || "") + "　来源：" + esc(M.version || M.pack || "") + "</p>" +
+      (M.groups || []).map(function (g) {
+        var items = g.items || [];
+        return '<h3 class="sub-title">' + esc(g.name_zh) +
+          (g.name_en ? ' <span class="en">' + esc(g.name_en) + "</span>" : "") +
+          ' <span class="sub-count">' + items.length + " 条</span></h3>" +
+          '<div class="mission-grid">' + items.map(function (it) {
+            return '<article class="mission" id="mission-' + esc(it.id) + '">' +
+              '<div class="m-head"><b>' + esc(it.name_zh) + "</b>" +
+              (it.vp ? '<span class="m-vp">' + esc(it.vp) + " VP</span>" : "") + "</div>" +
+              '<div class="m-text">' + rich(it.text || "") + "</div>" +
+              (it.confidence === "low" ? '<p class="md-warn">该条在总规中标为待确认。</p>' : "") +
+              "</article>";
+          }).join("") + "</div>";
+      }).join("");
+  }
+
+  /* ── 对局记录（通用辅助：转折点/CP/计谋与装备使用/战术提醒）────── */
+  var BKEY = "kt-battle-" + ((TEAM.meta && TEAM.meta.slug) || "team");
+  var battle = { tp: 1, cp: 0, usedPloys: {}, usedEquip: {} };
+
+  function loadBattle() {
+    try {
+      var raw = localStorage.getItem(BKEY);
+      if (!raw) return;
+      var b = JSON.parse(raw);
+      if (!b) return;
+      battle.tp = Math.min(5, Math.max(1, parseInt(b.tp, 10) || 1));
+      battle.cp = Math.max(0, parseInt(b.cp, 10) || 0);
+      battle.usedPloys = b.usedPloys || {};
+      battle.usedEquip = b.usedEquip || {};
+    } catch (e) {}
+  }
+  function saveBattle() { try { localStorage.setItem(BKEY, JSON.stringify(battle)); } catch (e) {} }
+
+  function battleConfigLine() {
+    var leader = roster.slots[0] && opById(roster.slots[0].id);
+    var n = roster.slots.filter(function (x) { return x.id; }).length;
+    var parts = [];
+    parts.push("领袖 " + (leader ? leader.name_zh : "未选"));
+    if (roster.slots[0] && roster.slots[0].mark) parts.push("印记 " + markName(roster.slots[0].mark));
+    parts.push("编成 " + n + "/" + slotCount());
+    if (FEATURES.tactics) parts.push("首要 " + (roster.tactics.primary || "—") + " · 次要 " + (roster.tactics.secondary || "—"));
+    return parts.join("　");
+  }
+
+  function battlePloysHTML(groupName, list) {
+    return '<h4 class="bt-h">' + groupName + "</h4><div class=\"bt-chips\">" + list.map(function (p) {
+      var used = battle.usedPloys[p.id] === battle.tp;
+      var mk = (p.marks || []).map(function (id) { return '<em class="mk-badge">' + esc(markName(id)) + "</em>"; }).join("");
+      return '<button type="button" class="bt-chip' + (used ? " used" : "") + '" data-bt-ploy="' + esc(p.id) + '" aria-pressed="' + (used ? "true" : "false") + '">' +
+        esc(p.name_zh) + '<span class="bt-cp">' + esc(p.cp || "") + "</span>" + mk + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function renderBattle() {
+    var st = TEAM.ploys.strategic || [], ff = TEAM.ploys.firefight || [];
+    var t = FEATURES.tactics;
+    var tpHtml = [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="bt-tp' + (battle.tp === n ? " on" : "") + '" data-bt-tp="' + n + '">T' + n + "</button>";
+    }).join("");
+    var secondarySwitch = (t && t.can_switch_secondary)
+      ? ' <select id="bt-secondary" aria-label="切换次要战术"><option value="">（灵活战术：换次要）</option>' +
+        (TEAM.tactics || []).map(function (x) { return '<option value="' + esc(x.name_zh) + '">' + esc(x.name_zh) + "</option>"; }).join("") + "</select>"
+      : "";
+    return '<div class="bt-bar">' +
+        '<div class="bt-group"><span class="bt-label">转折点</span>' + tpHtml + "</div>" +
+        '<div class="bt-group"><span class="bt-label">己方 CP</span>' +
+          '<button type="button" class="bt-step" data-bt-cp="-1">−</button><b id="bt-cp">' + battle.cp + '</b><button type="button" class="bt-step" data-bt-cp="1">+</button>' +
+        "</div>" +
+        '<div class="bt-group bt-config" id="bt-config">' + esc(battleConfigLine()) + "</div>" +
+        '<button type="button" class="btn ghost" id="bt-reset">新一场</button>' +
+      "</div>" +
+      (t ? '<div class="bt-tactics"><span class="bt-label">战团战术</span><span id="bt-tactics"></span>' + secondarySwitch + "</div>" : "") +
+      '<div class="bt-grid">' +
+        '<div class="bt-panel"><h3>战略计谋 <span class="hint">每个转折点同一条计谋一次</span></h3>' + battlePloysHTML("战略", st) + "</div>" +
+        '<div class="bt-panel"><h3>交战计谋 <span class="hint">每个转折点同一条计谋一次</span></h3>' + battlePloysHTML("交战", ff) + "</div>" +
+      "</div>" +
+      '<div class="bt-panel" id="bt-eq-panel"><h3>装备使用 <span class="hint">每场每项一次</span></h3><div class="bt-chips" id="bt-eq"></div></div>' +
+      '<p class="meta">辅助记录用：不会自动判定规则；计谋能否使用仍须核对触发条件（点计谋名看关键词解释，或去「计谋」页看原文）。</p>';
+  }
+
+  function refreshBattle() {
+    var box = $("#battle");
+    if (!box) return;
+    var cp = $("#bt-cp"); if (cp) cp.textContent = battle.cp;
+    var conf = $("#bt-config"); if (conf) conf.textContent = battleConfigLine();
+    $$("#battle [data-bt-tp]").forEach(function (b) { b.classList.toggle("on", parseInt(b.getAttribute("data-bt-tp"), 10) === battle.tp); });
+    $$("#battle [data-bt-ploy]").forEach(function (b) {
+      var on = battle.usedPloys[b.getAttribute("data-bt-ploy")] === battle.tp;
+      b.classList.toggle("used", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var tt = $("#bt-tactics");
+    if (tt && FEATURES.tactics) {
+      var t = FEATURES.tactics, tp = [];
+      if (roster.tactics.primary) tp.push((t.primary_label || "首要") + " " + roster.tactics.primary);
+      if (roster.tactics.secondary) tp.push((t.secondary_label || "次要") + " " + roster.tactics.secondary);
+      if (roster.tactics.extra) tp.push(((t.extra && t.extra.label) || "额外") + " " + roster.tactics.extra);
+      tt.textContent = tp.length ? tp.join("　") : "（还没在「编队」里选）";
+    }
+    var eq = $("#bt-eq");
+    if (eq) {
+      var chosen = eqChosen();
+      eq.innerHTML = chosen.length ? chosen.map(function (id) {
+        var hit = eqPool().filter(function (e) { return e.id === id; })[0];
+        var used = !!battle.usedEquip[id];
+        return '<button type="button" class="bt-chip' + (used ? " used" : "") + '" data-bt-eq="' + esc(id) + '" aria-pressed="' + (used ? "true" : "false") + '">' +
+          esc(hit ? hit.name_zh : id) + "</button>";
+      }).join("") : '<span class="meta">先在「编队」里选装备，这里会出现使用记录。</span>';
+    }
+    saveBattle();
+  }
+
+  function bindBattle() {
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t.closest) return;
+      var tp = t.closest("[data-bt-tp]");
+      if (tp) { battle.tp = parseInt(tp.getAttribute("data-bt-tp"), 10); refreshBattle(); return; }
+      var cp = t.closest("[data-bt-cp]");
+      if (cp) { battle.cp = Math.max(0, battle.cp + parseInt(cp.getAttribute("data-bt-cp"), 10)); refreshBattle(); return; }
+      var pl = t.closest("[data-bt-ploy]");
+      if (pl) {
+        var id = pl.getAttribute("data-bt-ploy");
+        if (battle.usedPloys[id] === battle.tp) delete battle.usedPloys[id];
+        else battle.usedPloys[id] = battle.tp;
+        refreshBattle(); return;
+      }
+      var eqb = t.closest("[data-bt-eq]");
+      if (eqb) {
+        var eid = eqb.getAttribute("data-bt-eq");
+        roleToggle: {
+          if (battle.usedEquip[eid]) delete battle.usedEquip[eid]; else battle.usedEquip[eid] = true;
+        }
+        refreshBattle(); return;
+      }
+      if (t.id === "bt-reset") {
+        battle.tp = 1; battle.cp = 0; battle.usedPloys = {}; battle.usedEquip = {};
+        refreshBattle(); return;
+      }
+    });
+    document.addEventListener("change", function (ev) {
+      if (ev.target && ev.target.id === "bt-secondary") {
+        roster.tactics.secondary = ev.target.value;
+        saveRoster(); touchRoster(); refreshBattle();
+      }
+    });
+  }
+
   /* ── 启动 ───────────────────────────────────────────────────────────── */
   function allSections() {
     var list = SECTIONS.slice();
-    if (moduleIds().length) list.splice(list.length - 1, 0, { id: "team-modules", zh: "队伍特色", en: "Team" });
+    if (!window.MISSIONS) list = list.filter(function (x) { return x.id !== "missions"; });
+    if (moduleIds().length) list.splice(list.length - 2, 0, { id: "team-modules", zh: "队伍特色", en: "Team" });
     return list;
   }
 
@@ -951,6 +1116,8 @@
       if (s.id === "equipment") body = renderEquipment();
       if (s.id === "errata") body = renderErrata();
       if (s.id === "roster") body = renderRoster();
+      if (s.id === "missions") body = renderMissions();
+      if (s.id === "battle") body = renderBattle();
       if (s.id === "team-modules") body = '<div id="module-root"></div>';
       html += '<section class="section" id="' + s.id + '">' + sectionHead(s.zh, s.en, s.id === "operatives" ? "共 " + (TEAM.operatives || []).length + " 张" : "") + body + "</section>";
     });
@@ -980,12 +1147,15 @@
 
     initChromePrefs();
     bindChrome();
+    bindBattle();
     bindRoster();
     bindTips();
     buildIndex();
     loadRoster();
     refreshRoster();
     mountModules();
+    loadBattle();
+    refreshBattle();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

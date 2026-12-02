@@ -85,6 +85,18 @@ def load_assets(team_dir: str) -> dict[str, str]:
     return out
 
 
+def load_missions() -> str:
+    """共享次要任务包（与队伍无关）。"""
+    path = os.path.join(ROOT, "data", "missions", "approved-ops-2025.json")
+    if not os.path.exists(path):
+        return "null"
+    data = json.loads(read(path))
+    groups = data.get("groups", [])
+    n = sum(len(g.get("items", [])) for g in groups)
+    print(f"  任务包 {data.get('pack', '')}：{n} 条次要任务")
+    return js_json(data)
+
+
 def load_modules(team: dict) -> str:
     """拼接本队 features.modules 指定的专属交互模块。"""
     ids = ((team.get("features") or {}).get("modules") or [])
@@ -157,6 +169,7 @@ def main() -> None:
         "FONT_ICON": FONT_ICON,
         "PRINT_ICON": PRINT_ICON,
         "CSS": read(os.path.join(TEMPLATE, "app.css")),
+        "MISSIONS_JSON": load_missions(),
         "JS": read(os.path.join(TEMPLATE, "app.js")) + "\n" + load_modules(team),
         "TEAM_JSON": js_json(team),
         "GLOSSARY_JSON": js_json(glossary),

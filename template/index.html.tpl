@@ -60,6 +60,7 @@ window.TEAM = {{TEAM_JSON}};
 window.GLOSSARY = {{GLOSSARY_JSON}};
 window.ASSETS = {{ASSETS_JSON}};
 window.NO_ART = {{NO_ART}};
+window.MISSIONS = {{MISSIONS_JSON}};
 </script>
 <script>
 {{JS}}
