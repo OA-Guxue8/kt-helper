@@ -166,8 +166,17 @@ def main() -> None:
         emblem = PLACEHOLDER_EMBLEM
         print("  公开版：不含官方美术（立绘/原卡/示意图全部省略）")
     else:
-        assets = load_assets(team_dir)
-        emblem = assets.get("emblem.png", "")
+        manifest_path = os.path.join(team_dir, "assets", "manifest.json")
+        if not os.path.exists(manifest_path):
+            # 零基础流程里最常见的卡点：忘了跑 prepare_assets。这里不硬停，
+            # 降级成无美术版先把页面生成出来，并明确告诉他补哪一步。
+            assets = {}
+            emblem = PLACEHOLDER_EMBLEM
+            print("  ! 没有 assets/manifest.json —— 本次按无美术版生成。")
+            print(f"    补立绘请先运行：python tools/prepare_assets.py {slug}")
+        else:
+            assets = load_assets(team_dir)
+            emblem = assets.get("emblem.png", "") or PLACEHOLDER_EMBLEM
 
     meta = team["meta"]
 
@@ -205,7 +214,11 @@ def main() -> None:
         f.write(html)
 
     size = os.path.getsize(out_path)
-    print(f"  输出 {os.path.relpath(out_path, ROOT)}  {size / 1024:.0f} KB")
+    try:
+        shown = os.path.relpath(out_path, ROOT)
+    except ValueError:
+        shown = out_path  # --out 指到别的盘符时 relpath 会抛错，直接显示绝对路径
+    print(f"  输出 {shown}  {size / 1024:.0f} KB")
     print(f"  特工 {len(team['operatives'])} 张｜计谋 {len(team['ploys']['strategic']) + len(team['ploys']['firefight'])} 个"
           f"｜装备 {len(team['equipment']['faction'])} + {len(team['equipment']['common'])}｜更新 {len(team.get('errata', []))} 条")
 

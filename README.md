@@ -1,8 +1,23 @@
 # KT 队伍辅助生成体系 · kt-helper
 
-> 以 GW 官方英文规则为审校基准，结合玩家提供的中文资料作为翻译参考，生成可查阅、可选人配装的 Kill Team 队伍指南。中文原文无可核英文依据时不自行中译中、不猜补；按可追溯来源展示并标明版本。
+> 把一份《人工汉化小队规则》PDF 变成一份**仿官方 App 风格的离线单页 HTML 队伍指南**。
 
-**本项目是一套可审计的队伍指南制作体系。** 先保证完整、清晰地阅读小队资料；GW 英文是审校依据，中文资料是翻译参考。无证据的规则文本不猜、不改写成另一个中文解释。模板复用的是交互骨架，不代表各队规则已经核验或可一键套用。
+---
+
+## 🚀 第一次来？先读 [AGENTS.md](AGENTS.md)
+
+`AGENTS.md` 是给**零基础的人或 AI** 写的完整操作手册，按它做完就能产出成品。
+本文只讲项目定位和地图。
+
+最快一条路：
+
+```powershell
+& $py tools/scaffold_team.py "<汉化版小队PDF>"   # 生成数据骨架 + 填表清单
+# 按 data/teams/<slug>/TODO.md 填 team.json
+& $py tools/check_ready.py <slug>                # 自检，修到"就绪"
+& $py tools/prepare_assets.py <slug>
+& $py tools/build.py <slug>                      # → dist/<slug>.html
+```
 
 ---
 
@@ -10,63 +25,64 @@
 
 | 产物 | 说明 |
 | --- | --- |
-| `data/teams/<slug>/team.json` | 一支小队的结构化数据与来源状态（中文只能标注原来源，不冒充GW核证） |
-| `dist/<slug>.html` | 生成的单文件离线页：手机/电脑直接打开，可发给朋友 |
-| `glossary/` | 与队伍无关的关键词词典（武器规则、通用规则、行动、状态） |
-| `template/` | 唯一的页面模板，数据换、模板不动 |
-| `tools/` | 抽取、校验、渲染脚本 |
+| `dist/<slug>.html` | 单文件离线页：手机/电脑直接打开，断网可用 |
+| `data/teams/<slug>/team.json` | 一支小队的全部结构化数据，唯一可信源 |
+| `glossary/` | 跨队共用的关键词词典（武器规则/通用行动/队伍专属） |
+| `template/` | 唯一的页面模板：数据换、模板不动 |
+| `tools/` | 流水线脚本：抽取 → 填表 → 自检 → 出图 → 构建 |
 
 ## 2. 功能边界（写死，不扩项）
 
 只做五件事：
 
-1. **选人**：编成合法性（领袖/队员数量、唯一 vs 可重复、版本变化带来的限制）
-2. **选装**：每个特工的武器与选项互斥组，含固定组合
-3. **配装**：装备选择、首要/次要战术、编队摘要（可复制/可打印）
+1. **选人**：编成合法性（领袖/队员数量、唯一 vs 可重复、版本限制）
+2. **选装**：每名特工的武器与选项互斥组，含固定组合
+3. **配装**：装备、战术/印记、编队摘要（可复制/可打印）
 4. **查询跳转**：搜索、锚点、卡与规则互链
-5. **关键词浮层**：炉石/守望先锋式 —— 悬停或点按 → 人话解释 → 完整条文 → 来源
+5. **关键词浮层**：悬停或点按 → 一句话人话 → 完整条文 → 来源
 
-明确不做：骰子、伤害结算、VP 计分、对局流程状态机、规则自动裁决、联网。
+明确不做：骰子、伤害结算、VP 自动计分、对局流程状态机、规则自动裁决、联网。
 
 > 新增需求先对照本节。不在白名单里的，一律另立项目，不塞进这里。
 
-## 3. 工作流
+## 3. 流水线（"自动"的边界是半自动）
 
 ```
-人工汉化版小队 PDF
-  → tools/extract_*.py      拆页 / 抽文本 / 抽颜色语义 / 抽内嵌卡图
-  → AI 按 schema 填 team.json
-  → tools/validate.py       schema 校验 + 完整性检查 + 中英差异清单
-  → 人工只校对差异清单
-  → tools/build.py          team.json + template → dist/<slug>.html
-  → docs/04-验收清单.md 逐条打勾
+汉化版小队 PDF
+  → tools/scaffold_team.py   抽正文/图/页面分类 + 生成 team.json 骨架与 TODO
+  → 人/AI 按 schema 填 team.json（唯一需要判断的一步）
+  → tools/check_ready.py     内容自检：不够出页面就报错并给"怎么修"
+  → tools/prepare_assets.py  raw/ → assets/（裁边 + WebP）
+  → tools/build.py           team.json + template → dist/<slug>.html
+  → tools/selftest.py        改完工具后回归验证流水线没坏
 ```
 
-**"自动"的边界是半自动。** PDF 进、成品出、零校对的全自动不现实也不安全：数值错一位比没做更糟。
+**PDF 进、成品出、零校对的全自动不现实也不安全**：数值错一位比没做更糟。
 
-## 4. 目录
+## 4. 来源纪律
+
+- GW 官方英文是**审校依据**；中文汉化版是**翻译参考**。
+- 中文原文无可核英文依据时，忠实保留原文，不自行中译中、不猜补。
+- 每条规则都带 `source.ref` 指向出处页，页面可查。
+- 规则写错比没有更糟——这条踩过三次坑。
+
+## 5. 目录地图
 
 ```
 kt-helper/
-├─ README.md
-├─ .gitignore
-├─ config/
-│   ├─ paths.example.json        本机路径模板（复制为 paths.local.json，不入库）
-│   └─ paths.local.json          你的路径（已忽略）
-├─ docs/
-│   ├─ 00-需求与边界.md          需求规格、决策记录、失败原因复盘
-│   ├─ 01-数据规范.md            team.json 字段字典与约定
-│   └─ 04-验收清单.md            每支队必须过的检查项
-├─ schema/
-│   └─ team.schema.json          数据规范（JSON Schema，v0.1 草案）
-├─ glossary/                     共享词典（与队伍无关）
-├─ template/                     页面模板（唯一的）
-├─ tools/                        脚本
-├─ data/teams/<slug>/            team.json（入库）；assets/raw（忽略）
-└─ dist/                         生成成品（含官方美术，忽略）
+├─ AGENTS.md                     ★ 零基础上手手册（先读这个）
+├─ config/paths.local.json       本机路径（不入库）
+├─ docs/                         需求边界 / 数据规范 / 抽取流程 / 验收清单 / 部署
+├─ schema/team.schema.json       数据约束
+├─ glossary/                     共享词典
+├─ template/                     页面模板（index.html.tpl / app.css / app.js / modules/）
+├─ tools/                        流水线脚本
+├─ data/teams/<slug>/            team.json 入库；raw/ assets/ 忽略
+└─ dist/                         生成的成品
 ```
+---
 
-## 5. 怎么分享
+## 6. 怎么分享
 
 **线上地址：https://oa-guxue8.github.io/kt-helper-site/**（完整版，含模型全身图；页脚有免责声明）
 

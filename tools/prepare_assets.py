@@ -107,16 +107,20 @@ def main() -> None:
 
     emblem = amap.get("emblem")
     if emblem:
-        cfg = load_config()
-        en_path = resolve(cfg, source["en_pdf"])
-        with pymupdf.open(en_path) as doc:
-            page = doc[emblem["page"] - 1]
-            pix = page.get_pixmap(clip=pymupdf.Rect(*emblem["clip"]), dpi=emblem.get("dpi", 300), alpha=True)
-            dest = os.path.join(out_dir, "emblem.png")
-            pix.save(dest)
-            manifest["emblem.png"] = {"kind": "emblem", "source": f"en:p{emblem['page']} clip",
-                                      "bytes": os.path.getsize(dest), "sha256": sha256(dest),
-                                      "width": pix.width, "height": pix.height}
+        try:
+            cfg = load_config()
+            en_path = resolve(cfg, source["en_pdf"])
+            with pymupdf.open(en_path) as doc:
+                page = doc[emblem["page"] - 1]
+                pix = page.get_pixmap(clip=pymupdf.Rect(*emblem["clip"]), dpi=emblem.get("dpi", 300), alpha=True)
+                dest = os.path.join(out_dir, "emblem.png")
+                pix.save(dest)
+                manifest["emblem.png"] = {"kind": "emblem", "source": f"en:p{emblem['page']} clip",
+                                          "bytes": os.path.getsize(dest), "sha256": sha256(dest),
+                                          "width": pix.width, "height": pix.height}
+        except (SystemExit, KeyError, FileNotFoundError, OSError) as exc:
+            # 只有中文 PDF 时没有英文封面可裁徽记——不是致命错误，页面会自动用占位徽记。
+            print(f"  · 跳过徽记裁切（{exc}）；页面会用内置占位徽记。")
 
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
