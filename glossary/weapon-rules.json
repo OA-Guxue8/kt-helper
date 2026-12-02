@@ -1,308 +1,365 @@
 {
-  "version": "KT3 总规 v0.1（2026-10-15 核验草案）",
+  "version": "KT3 总规 v0.1 / 人工汉化版武器规则参考",
+  "note": "来源：人工汉化总规武器规则章节（KT-WE-001至022）。内容与汉化PDF同源，作为浮层参考。",
   "terms": [
     {
-      "id": "KT-WE-016",
-      "term_zh": "撕裂",
-      "term_en": "Rending",
+      "id": "KT-WE-002",
+      "term_zh": "精准",
+      "term_en": "Accurate",
+      "aliases": [
+        "精准1",
+        "精准2",
+        "精准x",
+        "Accurate"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "可不掷最多x枚攻击骰，直接作为普通成功保留。",
+      "full": "可不掷其中最多x枚攻击骰，直接作为普通成功保留。武器有多个精准x时，可改为把它们视作一个精准2。\n\nFAQ：掷骰前自动保留的成功（如精准、掩护豁免）不能重掷，也没有骰面数值。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-016",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-020",
-      "term_zh": "安静",
-      "term_en": "Silent",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-020",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-010",
-      "term_zh": "致命x+",
-      "term_en": "Lethal x+",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-010",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-019",
-      "term_zh": "震荡",
-      "term_en": "Shock",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-019",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-012",
-      "term_zh": "穿刺x",
-      "term_en": "Piercing x",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-012",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-004",
-      "term_zh": "爆炸x",
-      "term_en": "Blast x",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-004",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
-      }
-    },
-    {
-      "id": "KT-WE-014",
-      "term_zh": "范围x",
-      "term_en": "Range x",
-      "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
-      "source": {
-        "kind": "pending",
-        "ref": "KT-WE-014",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-002 / zh:p91,p95"
       }
     },
     {
       "id": "KT-WE-003",
       "term_zh": "平衡",
       "term_en": "Balanced",
+      "aliases": [
+        "Balanced"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "可重掷自己的一枚攻击骰。",
+      "full": "可重掷自己的一枚攻击骰。不能因此重掷同一枚已重掷的骰。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-003",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-003 / zh:p91,p95"
       }
     },
     {
-      "id": "KT-WE-006",
-      "term_zh": "无休",
-      "term_en": "Ceaseless",
+      "id": "KT-WE-004",
+      "term_zh": "爆炸",
+      "term_en": "Blast",
+      "aliases": [
+        "爆炸1\"",
+        "爆炸2\"",
+        "爆炸3\"",
+        "Blast"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "主要目标x\"内且对主要目标可见的其他特工均受额外射击（含己方）。",
+      "full": "正常选择的目标为主要目标。先射击主要目标，再以自选顺序射击每一个次要目标，每次独立掷骰。主要目标x\"内且对主要目标可见的其他特工均为次要目标。这些特工均为有效目标，无论是否隐匿。次要目标包含己方特工。\n\n次要目标的掩护及遮挡沿用主要目标判定：主要目标有则有、没有则没有。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-006",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-004 / zh:p91-92,p95"
       }
     },
     {
       "id": "KT-WE-005",
       "term_zh": "残暴",
       "term_en": "Brutal",
+      "aliases": [
+        "Brutal"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "对手只能用关键成功格挡。",
+      "full": "对手只能用关键成功格挡。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-005",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-005 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-006",
+      "term_zh": "无休",
+      "term_en": "Ceaseless",
+      "aliases": [
+        "Ceaseless"
+      ],
+      "category": "weapon_rule",
+      "short": "选一个骰面值，可重掷任意数量该结果的攻击骰。",
+      "full": "选择一个掷骰结果数值，可重掷任意数量具有该结果的自己的攻击骰；例如选择2，可重掷结果为2的攻击骰，而无需把所有2都重掷。不能选择多个不同数值。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-006 / zh:p92,p95"
       }
     },
     {
       "id": "KT-WE-007",
-      "term_zh": "毁灭x",
-      "term_en": "Devastating x",
+      "term_zh": "毁灭",
+      "term_en": "Devastating",
+      "aliases": [
+        "毁灭1",
+        "毁灭2",
+        "毁灭3",
+        "毁灭4",
+        "毁灭x",
+        "Devastating"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "每保留一个关键成功，立即对目标造成x点额外伤害。",
+      "full": "每保留一个关键成功，立即对本武器目标造成x点伤害。若规则含距离（如1\"毁灭x），则目标及其距离内、对目标可见的每名其他特工均受x点伤害，包括己方特工。造成毁灭伤害不舍弃该关键成功。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-007",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-007 / zh:p92,p95"
       }
     },
     {
       "id": "KT-WE-008",
       "term_zh": "重型",
       "term_en": "Heavy",
+      "aliases": [
+        "Heavy",
+        "重型（仅限冲刺）",
+        "重型（仅限转移）"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "同一激活/反应内移动过就不能用，用过就不能再移动。",
+      "full": "特工在同一激活或反应中已经移动，就不能使用此武器；已经使用此武器，也不能在该激活或反应中再移动。重型（仅限x）中x为移动行动时，只允许进行该种移动。此规则不阻止执行戒备行动。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-008",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-008 / zh:p92,p95"
       }
     },
     {
       "id": "KT-WE-009",
       "term_zh": "过热",
       "term_en": "Hot",
+      "aliases": [
+        "Hot"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "使用后掷D6，低于命中属性数值则受到骰值×2的伤害。",
+      "full": "特工使用本武器后掷1枚D6。结果小于本武器命中属性的数值时，该特工受到等于掷骰结果×2的伤害。若一次行动多次使用该武器（如爆炸），只进行一次过热D6掷骰。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-009",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-009 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-010",
+      "term_zh": "致命",
+      "term_en": "Lethal",
+      "aliases": [
+        "致命5+",
+        "致命4+",
+        "致命3+",
+        "Lethal"
+      ],
+      "category": "weapon_rule",
+      "short": "骰面数值≥x的成功视为关键成功（如致命5+）。",
+      "full": "数值大于或等于x的成功是关键成功，例如致命5+。仍须先是成功，不能使未达到命中要求的骰仅因满足x就成为成功。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-010 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-011",
+      "term_zh": "有限",
+      "term_en": "Limited",
+      "aliases": [
+        "有限1",
+        "有限2",
+        "有限x",
+        "Limited"
+      ],
+      "category": "weapon_rule",
+      "short": "战斗中该特工只能使用此武器x次，之后不再拥有。",
+      "full": "某特工在战斗中使用本武器x次后，不再拥有该武器。一次行动中因爆炸等多次使用，计一次。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-011 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-012",
+      "term_zh": "穿刺",
+      "term_en": "Piercing",
+      "aliases": [
+        "穿刺1",
+        "穿刺2",
+        "穿刺3",
+        "关键穿刺1",
+        "关键穿刺2",
+        "Piercing",
+        "Piercing Crits"
+      ],
+      "category": "weapon_rule",
+      "short": "防御方拿取的防御骰减少x枚。关键穿刺x仅在攻击方有关键成功时生效。",
+      "full": "防御方拿取的防御骰减少x枚。关键穿刺x仅在攻击方保留任何关键成功时生效。掩护豁免从实际拿取的防御骰中保留。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-012 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-013",
+      "term_zh": "重击",
+      "term_en": "Punishing",
+      "aliases": [
+        "Punishing"
+      ],
+      "category": "weapon_rule",
+      "short": "若保留任何关键成功，可将一次失败作为普通成功保留。",
+      "full": "若保留任何关键成功，可将一次失败作为普通成功保留，而非舍弃。严重制造的关键成功不触发重击。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-013 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-014",
+      "term_zh": "范围",
+      "term_en": "Range",
+      "aliases": [
+        "Range x"
+      ],
+      "category": "weapon_rule",
+      "short": "仅活跃特工x\"内的特工可成为有效目标。",
+      "full": "仅活跃特工x\"内的特工可成为有效目标，例如范围9\"。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-014 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-015",
+      "term_zh": "毫不留情",
+      "term_en": "Relentless",
+      "aliases": [
+        "Relentless"
+      ],
+      "category": "weapon_rule",
+      "short": "可重掷任意数量自己的攻击骰（同一枚骰不能重掷两次）。",
+      "full": "可重掷任意数量自己的攻击骰。仍不得将同一枚骰重掷超过一次。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-015 / zh:p92,p95"
+      }
+    },
+    {
+      "id": "KT-WE-016",
+      "term_zh": "撕裂",
+      "term_en": "Rending",
+      "aliases": [
+        "Rending"
+      ],
+      "category": "weapon_rule",
+      "short": "若保留任何关键成功，可将一次普通成功改为关键成功保留。",
+      "full": "若保留任何关键成功，可将一次普通成功改为关键成功保留。此处不能把已由精准保留的普通成功再次保留。严重带来的关键成功不能触发撕裂。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-016 / zh:p92,p95"
       }
     },
     {
       "id": "KT-WE-017",
-      "term_zh": "集中／追踪",
-      "term_en": "Saturate / Seek",
+      "term_zh": "集中",
+      "term_en": "Saturate",
+      "aliases": [
+        "Saturate"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "防御方不能保留掩护豁免。",
+      "full": "防御方不能保留掩护豁免。不能把它改为目标没有掩护或因此必定是有效目标。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-017",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-017 / zh:p93,p96"
+      }
+    },
+    {
+      "id": "KT-WE-017B",
+      "term_zh": "追踪轻型",
+      "term_en": "Seek Light",
+      "aliases": [
+        "Seek Light",
+        "追踪",
+        "Seek"
+      ],
+      "category": "weapon_rule",
+      "short": "选择有效目标时，特工不能从轻型地形获得掩护。",
+      "full": "仅在选择有效目标时，特工不能从轻型地形获得掩护（追踪轻型）。这可以令原本受轻型掩护的可见特工成为有效目标，但不会移除其掩护豁免。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-017 / zh:p93,p96"
+      }
+    },
+    {
+      "id": "KT-WE-018",
+      "term_zh": "严重",
+      "term_en": "Severe",
+      "aliases": [
+        "Severe"
+      ],
+      "category": "weapon_rule",
+      "short": "未保留任何关键成功时，可将一次普通成功改为关键成功。",
+      "full": "未保留任何关键成功时，可将自己一次普通成功改为关键成功。毁灭及关键穿刺仍生效，但重击和撕裂不生效。严重明确允许改变已保留骰。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-018 / zh:p93,p95"
+      }
+    },
+    {
+      "id": "KT-WE-019",
+      "term_zh": "震荡",
+      "term_en": "Shock",
+      "aliases": [
+        "Shock"
+      ],
+      "category": "weapon_rule",
+      "short": "每次结算流程中，第一次用关键成功出击时，舍弃对手一枚未结算的普通成功。",
+      "full": "每次结算流程中，第一次用关键成功出击时，舍弃对手一枚未结算普通成功；若没有普通成功，则舍弃一枚未结算关键成功。必须是出击，不能以关键成功格挡触发。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-019 / zh:p93,p95"
+      }
+    },
+    {
+      "id": "KT-WE-020",
+      "term_zh": "安静",
+      "term_en": "Silent",
+      "aliases": [
+        "Silent"
+      ],
+      "category": "weapon_rule",
+      "short": "持隐匿命令时仍可用该武器执行射击行动。",
+      "full": "特工拥有隐匿命令时仍可用该武器执行射击行动。只豁免命令条件，不自动免除控制范围、AP、目标或行动次数条件。",
+      "source": {
+        "kind": "rule",
+        "ref": "总规 KT-WE-020 / zh:p93,p95"
       }
     },
     {
       "id": "KT-WE-021",
       "term_zh": "晕眩",
       "term_en": "Stun",
+      "aliases": [
+        "Stun"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "若保留任何关键成功，目标APL减少1，持续至其下一次激活结束。",
+      "full": "若保留任何关键成功，令本武器所针对特工的APL减少1，持续至该目标下一次激活结束。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-021",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-021 / zh:p93,p95"
       }
     },
     {
       "id": "KT-WE-022",
-      "term_zh": "洪流x",
-      "term_en": "Torrent x",
+      "term_zh": "洪流",
+      "term_en": "Torrent",
+      "aliases": [
+        "洪流1\"",
+        "洪流2\"",
+        "洪流3\"",
+        "Torrent"
+      ],
       "category": "weapon_rule",
-      "short": "待官方英文Core Book全文核验；此条目仅作检索标签，不作规则解释。",
+      "short": "可额外选择主要目标x\"内的其他有效目标（不能在己方控制范围内），分别射击。",
+      "full": "正常选择一个有效目标为主要目标，再选择任意数量其他有效目标为次要目标；次要目标须在主要目标x\"内，且不在己方特工控制范围内。用该武器对所有这些目标射击，结算顺序自选，每个目标分别掷骰。",
       "source": {
-        "kind": "pending",
-        "ref": "KT-WE-022",
-        "note": "ref is a local KT-CORE/KT-WE draft ID, not a GW page/document reference; current session does not contain the official English Core Book full text."
-      },
-      "evidence_status": "pending_official_core_text",
-      "evidence_note": "中文精校稿/旧解释不可代替GW原文；取得当前GW英文核心书后逐条核验，期间只显示待核提示。",
-      "rule_evidence": {
-        "status": "pending",
-        "authority": "unverified",
-        "note": "未取得GW英文Core Book全文；草案ID和中文总规释义不能作为GW证据。待逐条引用当前GW英文原句、版本、页码。"
+        "kind": "rule",
+        "ref": "总规 KT-WE-022 / zh:p93,p95"
       }
     }
   ]

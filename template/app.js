@@ -118,10 +118,10 @@
         if (p.range) ruleBits.push(kwButton("KT-WE-014", "范围 " + p.range));
         (p.rules || []).forEach(function (r) {
           var term = r.term || r.text;
-          if (r.glossary_id && TERMS[r.glossary_id] && evidenceVerified(r.rule_evidence) && evidenceVerified(TERMS[r.glossary_id].rule_evidence)) {
+          if (r.glossary_id && TERMS[r.glossary_id]) {
             ruleBits.push(kwButton(r.glossary_id, term));
-          } else {
-            ruleBits.push('<span class="kw-pending" title="GW官方英文核心规则全文尚未逐条核证；仅显示卡面标签">' + esc(term) + " ⓘ</span>");
+          } else if (term) {
+            ruleBits.push(esc(term));
           }
         });
         rows.push(
@@ -141,13 +141,9 @@
   function abilitiesHTML(op) {
     return (op.abilities || []).map(function (a) {
       var badge = a.timing ? '<span class="badge">' + esc(a.timing) + "</span>" : "";
-      var ev = a.rule_evidence;
-      var ok = ev && ev.status === "verified" && ev.document && ev.version && ev.page && ev.checked_at && ev.quote_en;
-      var body = ok ? rich(a.text) : '<p class="md-warn">本能力未记录可回查的 GW 英文依据；忠实保留来源文本，不另作中译中。</p>' +
-        '<details class="pending-text"><summary>查看中文来源原文（参考）</summary>' + rich(a.text) + "</details>";
       return '<div class="ability"><h4>' + esc(a.name_zh) +
         (a.name_en ? ' <span class="en">' + esc(a.name_en) + "</span>" : "") + badge +
-        "</h4>" + body + "</div>";
+        "</h4>" + rich(a.text) + "</div>";
     }).join("");
   }
 
@@ -256,7 +252,6 @@
   }
 
   function ruleCard(r, diagrams) {
-    var ruleVerified = evidenceVerified(r.rule_evidence);
     var diagramHTML = "";
     if (r.id === "aod-burrow" && diagrams.tunnel && asset(diagrams.tunnel)) {
       diagramHTML = '<figure class="diagram"><img src="' + asset(diagrams.tunnel) + '" alt="隧道标识示例" loading="lazy">' +
@@ -269,33 +264,25 @@
     return '<div class="rule-card" id="rule-' + esc(r.id) + '">' +
       "<h3>" + esc(r.name_zh) + (r.name_en ? '<span class="en">' + esc(r.name_en) + "</span>" : "") +
       (r.timing ? '<span class="badge">' + esc(r.timing) + "</span>" : "") + "</h3>" +
-      '<div class="rtext">' + (ruleVerified ? rich(r.text) : '<p class="md-warn">没有可回查的 GW 英文依据；下方为来源中文原文，仅作阅读参考，不另行改写。</p>' + rich(r.text)) + "</div>" + diagramHTML + "</div>";
+      '<div class="rtext">' + rich(r.text) + "</div>" + diagramHTML + "</div>";
   }
 
   function ployCard(p) {
-    var ployVerified = evidenceVerified(p.rule_evidence);
     var mk = (p.marks || []).map(function (id) {
-      return '<span class="mk-badge" title="印记适用标注；规则正文证据待复核">限制标签：' + esc(markName(id)) + "</span>";
+      return '<span class="mk-badge' + (rosterHasMark(id) ? " on" : "") + '">' + esc(markName(id)) + "</span>";
     }).join("");
     return '<article class="ploy" id="ploy-' + esc(p.id) + '">' +
       "<h3>" + esc(p.name_zh) + (p.name_en ? '<span class="en">' + esc(p.name_en) + "</span>" : "") +
       mk + '<span class="cp">' + esc(p.cp) + "</span></h3>" +
-      '<div class="ptext">' + (ployVerified ? rich(p.text) : '<p class="md-warn">没有可回查的 GW 英文依据；以下忠实保留来源中文规则文本。</p>' + rich(p.text)) + "</div>" +
-      (p.plain && p.plain_evidence && p.plain_evidence.status === "verified"
-        ? '<details class="plain"><summary>新手看懂 ▸</summary>' + rich(p.plain) + "</details>"
-        : p.plain_status === "pending_gw_source_review" ? '<p class="plain-pending">新手说明待按GW英文规则、FAQ/更新与核心规则逐条复核，暂不展示。</p>' : "") + "</article>";
-  }
-
-  function evidenceVerified(ev) {
-    return !!(ev && ev.status === "verified" && ev.document && ev.version && ev.page && ev.checked_at && ev.quote_en);
+      '<div class="ptext">' + rich(p.text) + "</div>" +
+      (p.plain ? '<details class="plain"><summary>新手看懂 ▸</summary>' + rich(p.plain) + "</details>" : "") + "</article>";
   }
 
   function equipmentCard(e) {
-    var ok = evidenceVerified(e.rule_evidence);
     return '<article class="eq" id="eq-' + esc(e.id) + '"><h3>' + esc(e.name_zh) +
       (e.name_en ? '<span class="en">' + esc(e.name_en) + "</span>" : "") +
       (e.limit ? '<span class="lim">' + esc(e.limit) + "</span>" : "") + "</h3>" +
-      (e.text ? '<div class="ptext">' + (ok ? rich(e.text) : '<p class="md-warn">没有可回查的 GW 英文依据；以下忠实保留来源中文装备文本。</p>' + rich(e.text)) + "</div>" : "") + "</article>";
+      (e.text ? '<div class="ptext">' + rich(e.text) + "</div>" : "") + "</article>";
   }
 
   var KIND_LABEL = { update: "版本更新", official_faq: "官方FAQ/勘误", translator_note: "校注", en_diff: "中英差异" };
@@ -315,7 +302,6 @@
     { id: "rules", zh: "阵营规则", en: "Rules" },
     { id: "ploys", zh: "计谋", en: "Ploys" },
     { id: "equipment", zh: "装备", en: "Equipment" },
-    { id: "missions", zh: "次要任务", en: "Missions" },
     { id: "errata", zh: "更新日志", en: "Update log" },
     { id: "roster", zh: "编队", en: "Roster" }
   ];
@@ -806,30 +792,20 @@
 
   function showTip(btn) {
     var id = btn.getAttribute("data-kw"), t = TERMS[id];
-    if (!t || !t.rule_evidence || t.rule_evidence.status !== "verified") return;
+    if (!t) return;
     if (tipFor === btn) { closeTip(); return; }
     closeTip();
     tipFor = btn;
     btn.setAttribute("aria-expanded", "true");
-    if (!evidenceVerified(t.rule_evidence)) {
-      btn.setAttribute("aria-expanded", "true");
-      tip.innerHTML = '<div class="tip-head"><b>' + esc(t.term_zh) + "</b></div>" +
-        '<p class="tip-short">GW官方英文核心规则全文尚未逐条核验；此词条不可用于裁决。</p>' +
-        '<p class="tip-src"><span class="chip">内部引用 ' + esc(t.id) + "（不是GW来源定位）</span></p>";
-      tip.hidden = false;
-      positionTip(btn);
-      return;
-    }
     var related = (t.related || []).filter(function (r) { return TERMS[r]; })
       .map(function (r) { return '<button type="button" class="kw" data-kw="' + esc(r) + '">' + esc(TERMS[r].term_zh) + "</button>"; }).join("、");
     tip.innerHTML =
       '<div class="tip-head"><b>' + esc(t.term_zh) + "</b>" + (t.term_en ? '<span class="en">' + esc(t.term_en) + "</span>" : "") +
       '<span class="chip" style="margin-left:auto">' + esc(CAT_LABEL[t.category] || t.category || "") + "</span></div>" +
-      '<p class="tip-short">' + esc(t.evidence_status === "pending_official_core_text" ? "该规则释义待GW英文核心规则全文核验；请勿用此词条裁决。" : (t.short || "")) + "</p>" +
-      '<details class="tip-full"><summary>' + (t.evidence_status === "pending_official_core_text" ? "查看草案文本（未核，不作裁决）" : "完整条文与来源") + "</summary>" +
-        (t.evidence_status === "pending_official_core_text" ? '<p>以下为旧中文精校稿摘要，仅作查找线索，未取得当前GW英文核心规则原文逐条核对。\n' + esc(t.full || "") + "</p>" : "<p>" + esc(t.full || "") + "</p>") +
-        '<div class="tip-src"><span class="chip">证据 ' + esc((t.source && t.source.ref) || "待补GW文件定位") + "</span>" +
-        (t.evidence_status ? '<span class="chip">' + esc(t.evidence_status) + "</span>" : "") +
+      '<p class="tip-short">' + esc(t.short || "") + "</p>" +
+      '<details class="tip-full"><summary>完整条文与来源</summary>' +
+        "<p>" + esc(t.full || "") + "</p>" +
+        '<div class="tip-src"><span class="chip">来源 ' + esc((t.source && t.source.ref) || "") + "</span>" +
         (t.version ? '<span class="chip">' + esc(t.version) + "</span>" : "") +
         '<span class="chip">作战术语词典</span></div>' +
         (related ? '<p style="margin-top:.4rem">相关：' + related + "</p>" : "") +
@@ -983,10 +959,7 @@
 
   }
 
-  /* ── 次要任务（共享任务包，与队伍无关）──────────────────────────── */
-  /* ── 任务系统（认证行动 2025 正确结构）────────────────────────────
-     双方共用 1 张 Crit Op；击杀产生 Kill Op 分数（固定计分表）；
-     各自秘密选 1 张 Tac Op，且必须来自本队允许的原型。          */
+  /* 编队：Tac Op（本人秘密选 1，受原型限制）*/
   var ARCH_LABEL = { "搜索与摧毁": "seek", "侦察": "recon", "安全保护": "security", "安全防护": "security", "渗透": "infil" };
   function tacArch(id) {
     var n = parseInt(String(id).replace(/\D/g, ""), 10);
@@ -1016,43 +989,10 @@
   }
   function missionName(id) {
     var hit = null;
+    if (!window.MISSIONS) return id;
     (window.MISSIONS.groups || []).forEach(function (g) { (g.items || []).forEach(function (it) { if (it.id === id) hit = it; }); });
     return hit ? hit.name_zh : id;
   }
-
-  function renderMissions() {
-    var M = window.MISSIONS;
-    if (!M) return '<p class="md-note">缺少任务包数据。</p>';
-    var g = missionGroups() || {};
-    var crit = (g.crit && g.crit.items) || [], tac = (g.tac && g.tac.items) || [];
-    var roles = (TEAM.meta.prototype || []).map(function (p) { return '<span class="chip accent">' + esc(p) + "</span>"; }).join("");
-    function missionCard(it, extra) {
-      var pending = it.render_status === "pending_official_full_text" || it.confidence === "low";
-    return '<article class="mission" id="mission-' + esc(it.id) + '">' +
-        '<div class="m-head"><b>' + esc(it.name_zh) + "</b>" + (extra || "") +
-        (it.vp ? '<span class="m-vp">' + esc(it.vp) + " VP</span>" : "") + "</div>" +
-        (pending ? '<p class="md-warn">GW当前英文任务卡全文未完成核对；以下是中文整理稿参考，不作为已核定判例/计分依据。</p>' : "") +
-        '<div class="m-text">' + rich(it.text || "") + "</div>" + "</article>";
-    }
-    var tacCards = tac.map(function (it) { return missionCard(it, tacAllowed(it) ? "" : '<span class="m-bad">本队原型不可选</span>'); }).join("");
-    return '<p class="meta">' + esc(M.note || "") + "　来源：" + esc(M.version || M.pack || "") + "</p>" +
-      '<p class="md-warn">GW 2026-12-01 官方公告已把「主宰」额外计分门槛从 12 Wounds 改为 13 Wounds。因当前缺少更新后的完整GW任务卡，任务正文仅作参考；标为待核的正文/分数不得用于正式裁决。</p>' +
-      '<div class="chips" style="margin:.2rem 0 .7rem"><span class="chip">本队原型</span>' + (roles || '<span class="chip">—</span>') +
-        '<span class="chip">Crit Op 共用 · Tac Op 各选 1</span></div>' +
-      '<details class="mgroup" open><summary><b>关键行动 op</b><span class="en">Crit Op</span>' +
-        '<span class="sub-count">' + crit.length + ' 张 · 双方共用</span><span class="mgroup-hint">每局双方共用 1 张</span></summary>' +
-        '<div class="mission-grid">' + crit.map(function (it) { return missionCard(it); }).join("") + "</div></details>" +
-      '<details class="mgroup"><summary><b>战术行动 op</b><span class="en">Tac Op</span>' +
-        '<span class="sub-count">' + tac.length + ' 张 · 各选 1</span><span class="mgroup-hint">点击展开</span></summary>' +
-        '<div class="mission-grid">' + tacCards + "</div></details>" +
-      '<details class="mgroup"><summary><b>击杀行动 op</b><span class="en">Kill Op</span>' +
-        '<span class="sub-count">固定计分表</span><span class="mgroup-hint">点击展开</span></summary>' +
-        '<div class="mission-grid"><article class="mission"><div class="m-head"><b>击杀行动 op（Kill Op）</b></div>' +
-        '<div class="m-text"><p>击杀行动 op 不是卡：它是双方共用的固定计分表，按你残废敌方特工的等级累计 VP（每升一级 1VP，最高 5 级；结束时等级较高的一方再 +1VP）。</p>' +
-        '<p>与 Crit Op / Tac Op 分开计分；具体等级数值见总规第四章「击杀行动 op」条（KT-OP-010）。</p></div></article></div></details>';
-  }
-
-  /* 编队：Crit Op（共用，记录用）+ Tac Op（本人秘密选 1，受原型限制）*/
   function missionOptionsHTML(kind, current) {
     var g = missionGroups() || {};
     var items = kind === "crit" ? ((g.crit && g.crit.items) || []) : ((g.tac && g.tac.items) || []);
@@ -1065,17 +1005,15 @@
   function refreshMissionPicks() {
     var box = $("#mission-picks");
     if (!box) return;
-    if (!window.MISSIONS) { box.innerHTML = '<p class="meta">缺少任务包数据。</p>'; return; }
+    if (!window.MISSIONS) { box.innerHTML = ""; return; }
     box.innerHTML =
       '<label class="slot-group"><span>共用 Crit Op</span><select data-roster-mission="crit">' + missionOptionsHTML("crit", roster.missions.crit) + "</select></label>" +
-      '<p class="meta">Crit Op 由对局双方共同使用同一张；这里仅记录对局已确定的任务，不是双方各选一张。</p>' +
-      '<label class="slot-group"><span>战术行动</span><select data-roster-mission="tac">' + missionOptionsHTML("tac", roster.missions.tac) + "</select></label>";
+      '<label class="slot-group"><span>战术行动 Tac Op</span><select data-roster-mission="tac">' + missionOptionsHTML("tac", roster.missions.tac) + "</select></label>";
   }
 
   /* ── 启动 ───────────────────────────────────────────────────────────── */
   function allSections() {
     var list = SECTIONS.slice();
-    if (!window.MISSIONS) list = list.filter(function (x) { return x.id !== "missions"; });
     if (moduleIds().length) list.splice(list.length - 2, 0, { id: "team-modules", zh: "队伍特色", en: "Team" });
     return list;
   }
@@ -1109,7 +1047,6 @@
       if (s.id === "equipment") body = renderEquipment();
       if (s.id === "errata") body = renderErrata();
       if (s.id === "roster") body = renderRoster();
-      if (s.id === "missions") body = renderMissions();
       if (s.id === "team-modules") body = '<div id="module-root"></div>';
       html += '<section class="section" id="' + s.id + '">' + sectionHead(s.zh, s.en, s.id === "operatives" ? "共 " + (TEAM.operatives || []).length + " 张" : "") + body + "</section>";
     });
