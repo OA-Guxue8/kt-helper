@@ -69,23 +69,22 @@ kt-helper/
 
 ## 5. 怎么分享
 
-**线上地址（公开无美术版）：https://oa-guxue8.github.io/kt-helper-site/**
+**线上地址：https://oa-guxue8.github.io/kt-helper-site/**（完整版，含模型全身图；页脚有免责声明）
 
 | 对象 | 给什么 | 怎么给 |
 | --- | --- | --- |
-| 新手朋友 | `dist/<slug>.html` 单文件（约 1.5 MB，含图） | 微信/网盘直接发，双击即开，断网可用 |
+| 新手朋友 | `dist/<slug>.html` 单文件（约 2 MB，含全身模型图） | 微信/网盘直接发，双击即开，断网可用 |
 | 不想传文件 | 公开站链接 | 微信里直接点开，手机/电脑都适配 |
 | 会折腾的朋友 | 本仓库 | 他们按 `docs/01` + `docs/03` 自己做下一支队 |
 
 ```powershell
-# 私发版（含官方美术，只小范围发）
+# 完整版（含全身模型图，默认）
 python tools/build.py raveners
 
-# 公开版（无美术，可挂公网）
+# 轻量版（无美术，仅当需要极小体积时）
 python tools/build.py raveners --no-art
-python tools/build_index.py
 
-# 一条命令：重建所有队的公开版 + 总目录 + 同步 + 推送
+# 一条命令：重建所有队 + 总目录 + 同步 + 推送
 python tools/publish_site.py --push
 ```
 
@@ -97,7 +96,8 @@ python tools/publish_site.py --push
 
 - 本仓库**不存原画**：`assets/` 与 `dist/` 已 gitignore，可随时用 `tools/` 从原始 PDF 重新抽取
 - 个人与本地桌面使用没有问题
-- **公开站（`--no-art`）不含官方美术**，只含整理后的规则文本，标注"非官方、仅供个人对局查阅"
+- **公开站默认含官方美术**，页面内嵌免责声明：非官方、不盈利、版权归 GW、侵权即删；正式比赛以官方规则为准
+- 如需完全稳妥，可用 `--no-art` 生成无美术版
 
 ## 7. 当前状态
 
@@ -110,7 +110,9 @@ python tools/publish_site.py --push
 | 抽取流程 | `docs/03-抽取流程.md`、`tools/extract_team.py` | ✅ v0.1 已跑通 |
 | 素材管线 | `tools/prepare_assets.py` | ✅ 立绘 / 官方原卡 / 示意图 + 哈希清单 |
 | 渲染器 | `tools/build.py` | ✅ schema 校验 + 单文件输出 |
-| 首支队伍（蛇虫 Raveners） | `data/teams/raveners/team.json` → `dist/raveners.html` | 🟡 MVP：6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
+| 首支队伍（蛇虫 Raveners） | `data/teams/raveners/team.json` → `dist/raveners.html` | ✅ 6 特工 / 8 计谋 / 19 装备 / 14 条更新 |
+| 数据卡版式 | 全身模型图（选人页抽取）+ 武器表 + 能力 | ✅ 已替换原卡头半身图 |
+| 编队工具 | 领袖多选一 + 武器选项组 + 装备 + 摘要 | ✅ 支持选项组（死亡天使的军士配装） |
 | 关键词词典 | `glossary/` 26 条 | 🟡 覆盖蛇虫，待随队伍扩展 |
 | 公开站 | `dist/site` + `tools/publish_site.py` | ✅ https://oa-guxue8.github.io/kt-helper-site/ |
 | 第二支队验证 | 军团 / 探路者（必须含武器选项组） | ⬜ 下一步 |

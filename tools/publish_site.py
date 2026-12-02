@@ -4,9 +4,10 @@
 用法：
     python tools/publish_site.py            # 只生成并同步到本地站点目录
     python tools/publish_site.py --push     # 另外在站点仓库 commit + push
+    python tools/publish_site.py --push --no-art   # 生成不含官方美术的公开版
 
 步骤：
-    1. 对 data/teams/* 逐队执行 build.py --no-art → dist/site/<slug>.html
+    1. 对 data/teams/* 逐队执行 build.py（默认含美术；--no-art 则不含）→ dist/site/<slug>.html
     2. build_index.py → dist/site/index.html（总目录）
     3. 同步 dist/site → config/paths.local.json 里的 site_dir（保留 README.md / .nojekyll）
     4. --push：在站点仓库 git add/commit/push（GitHub Pages 自动重建）
@@ -38,6 +39,7 @@ def run(args: list[str]) -> None:
 
 def main() -> None:
     push = "--push" in sys.argv
+    no_art = "--no-art" in sys.argv
     cfg = load_config()
     site_dir = cfg.get("site_dir")
     if not site_dir:
@@ -51,7 +53,10 @@ def main() -> None:
         raise SystemExit("data/teams 下没有队伍")
     for path in teams:
         slug = os.path.basename(os.path.dirname(path))
-        run([sys.executable, os.path.join(ROOT, "tools", "build.py"), slug, "--no-art"])
+        args = [sys.executable, os.path.join(ROOT, "tools", "build.py"), slug]
+        if no_art:
+            args.append("--no-art")
+        run(args)
     run([sys.executable, os.path.join(ROOT, "tools", "build_index.py")])
 
     keep = {"README.md"}

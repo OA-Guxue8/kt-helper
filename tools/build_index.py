@@ -45,7 +45,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--line)}
 .go{margin-top:.8rem;font-size:.74rem;color:var(--accent2);letter-spacing:.08em}
 .empty{border:1px dashed var(--line);padding:1.4rem;color:var(--dim);font-size:.84rem;text-align:center}
 footer{border-top:1px solid var(--line);background:#0a090c;padding:1.3rem 0 2rem;color:var(--dim);font-size:.74rem}
-footer code{font-family:var(--mono);color:#cfcabf}
+footer code{font-family:var(--mono);color:#cfcabf}.legal{margin-bottom:.9rem;max-width:60rem}.legal h3{font-size:.72rem;letter-spacing:.14em;color:var(--accent2);font-weight:700;margin:0 0 .4rem}.legal p{margin:.25rem 0}.legal b{color:#fff}.src{opacity:.75}
 """
 
 
@@ -116,7 +116,13 @@ def main() -> None:
   <div class="grid">{''.join(cards) or empty}</div>
 </div></main>
 <footer><div class="wrap">
-  <p>数据来源：各队「人工汉化版小队规则」+ GW 官方英文小队规则 + 中文 AI 精校总规。官方文本与美术版权归 Games Workshop；本工具仅供个人对局查阅。</p>
+  <div class="legal">
+    <h3>免责声明</h3>
+    <p>本页是玩家自建的《战锤 40,000：杀戮小队》第三版辅助工具，<b>非官方产品</b>，<b>不盈利、不带广告、不售卖</b>，仅供个人对局查阅使用。</p>
+    <p>页面内出现的规则文本整理自社区人工汉化版规则与官方英文规则；模型照片、徽记等美术资源版权归 <b>Games Workshop</b> 所有，此处仅作规则识别与教学参考之用。如版权方认为不妥，请联系删除，我们会立即下架相关内容。</p>
+    <p>数据可能存在版本差异或笔误；正式比赛请以官方最新规则书、任务包与官方 FAQ 为准，并与裁判确认。</p>
+  </div>
+  <p class="src">数据来源：各队「人工汉化版小队规则」+ GW 官方英文小队规则 + 中文 AI 精校总规。</p>
   <p>生成时间 <code>2026-12-03</code> · 由 kt-helper 自动生成</p>
 </div></footer>
 </body>

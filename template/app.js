@@ -140,12 +140,40 @@
     }).join("");
   }
 
+  var WPN_NAME = {};
+  (TEAM.operatives || []).forEach(function (op) {
+    (op.weapons || []).forEach(function (w) { WPN_NAME[w.id] = w.name_zh; });
+  });
+  function choiceLabel(c) {
+    return (c || []).map(function (x) { return WPN_NAME[x] || x; }).join(" + ");
+  }
+
+  function optionGroupsFor(opId) {
+    var sel = TEAM.selection || {};
+    return (sel.option_groups || []).filter(function (g) {
+      return (g.targets || []).some(function (t) { return t === opId || t === "all"; });
+    });
+  }
+
+  function optionGroupsHTML(op) {
+    var groups = optionGroupsFor(op.id);
+    if (!groups.length) return "";
+    return '<div class="og-wrap"><h5>配装选项</h5>' + groups.map(function (g, gi) {
+      var label = g.label || ("选项组 " + (gi + 1));
+      var mode = g.mode === "fixed_combo" ? "固定组合" : "每组选一";
+      var choices = (g.choices || []).map(choiceLabel);
+      return '<div class="og"><span class="og-label">' + esc(label) + "<em>" + esc(mode) +
+        '</em></span><span class="og-choices">' + choices.map(esc).join(" / ") + "</span></div>";
+    }).join("") + "</div>";
+  }
+
   function operativeCard(op, idx) {
     var card = asset(op.official_card_image);
-    var artSrc = asset(op.art);
-    var artHTML = artSrc
-      ? '<div class="op-art" style="background-image:url(' + artSrc + ')" role="img" aria-label="' + esc(op.name_zh) + ' 立绘"></div>'
-      : '<div class="op-art empty" role="img" aria-label="' + esc(op.name_zh) + '"><span>' + esc(op.name_en || "") + "</span></div>";
+    var fb = asset(op.fullbody) || asset(op.art);
+    var figure = fb
+      ? '<figure class="op-portrait"><img src="' + fb + '" alt="' + esc(op.name_zh) + ' 全身模型图" loading="lazy">' +
+        "<figcaption>" + (asset(op.fullbody) ? "官方选人页全身模型图" : "官方卡头立绘") + "</figcaption></figure>"
+      : "";
     return '<article class="op-card" id="oper-' + esc(op.id) + '" data-op="' + esc(op.id) + '">' +
       '<header class="op-head">' +
         '<div class="op-id">' +
@@ -154,13 +182,15 @@
           "<h3>" + esc(op.name_zh) + "</h3>" +
           (op.name_en ? '<span class="en">' + esc(op.name_en) + "</span>" : "") +
         "</div>" +
-        artHTML +
         '<div class="op-stats">' + statsHTML(op.stats) + "</div>" +
       "</header>" +
-      '<div class="op-body">' +
-        '<table class="wpn"><thead><tr><th>名称</th><th class="num">攻击</th><th class="num">命中</th>' +
-        '<th class="num">伤害</th><th>武器规则</th></tr></thead><tbody>' + weaponRows(op) + "</tbody></table>" +
-        '<div class="op-abilities">' + abilitiesHTML(op) + "</div>" +
+      '<div class="op-main">' + figure +
+        '<div class="op-content">' +
+          '<table class="wpn"><thead><tr><th>名称</th><th class="num">攻击</th><th class="num">命中</th>' +
+          '<th class="num">伤害</th><th>武器规则</th></tr></thead><tbody>' + weaponRows(op) + "</tbody></table>" +
+          '<div class="op-abilities">' + abilitiesHTML(op) + "</div>" +
+          optionGroupsHTML(op) +
+        "</div>" +
       "</div>" +
       '<footer class="op-foot">' +
         '<ul class="op-kws">' + (op.keywords || []).map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") + "</ul>" +
@@ -325,9 +355,10 @@
 
   function renderRoster() {
     var sel = TEAM.selection, ops = TEAM.operatives || [];
-    var leaderRow = ops.filter(function (o) { return o.role === "leader"; }).map(function (o) {
-      return '<div class="pick" data-locked="1"><div class="pname">' + esc(o.name_zh) +
-        "<small>领袖 · 必选</small></div><span class=\"count\">1</span></div>";
+    var leaderOps = ops.filter(function (o) { return o.role === "leader"; });
+    var leaderHTML = leaderOps.map(function (o) {
+      return '<label class="pick leader-pick"><input type="radio" name="leader" value="' + esc(o.id) + '">' +
+        '<span class="pname">' + esc(o.name_zh) + "<small>" + (leaderOps.length > 1 ? "领袖 · " + leaderOps.length + " 选 1" : "领袖 · 必选") + "</small></span></label>";
     }).join("");
     var trooperRows = ops.filter(function (o) { return o.role === "trooper"; }).map(function (o) {
       var max = o.repeatable ? sel.composition.troopers : 1;
@@ -343,42 +374,96 @@
     return '<h3 style="font-size:.78rem;letter-spacing:.12em;color:var(--accent-2);margin:0 0 .5rem">编队工具 · ' +
         sel.composition.leaders + " 领袖 + " + sel.composition.troopers + " 队员</h3>" +
       '<div class="roster">' +
-        '<div class="panel"><h3>特工 <span class="hint">点 + / − 选择队员</span></h3>' +
-          '<div class="pick-list">' + leaderRow + trooperRows + "</div>" +
+        '<div class="panel"><h3>领袖 <span class="hint">' + (leaderOps.length > 1 ? "从 " + leaderOps.length + " 个中选 1" : "固定") + '</span></h3>' +
+          '<div class="pick-list">' + leaderHTML + "</div>" +
+          '<h3 style="margin-top:.9rem">队员 <span class="hint">点 + / − 选择，共 ' + sel.composition.troopers + ' 名</span></h3>' +
+          '<div class="pick-list">' + trooperRows + "</div>" +
           '<h3 style="margin-top:.9rem">装备 <span class="hint">最多 4 项（每项一次）</span></h3>' +
           '<div class="eq-picks">' + eq + "</div>" +
           '<div class="msgs" id="roster-msgs"></div>' +
         "</div>" +
-        '<div class="panel"><h3>编队摘要</h3><div class="summary" id="roster-summary"></div>' +
+        '<div class="panel"><h3>配装 <span class="hint">按特工选择武器组合</span></h3><div id="loadout-box"></div>' +
+          '<h3 style="margin-top:.9rem">编队摘要</h3><div class="summary" id="roster-summary"></div>' +
           '<div class="btn-row"><button type="button" class="btn" id="copy-roster">复制摘要</button>' +
           '<button type="button" class="btn ghost" id="clear-roster">清空</button></div></div>' +
       "</div>";
   }
 
   /* ── 编队逻辑 ───────────────────────────────────────────────────────── */
-  var roster = { counts: {}, equipment: [] };
+  var roster = { leader: null, counts: {}, equipment: [], options: {} };
 
-  function opById(id) {
-    var out = null;
-    (TEAM.operatives || []).forEach(function (o) { if (o.id === id) out = o; });
+  function opById(id) { var out = null; (TEAM.operatives || []).forEach(function (o) { if (o.id === id) out = o; }); return out; }
+  function rosterTotal() { return Object.keys(roster.counts).reduce(function (n, k) { return n + (roster.counts[k] || 0); }, 0); }
+
+  function selectedOperatives() {
+    var out = [];
+    if (roster.leader) { var l = opById(roster.leader); if (l) out.push({ op: l, index: 0 }); }
+    Object.keys(roster.counts).forEach(function (id) {
+      var n = roster.counts[id] || 0, op = opById(id);
+      if (!op) return;
+      for (var i = 0; i < n; i++) out.push({ op: op, index: i });
+    });
     return out;
   }
 
-  function rosterTotal() {
-    return Object.keys(roster.counts).reduce(function (n, k) { return n + roster.counts[k]; }, 0);
+  function keyFor(item) { return item.op.id + "#" + item.index; }
+
+  function choiceText(item) {
+    var groups = optionGroupsFor(item.op.id);
+    if (!groups.length) return "";
+    var st = roster.options[keyFor(item)] || {}, parts = [];
+    groups.forEach(function (g, gi) {
+      var v = st[gi];
+      if (v === undefined || v === "" || v === null) parts.push((g.label || ("选项" + (gi + 1))) + "：未选");
+      else parts.push(choiceLabel(g.choices[v]));
+    });
+    return parts.join("；");
+  }
+  function choiceComplete(item) {
+    var groups = optionGroupsFor(item.op.id);
+    if (!groups.length) return true;
+    var st = roster.options[keyFor(item)] || {};
+    return groups.every(function (g, gi) { return st[gi] !== undefined && st[gi] !== "" && st[gi] !== null; });
+  }
+
+  function renderLoadout() {
+    var box = $("#loadout-box");
+    if (!box) return;
+    var items = selectedOperatives();
+    if (!items.length) { box.innerHTML = '<p class="msg">先选好领袖和队员，这里会出现武器/装备选项。</p>'; return; }
+    var html = "";
+    items.forEach(function (item) {
+      var groups = optionGroupsFor(item.op.id);
+      if (!groups.length) return;
+      var k = keyFor(item), st = roster.options[k] || {};
+      html += '<div class="loadout-row"><div class="lo-name">' + esc(item.op.name_zh) +
+        (item.index > 0 ? " #" + (item.index + 1) : "") + "</div>";
+      groups.forEach(function (g, gi) {
+        var opts = (g.choices || []).map(function (c, ci) {
+          return '<option value="' + ci + '"' + (String(st[gi]) === String(ci) ? " selected" : "") + ">" + esc(choiceLabel(c)) + "</option>";
+        }).join("");
+        html += '<label class="lo-group"><span>' + esc(g.label || ("选项 " + (gi + 1))) + "</span>" +
+          '<select data-key="' + esc(k) + '" data-group="' + gi + '"><option value="">（未选）</option>' + opts + "</select></label>";
+      });
+      html += "</div>";
+    });
+    box.innerHTML = html || '<p class="msg">这支队没有可选武器组。</p>';
   }
 
   function updateRoster() {
     var sel = TEAM.selection, total = rosterTotal(), troopers = sel.composition.troopers;
-    var leader = (TEAM.operatives || []).filter(function (o) { return o.role === "leader"; })[0];
+    var leaders = (TEAM.operatives || []).filter(function (o) { return o.role === "leader"; });
+    if (!roster.leader && leaders.length === 1) roster.leader = leaders[0].id;
+
     var lines = [TEAM.meta.name_zh + " · 汉化 " + TEAM.meta.version_zh.label];
-    lines.push("领袖：" + (leader ? leader.name_zh : "—"));
-    var picks = [];
-    (TEAM.operatives || []).forEach(function (o) {
-      var n = roster.counts[o.id] || 0;
-      if (n > 0) picks.push(o.name_zh + " ×" + n);
-    });
-    lines.push("队员：" + (picks.length ? picks.join("、") : "（未选）"));
+    var lOp = roster.leader ? opById(roster.leader) : null;
+    var lChoice = lOp ? choiceText({ op: lOp, index: 0 }) : "";
+    lines.push("领袖：" + (lOp ? lOp.name_zh + (lChoice ? "（" + lChoice + "）" : "") : "（未选）"));
+    var items = selectedOperatives().filter(function (it) { return it.op.role !== "leader"; });
+    lines.push("队员：" + (items.length ? items.map(function (it) {
+      var c = choiceText(it);
+      return it.op.name_zh + (c ? "（" + c + "）" : "");
+    }).join("、") : "（未选）"));
     lines.push("装备：" + (roster.equipment.length ? roster.equipment.map(function (id) {
       var all = (TEAM.equipment.faction || []).concat(TEAM.equipment.common || []);
       var hit = all.filter(function (e) { return e.id === id; })[0];
@@ -389,10 +474,14 @@
     if (sum) sum.textContent = lines.join("\n");
 
     var msgs = [];
+    if (!roster.leader) msgs.push({ k: "warn", t: "还没有选领袖。" });
+    else msgs.push({ k: "ok", t: "领袖：" + (lOp ? lOp.name_zh : "") });
     if (total === troopers) msgs.push({ k: "ok", t: "队员已选满 " + troopers + " 名。" });
-    else if (total < troopers) msgs.push({ k: "warn", t: "还需要选 " + (troopers - total) + " 名队员。" });
+    else msgs.push({ k: "warn", t: "还需要选 " + (troopers - total) + " 名队员。" });
+    var incomplete = selectedOperatives().filter(function (it) { return !choiceComplete(it); });
+    if (incomplete.length) msgs.push({ k: "warn", t: incomplete.length + " 名特工还有武器选项没选（右侧「配装」）。" });
     if (roster.equipment.length > 4) msgs.push({ k: "warn", t: "装备超过 4 项，请减少。" });
-    if (!roster.equipment.length) msgs.push({ k: "", t: "未选择装备；装备额度按任务包（Approved Ops 2025 为 4 项）。" });
+    if (!roster.equipment.length) msgs.push({ k: "", t: "未选择装备；额度按任务包（Approved Ops 2025 为 4 项）。" });
     var box = $("#roster-msgs");
     if (box) box.innerHTML = msgs.map(function (m) { return '<div class="msg ' + m.k + '">' + esc(m.t) + "</div>"; }).join("");
 
@@ -405,11 +494,13 @@
       var dec = $('[data-act="dec"]', row);
       if (dec) dec.disabled = n <= 0;
     });
+    $$(".leader-pick input").forEach(function (r) { r.checked = (r.value === roster.leader); });
     $$(".eq-pick").forEach(function (b) {
       var id = b.getAttribute("data-eq"), on = roster.equipment.indexOf(id) !== -1;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       b.disabled = !on && roster.equipment.length >= 4;
     });
+    renderLoadout();
   }
 
   function bindRoster() {
@@ -431,6 +522,16 @@
         var eid = eqBtn.getAttribute("data-eq"), i = roster.equipment.indexOf(eid);
         if (i >= 0) roster.equipment.splice(i, 1);
         else if (roster.equipment.length < 4) roster.equipment.push(eid);
+        updateRoster();
+      }
+    });
+    document.addEventListener("change", function (ev) {
+      var t = ev.target;
+      if (t.name === "leader") { roster.leader = t.value; updateRoster(); return; }
+      if (t.tagName === "SELECT" && t.getAttribute("data-key")) {
+        var key = t.getAttribute("data-key"), gi = t.getAttribute("data-group");
+        var st = roster.options[key] || (roster.options[key] = {});
+        if (t.value === "") delete st[gi]; else st[gi] = parseInt(t.value, 10);
         updateRoster();
       }
     });
@@ -627,7 +728,7 @@
     document.addEventListener("click", function (ev) {
       if (ev.target.id === "copy-roster") copyRoster();
       if (ev.target.id === "clear-roster") {
-        roster.counts = {}; roster.equipment = []; updateRoster();
+        roster.leader = null; roster.counts = {}; roster.equipment = []; roster.options = {}; updateRoster();
       }
     });
   }

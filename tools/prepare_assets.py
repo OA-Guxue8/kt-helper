@@ -19,6 +19,7 @@ import shutil
 import sys
 
 import pymupdf
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config", "paths.local.json")
@@ -76,6 +77,28 @@ def main() -> None:
     for oper_id, rel in amap.get("art", {}).items():
         copy(rel, f"art-{oper_id}{os.path.splitext(rel)[1]}", "art", {"operative": oper_id,
              "note": "官方英文 PDF 卡头立绘（原生分辨率，约 500×150）"})
+    for oper_id, rel in amap.get("fullbody", {}).items():
+        src = os.path.join(team_dir, rel)
+        if not os.path.exists(src):
+            print(f"  !! 缺少 {rel}")
+            continue
+        im = Image.open(src).convert("RGBA")
+        bbox = im.getbbox()  # 按 alpha 裁掉透明边
+        if bbox:
+            pad = 10
+            im = im.crop((max(0, bbox[0] - pad), max(0, bbox[1] - pad),
+                          min(im.width, bbox[2] + pad), min(im.height, bbox[3] + pad)))
+        if im.height > 1000:
+            w = round(im.width * 1000 / im.height)
+            im = im.resize((w, 1000), Image.LANCZOS)
+        dest = os.path.join(out_dir, f"fullbody-{oper_id}.webp")
+        im.save(dest, "WEBP", quality=82, method=6)
+        manifest[f"fullbody-{oper_id}.webp"] = {
+            "kind": "fullbody", "operative": oper_id, "source": rel,
+            "bytes": os.path.getsize(dest), "sha256": sha256(dest),
+            "width": im.width, "height": im.height,
+            "note": "官方选人页全身模型图（裁边 + WebP 压缩）",
+        }
     for oper_id, rel in amap.get("card", {}).items():
         copy(rel, f"card-{oper_id}{os.path.splitext(rel)[1]}", "official_card", {"operative": oper_id,
              "note": "汉化版内嵌的官方中文卡头，用于『官方原卡』对照"})

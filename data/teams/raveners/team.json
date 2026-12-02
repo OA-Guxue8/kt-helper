@@ -1,638 +1,1093 @@
 {
-  "schema_version": "0.1",
-  "meta": {
-    "slug": "raveners",
-    "name_zh": "蛇虫",
-    "name_en": "Raveners",
-    "subtitle_zh": "隧道中的隐秘袭者",
-    "faction_group": "泰伦虫族",
-    "prototype": ["渗透", "搜索与摧毁"],
-    "base_keywords": ["蛇虫", "大吞噬者", "泰伦虫族"],
-    "version_zh": { "label": "v11.2", "updated": "2026-09-23" },
-    "version_en": { "label": "2026-10-28", "updated": "2026-10-28" },
-    "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主；数值与官方英文版逐项对照。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。"
-  },
-  "selection": {
-    "composition": {
-      "leaders": 1,
-      "troopers": 4,
-      "note": "1 名蛇虫王虫 + 4 名从下方列表中选择的蛇虫特工"
-    },
-    "option_groups": [],
-    "restrictions": [
-      {
-        "kind": "unique_team",
-        "text": "除武士特工外，每一名特工只能被纳入您的杀戮小队一次。",
-        "operatives": ["ravener-felltalon", "ravener-tremorscythe", "ravener-venomspitter", "ravener-wrecker"],
-        "source": { "kind": "rule", "ref": "zh:p1" }
-      },
-      {
-        "kind": "repeatable",
-        "text": "武士特工可以重复编入，用来补满 4 名队员。",
-        "operatives": ["ravener-warrior"],
-        "source": { "kind": "rule", "ref": "zh:p1" }
-      }
-    ]
-  },
-  "operatives": [
-    {
-      "id": "ravener-prime",
-      "name_zh": "蛇虫王虫",
-      "name_en": "Ravener Prime",
-      "role": "leader",
-      "unique": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "5+", "wounds": 19 },
-      "weapons": [
-        {
-          "id": "tail-blade",
-          "name_zh": "尾刃",
-          "name_en": "Tail blade",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [
-                { "term": "撕裂", "glossary_id": "KT-WE-016", "text": "撕裂" },
-                { "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "scything-talons-rending-claws",
-          "name_zh": "镰爪与撕裂爪",
-          "name_en": "Scything talons & rending claws",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 5, "hit": "3+", "dmg": "4/5",
-              "rules": [
-                { "term": "撕裂", "glossary_id": "KT-WE-016", "text": "撕裂" }
-              ]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "掠食神经头冠",
-          "name_en": "Neuropredatory Crest",
-          "text": "每当判断对一个标识的控制权时，如果有争夺那个目标的敌方特工中，有至少一个位于此特工的 3\" 内，将争夺那个目标的敌方特工的 APL 总和，视为比原本低 1 点。请注意，这并非对 APL 属性的修正效果，因此任何修正效果能与本规则叠加。\n每当一名敌方特工位于此特工的 3\" 内时：\n• 您的对手让那名特工执行拾取标识或任务行动时，必须消耗额外 1AP。\n• 您的对手不能为那名特工重掷攻击骰或防御骰。",
-          "source": { "kind": "rule", "ref": "zh:p7" }
-        },
-        {
-          "name_zh": "突触链接",
-          "name_en": "Synaptic Link",
-          "timing": "战略计划",
-          "text": "如果此特工没有残废：掷一枚 D6，将掷骰结果与当前的转折点数对比，若结果：\n• 大于等于当前转折点数 ×2：您获得 1CP。\n• 小于当前转折点数：对此特工造成掷骰结果数量的伤害。\n• 其他结果：无效。",
-          "source": { "kind": "rule", "ref": "zh:p7" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "队长", "王虫"],
-      "art": "art-ravener-prime.jpeg",
-      "official_card_image": "card-ravener-prime.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p7" }
-    },
-    {
-      "id": "ravener-felltalon",
-      "name_zh": "毒爪蛇虫",
-      "name_en": "Ravener Felltalon",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "5+", "wounds": 18 },
-      "weapons": [
-        {
-          "id": "pincer-tail",
-          "name_zh": "螯尾",
-          "name_en": "Pincer tail",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [{ "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }]
-            }
-          ]
-        },
-        {
-          "id": "toxic-glands",
-          "name_zh": "毒囊",
-          "name_en": "Toxic glands",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "6\"",
-              "rules": [
-                { "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" },
-                { "term": "中毒", "glossary_id": "RAV-POISON", "text": "中毒*" }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "toxic-scythes",
-          "name_zh": "剧毒镰爪",
-          "name_en": "Toxic scythes",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 5, "hit": "3+", "dmg": "4/5",
-              "rules": [
-                { "term": "致命5+", "glossary_id": "KT-WE-010", "text": "致命 5+" },
-                { "term": "震荡", "glossary_id": "KT-WE-019", "text": "震荡" },
-                { "term": "中毒", "glossary_id": "RAV-POISON", "text": "中毒*" }
-              ]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "剧毒扑袭",
-          "name_en": "Toxic Lunge",
-          "timing": "1AP",
-          "text": "选择一个位于此特工 2\" 内且可见的敌方特工。若有敌方特工位于这名特工的控制范围内，则您不能选择不处于控制范围内的敌方特工。或者，如果该特工在地下，那么选择一个在己方隧道上的敌方特工。对那名敌方特工造成 D3+2 点伤害，随后那名特工获得一枚己方中毒指示物（如果特工还没有获得一枚中毒指示物的话）。\n此特工可以在地下时执行本行动（本规则的优先度高于常规的「钻地」规则）。",
-          "source": { "kind": "rule", "ref": "zh:p7" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "毒爪"],
-      "art": "art-ravener-felltalon.jpeg",
-      "official_card_image": "card-ravener-felltalon.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p7" }
-    },
-    {
-      "id": "ravener-tremorscythe",
-      "name_zh": "颤镰蛇虫",
-      "name_en": "Ravener Tremorscythe",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "5+", "wounds": 18 },
-      "weapons": [
-        {
-          "id": "pincer-tail",
-          "name_zh": "螯尾",
-          "name_en": "Pincer tail",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [{ "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }]
-            }
-          ]
-        },
-        {
-          "id": "scything-talons-rending-claws",
-          "name_zh": "镰爪与撕裂爪",
-          "name_en": "Scything talons & rending claws",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 5, "hit": "3+", "dmg": "4/5",
-              "rules": [{ "term": "撕裂", "glossary_id": "KT-WE-016", "text": "撕裂" }]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "地底伏击",
-          "name_en": "Subterranean Ambush",
-          "text": "每个转折点限一次，在一名敌方特工执行了一次移动超过 2\"、并在己方隧道的 2\" 内结束移动的行动后，如果此特工在地下，且就绪或尚未在本转折点中反应时，您可以打断那名敌方特工的激活或反应，来使用本规则。\n如使用，激活该特工或使用该特工进行反应（根据情况而定），但在它的激活/反应期间，此特工必须对那名敌方特工射击或近战，直到此特工做了为止（如果做不到，那么此特工的激活/反应取消，视为此规则没有被使用）。在完成此特工的激活或反应后，继续那名敌方特工的激活或反应（若可能）。",
-          "source": { "kind": "rule", "ref": "zh:p8" }
-        },
-        {
-          "name_zh": "超感官猎手",
-          "name_en": "Hypersensory Hunter",
-          "text": "如果此特工在一次激活或反应期间执行过钻地行动，那么此特工在那次激活或反应期间，可以在拥有隐匿命令时执行冲锋行动。",
-          "source": { "kind": "rule", "ref": "zh:p8" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "颤镰"],
-      "art": "art-ravener-tremorscythe.jpeg",
-      "official_card_image": "card-ravener-tremorscythe.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p8" }
-    },
-    {
-      "id": "ravener-venomspitter",
-      "name_zh": "喷毒蛇虫",
-      "name_en": "Ravener Venomspitter",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "5+", "wounds": 18 },
-      "weapons": [
-        {
-          "id": "pincer-tail",
-          "name_zh": "螯尾",
-          "name_en": "Pincer tail",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [{ "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }]
-            }
-          ]
-        },
-        {
-          "id": "venom-bolt",
-          "name_zh": "毒镖",
-          "name_en": "Venom bolt",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "label": "爆炸",
-              "atk": 4, "hit": "3+", "dmg": "3/5", "range": "8\"",
-              "rules": [
-                { "term": "爆炸2\"", "glossary_id": "KT-WE-004", "text": "爆炸 2\"" },
-                { "term": "中毒", "glossary_id": "RAV-POISON", "text": "中毒*" }
-              ]
-            },
-            {
-              "label": "集中",
-              "atk": 4, "hit": "3+", "dmg": "4/5", "range": "8\"",
-              "rules": [
-                { "term": "穿刺1", "glossary_id": "KT-WE-012", "text": "穿刺 1" },
-                { "term": "中毒", "glossary_id": "RAV-POISON", "text": "中毒*" }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "scything-talons",
-          "name_zh": "镰爪",
-          "name_en": "Scything talons",
-          "kind": "melee",
-          "profiles": [{ "atk": 5, "hit": "3+", "dmg": "4/5", "rules": [] }]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "膨胀背部囊体",
-          "name_en": "Distend Dorsal Sac",
-          "timing": "1AP",
-          "text": "直到此特工使用其毒镖射击为止、直到此特工再次执行本行动、或者执行了钻地行动为止（以先触发的条件为准），其毒镖的所有武器属性都会拥有「致命 5+」武器规则、攻击属性增加 1 点，并将「范围 8\"」武器规则移除。",
-          "source": { "kind": "rule", "ref": "zh:p9" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "喷毒"],
-      "art": "art-ravener-venomspitter.jpeg",
-      "official_card_image": "card-ravener-venomspitter.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p9" }
-    },
-    {
-      "id": "ravener-warrior",
-      "name_zh": "蛇虫武士",
-      "name_en": "Ravener Warrior",
-      "role": "trooper",
-      "unique": false,
-      "repeatable": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "5+", "wounds": 18 },
-      "weapons": [
-        {
-          "id": "pincer-tail",
-          "name_zh": "螯尾",
-          "name_en": "Pincer tail",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [{ "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }]
-            }
-          ]
-        },
-        {
-          "id": "scything-talons",
-          "name_zh": "镰爪",
-          "name_en": "Scything talons",
-          "kind": "melee",
-          "profiles": [{ "atk": 5, "hit": "3+", "dmg": "4/5", "rules": [] }]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "本能行动",
-          "name_en": "Instinctive Behaviour",
-          "text": "每当此特工对一名受伤的特工，或在当前转折点中曾执行过后撤行动的敌方特工射击、近战或反击时，此特工的所有武器拥有「致命 5+」武器规则。",
-          "source": { "kind": "rule", "ref": "zh:p10" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "武士"],
-      "art": "art-ravener-warrior.jpeg",
-      "official_card_image": "card-ravener-warrior.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p10" }
-    },
-    {
-      "id": "ravener-wrecker",
-      "name_zh": "破袭蛇虫",
-      "name_en": "Ravener Wrecker",
-      "role": "trooper",
-      "unique": true,
-      "base_mm": 40,
-      "stats": { "apl": 3, "move": "7\"", "save": "4+", "wounds": 18 },
-      "weapons": [
-        {
-          "id": "bone-mace",
-          "name_zh": "坚骨槌",
-          "name_en": "Bone mace",
-          "kind": "ranged",
-          "profiles": [
-            {
-              "atk": 4, "hit": "3+", "dmg": "3/4", "range": "3\"",
-              "rules": [
-                { "term": "穿刺1", "glossary_id": "KT-WE-012", "text": "穿刺 1" },
-                { "term": "安静", "glossary_id": "KT-WE-020", "text": "安静" }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "scything-talons-crushing-claws",
-          "name_zh": "镰爪与粉碎爪",
-          "name_en": "Scything talons & crushing claws",
-          "kind": "melee",
-          "profiles": [
-            {
-              "atk": 5, "hit": "3+", "dmg": "4/5",
-              "rules": [{ "term": "粉碎", "glossary_id": "RAV-CRUSH", "text": "粉碎*" }]
-            }
-          ]
-        }
-      ],
-      "abilities": [
-        {
-          "name_zh": "加固甲壳",
-          "name_en": "Reinforced Carapace",
-          "text": "大于等于 4 点的普通或暴击伤害属性对此特工造成的伤害减少 1 点。",
-          "source": { "kind": "rule", "ref": "zh:p9" }
-        }
-      ],
-      "keywords": ["蛇虫", "大吞噬者", "泰伦虫族", "破袭"],
-      "art": "art-ravener-wrecker.jpeg",
-      "official_card_image": "card-ravener-wrecker.jpeg",
-      "source": { "kind": "rule", "ref": "zh:p9" }
-    }
+ "schema_version": "0.1",
+ "meta": {
+  "slug": "raveners",
+  "name_zh": "蛇虫",
+  "name_en": "Raveners",
+  "subtitle_zh": "隧道中的隐秘袭者",
+  "faction_group": "泰伦虫族",
+  "prototype": [
+   "渗透",
+   "搜索与摧毁"
   ],
-  "faction_rules": [
-    {
-      "id": "aod-burrow",
-      "name_zh": "钻地",
-      "name_en": "Burrow",
-      "timing": "1AP",
-      "text": "所有己方蛇虫特工都可执行以下独特行动。\n如果此特工在地下：将此特工部署在您的隧道上的一个可以被放置的位置（此特工不再在地下，可以被部署在敌方特工的控制范围内）。直到那次激活或反应结束，此特工的移动属性减少 2\"。\n或者，作为上述效果的替代，如果此特工在杀戮区内，并且在您的隧道上：将其移出杀戮区，特工现在在地下。\n限制：一名特工不能在携带标识时执行本行动，不能在不位于地下或者不位于己方隧道的情况下执行本行动。",
-      "source": { "kind": "rule", "ref": "zh:p2" }
-    },
-    {
-      "id": "aod-predatory-instinct",
-      "name_zh": "掠食本能",
-      "name_en": "Predatory Instinct",
-      "text": "在每一名己方蛇虫特工的激活期间，该特工可执行两次近战行动。\n无论拥有什么命令，每一名己方蛇虫特工都可进行反应。在反应时：您可以先更改该特工的命令，或者，仅更改特工的命令并不执行行动（若选择后者，该特工依旧视作在该转折点中进行过反应）；在那次反应期间，如果该特工没有执行任务行动，那么特工可以执行一次无消耗的钻地行动。",
-      "source": { "kind": "rule", "ref": "zh:p3" }
-    }
+  "base_keywords": [
+   "蛇虫",
+   "大吞噬者",
+   "泰伦虫族"
   ],
-  "tactics": [],
-  "ploys": {
-    "strategic": [
-      {
-        "id": "rav-strat-death-from-below",
-        "name_zh": "掘地突袭",
-        "name_en": "Death From Below",
-        "cp": "1CP",
-        "text": "每当一个己方蛇虫特工近战时：\n• 如果该特工在那次激活或反应期间，曾经执行过钻地行动，那么其近战武器拥有「平衡」武器规则。\n• 如果该特工在您的隧道上，那么其近战武器拥有「无休」武器规则。",
-        "source": { "kind": "rule", "ref": "zh:p5" }
-      },
-      {
-        "id": "rav-strat-whipcord-emergence",
-        "name_zh": "极速现身",
-        "name_en": "Whipcord Emergence",
-        "cp": "1CP",
-        "text": "每当一名特工对己方蛇虫特工射击时：\n• 如果该己方特工在该转折点期间，曾经执行过钻地行动，您可以重掷一枚您的防御骰。\n• 如果该特工在您的隧道上，那么您可以重掷任意一个结果的任何防御骰（例如任意结果为 2 的防御骰）。",
-        "source": { "kind": "rule", "ref": "zh:p5" }
-      },
-      {
-        "id": "rav-strat-writhe-out-of-sight",
-        "name_zh": "钻出视线",
-        "name_en": "Writhe Out of Sight",
-        "cp": "1CP",
-        "text": "选择一名在杀戮区内的己方蛇虫特工。该特工可立即执行一次无消耗的钻地行动。如果该特工位于您隧道的 2\" 内，该特工可立刻执行一次无消耗的后撤或转移行动，然后再立即执行一次无消耗的钻地行动。",
-        "source": { "kind": "rule", "ref": "zh:p5" }
-      },
-      {
-        "id": "rav-strat-tunnel-lurkers",
-        "name_zh": "隧道潜伏",
-        "name_en": "Tunnel Lurkers",
-        "cp": "1CP",
-        "text": "每当一名己方蛇虫特工在己方隧道上时，只要该特工不位于活跃特工的 2\" 内，该特工拥有掩护。将该掩护视为轻型地形提供的掩护（因此会受对应规则的效果，例如「追踪轻型」和制高点地形）。",
-        "source": { "kind": "rule", "ref": "zh:p5" }
-      }
+  "version_zh": {
+   "label": "v11.2",
+   "updated": "2026-09-23"
+  },
+  "version_en": {
+   "label": "2026-10-28",
+   "updated": "2026-10-28"
+  },
+  "notes": "数据源：汉化版正文（文字层 + 内嵌官方中文卡图）为主；数值与官方英文版逐项对照。计谋 CP 未在汉化版正文标注，按总规 KT-CORE-081「计谋通常消耗 1CP」显示。"
+ },
+ "selection": {
+  "composition": {
+   "leaders": 1,
+   "troopers": 4,
+   "note": "1 名蛇虫王虫 + 4 名从下方列表中选择的蛇虫特工"
+  },
+  "option_groups": [],
+  "restrictions": [
+   {
+    "kind": "unique_team",
+    "text": "除武士特工外，每一名特工只能被纳入您的杀戮小队一次。",
+    "operatives": [
+     "ravener-felltalon",
+     "ravener-tremorscythe",
+     "ravener-venomspitter",
+     "ravener-wrecker"
     ],
-    "firefight": [
-      {
-        "id": "rav-ff-slithering-evasion",
-        "name_zh": "蛇身闪避",
-        "name_en": "Slithering Evasion",
-        "cp": "1CP",
-        "text": "在一名己方蛇虫特工的激活或反应期间，在其执行一次行动之前或之后，使用本交战计谋。在那次激活或反应期间，那名特工：\n• 执行后撤行动时，可少消耗 1AP。\n• 在敌方特工的控制范围内时，可执行冲锋行动，并且可以在执行冲锋时，移动离开那名敌方特工的控制范围（但是仍需遵守那次移动的常规要求）。",
-        "source": { "kind": "rule", "ref": "zh:p6" }
-      },
-      {
-        "id": "rav-ff-subterranean-horror",
-        "name_zh": "地下恐惧",
-        "name_en": "Subterranean Horror",
-        "cp": "1CP",
-        "text": "在一名敌方特工执行近战行动时，并将一个在己方隧道上的己方蛇虫特工作为近战对象时，使用本交战计谋。在那次流程的结算攻击骰步骤中，您先结算第一枚攻击骰（即，防御方先结算，而不是攻击方）。",
-        "source": { "kind": "rule", "ref": "zh:p6" }
-      },
-      {
-        "id": "rav-ff-burrowing-strike",
-        "name_zh": "钻地攻击",
-        "name_en": "Burrowing Strike",
-        "cp": "1CP",
-        "text": "在一名己方蛇虫特工执行钻地行动时，使用本交战计谋。在将那名特工被移出杀戮区之前，或者在那名特工部署到己方隧道上之后，对位于其控制范围内的每一名敌方特工，造成 D3+1 点伤害（分别掷骰）。您不能在战略阶段中使用本计谋，也不能在毒爪特工执行剧毒扑袭行动的激活或反应期间使用本计谋（反之亦然）。",
-        "source": { "kind": "rule", "ref": "zh:p6" }
-      },
-      {
-        "id": "rav-ff-death-frenzy",
-        "name_zh": "死亡狂暴",
-        "name_en": "Death Frenzy",
-        "cp": "1CP",
-        "text": "在一名己方蛇虫特工被残废时，使用本交战计谋。在将那名特工被移出杀戮区之前，对位于其控制范围内的每一名敌方特工造成 D3 点伤害（分别掷骰）。如果那名己方特工是喷毒特工，并且他受到膨胀背部囊体行动效果的影响，则改为造成 2D3 点伤害。",
-        "source": { "kind": "rule", "ref": "zh:p6" }
-      }
-    ]
-  },
-  "equipment": {
-    "faction": [
-      {
-        "id": "eq-chromatospore",
-        "name_zh": "变色孢子迷彩",
-        "name_en": "Chromatospore Camouflage",
-        "limit": "被动",
-        "text": "每当一名特工对一名己方蛇虫特工射击时，如果您可以保留任何掩护豁免，那么您可以保留额外一个掩护豁免。本效果不能与制高点地形所提供的强化版掩护豁免效果叠加。",
-        "source": { "kind": "rule", "ref": "zh:p4" }
-      },
-      {
-        "id": "eq-acid-blood",
-        "name_zh": "酸血",
-        "name_en": "Acid Blood",
-        "limit": "被动",
-        "text": "每当一名己方蛇虫特工近战或反击时，每当一枚攻击骰对其造成伤害时，掷一枚 D6：每次 5+，对那次流程中的那名敌方特工造成 1 点伤害。",
-        "source": { "kind": "rule", "ref": "zh:p4" }
-      },
-      {
-        "id": "eq-metamorphic-flesh",
-        "name_zh": "畸变血肉",
-        "name_en": "Metamorphic Flesh",
-        "limit": "每次激活",
-        "text": "每当一名己方蛇虫特工被激活时，那名特工回复最多 D3 点失去的耐伤。",
-        "source": { "kind": "rule", "ref": "zh:p4" }
-      },
-      {
-        "id": "eq-heightened-senses",
-        "name_zh": "敏锐感官",
-        "name_en": "Heightened Senses",
-        "limit": "每场战斗一次",
-        "text": "每场战斗限一次，在决定先手权的拼骰后，如果一名己方蛇虫特工在地下，且一名敌方特工位于您隧道的 5\" 内，您可以重掷您的骰子。",
-        "source": { "kind": "rule", "ref": "zh:p4" }
-      }
-    ],
-    "common": [
-      { "id": "common-ammo", "name_zh": "1× 弹药储备", "limit": "每场每选项一次" },
-      { "id": "common-razor", "name_zh": "1× 铁丝网", "limit": "每场每选项一次" },
-      { "id": "common-comms", "name_zh": "1× 通讯装置", "limit": "每场每选项一次" },
-      { "id": "common-mine", "name_zh": "1× 地雷", "limit": "每场每选项一次" },
-      { "id": "common-light-cover", "name_zh": "2× 轻型掩体", "limit": "每场每选项一次" },
-      { "id": "common-heavy-cover", "name_zh": "1× 重型掩体", "limit": "每场每选项一次" },
-      { "id": "common-ladder", "name_zh": "2× 爬梯", "limit": "每场每选项一次" },
-      { "id": "common-movable", "name_zh": "1× 可移动掩体", "limit": "每场每选项一次" },
-      { "id": "common-grenade-smoke", "name_zh": "功能型手雷：2 枚烟雾", "limit": "每场每选项一次" },
-      { "id": "common-grenade-shock", "name_zh": "功能型手雷：2 枚震荡", "limit": "每场每选项一次" },
-      { "id": "common-grenade-mixed", "name_zh": "功能型手雷：1 枚烟雾 + 1 枚震荡", "limit": "每场每选项一次" },
-      { "id": "common-frag", "name_zh": "爆破型手雷：2 枚破片", "limit": "每场每选项一次" },
-      { "id": "common-krak", "name_zh": "爆破型手雷：2 枚穿甲", "limit": "每场每选项一次" },
-      { "id": "common-frag-krak", "name_zh": "爆破型手雷：1 枚破片 + 1 枚穿甲", "limit": "每场每选项一次" },
-      { "id": "common-demo", "name_zh": "破拆炸药", "limit": "每场每选项一次" }
-    ]
-  },
-  "errata": [
-    {
-      "version": "V11.1",
-      "kind": "update",
-      "text": "耐伤属性改为：蛇虫王虫 19；毒爪 / 颤镰 / 喷毒 / 破袭 / 武士均为 18。",
-      "affected": ["ravener-prime", "ravener-felltalon", "ravener-tremorscythe", "ravener-venomspitter", "ravener-wrecker", "ravener-warrior"],
-      "source": { "kind": "update", "ref": "zh:p7-p10" }
-    },
-    {
-      "version": "V11.2",
-      "kind": "official_faq",
-      "text": "勘误：GWC「镰爪与撕裂爪」武器遗漏「撕裂」武器规则。",
-      "affected": ["ravener-tremorscythe", "ravener-prime"],
-      "source": { "kind": "official_faq", "ref": "zh:p8" }
-    },
-    {
-      "version": "V1.5",
-      "kind": "update",
-      "text": "钻地：增加了行动的限制（不能携带标识时执行；必须位于地下或己方隧道上）。",
-      "affected": ["aod-burrow"],
-      "source": { "kind": "update", "ref": "zh:p2" }
-    },
-    {
-      "version": "V1.5",
-      "kind": "official_faq",
-      "text": "FAQ：在结算植入战术行动的第二胜利点规则时，位于地下的蛇虫特工算作「位于杀戮区中」。其他战术行动（例如监视）依旧要求这些特工位于杀戮区内。",
-      "affected": ["aod-burrow"],
-      "source": { "kind": "official_faq", "ref": "zh:p2" }
-    },
-    {
-      "version": "WCW",
-      "kind": "update",
-      "text": "隧道：删除了「（在杀戮区：绞架暗渊中，这个距离可以穿过墙壁地形进行测量）」。",
-      "affected": ["RAV-TUNNEL"],
-      "source": { "kind": "update", "ref": "zh:p2" }
-    },
-    {
-      "version": "V1.5",
-      "kind": "update",
-      "text": "颤镰：增加了「撕裂」武器规则。",
-      "affected": ["ravener-tremorscythe"],
-      "source": { "kind": "update", "ref": "zh:p8" }
-    },
-    {
-      "version": "V1.5",
-      "kind": "update",
-      "text": "喷毒：膨胀背部囊体增加了生效条件（用毒镖射击 / 再次执行本行动 / 执行钻地行动，先触发者为准）。",
-      "affected": ["ravener-venomspitter"],
-      "source": { "kind": "update", "ref": "zh:p9" }
-    },
-    {
-      "version": "V11.1",
-      "kind": "update",
-      "text": "极速现身：第二点修改（重掷任意一个结果的任何防御骰）。",
-      "affected": ["rav-strat-whipcord-emergence"],
-      "source": { "kind": "update", "ref": "zh:p5" }
-    },
-    {
-      "version": "1.4",
-      "kind": "update",
-      "text": "蛇身闪避：增加了时机的说明。",
-      "affected": ["rav-ff-slithering-evasion"],
-      "source": { "kind": "update", "ref": "zh:p6" }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "隧道：GWC 把「完全位于己方降落区」错译为「杀戮区」；0 号标识需要紧贴己方部署区边缘地面上，不包含两侧。另：隧道标记本体也属于隧道，GWC 翻译遗漏。",
-      "affected": ["RAV-TUNNEL"],
-      "source": { "kind": "translator_note", "ref": "zh:p2" }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "毒爪·剧毒扑袭：GWC 错译，选择特工是「或者」，不是「除此之外」；此外，若有敌方特工位于控制范围内，则只能选择控制范围内的敌方特工作为目标。",
-      "affected": ["ravener-felltalon"],
-      "source": { "kind": "translator_note", "ref": "zh:p7" }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "变色孢子迷彩：GWC 错译，把「可以保留」翻成了「保留了」。",
-      "affected": ["eq-chromatospore"],
-      "source": { "kind": "translator_note", "ref": "zh:p4" }
-    },
-    {
-      "version": "校注",
-      "kind": "translator_note",
-      "text": "敏锐感官：此处指的是重投拼骰的骰子。",
-      "affected": ["eq-heightened-senses"],
-      "source": { "kind": "translator_note", "ref": "zh:p4" }
-    },
-    {
-      "version": "页注",
-      "kind": "translator_note",
-      "text": "计谋 CP：汉化版正文未标注计谋费用，本页按总规「计谋通常消耗 1CP」显示；实战以任务包/官方 App 为准。",
-      "affected": ["rav-strat-death-from-below", "rav-ff-slithering-evasion"],
-      "source": { "kind": "translator_note", "ref": "KT-CORE-081" }
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
     }
-  ],
-  "sources": {
-    "zh": {
-      "file": "蛇虫 官中修订版 v11.2.pdf",
-      "pdf_pages": 11,
-      "version": "v11.2（2026-09-23 勘误 / 2026-08-26 更新）"
+   },
+   {
+    "kind": "repeatable",
+    "text": "武士特工可以重复编入，用来补满 4 名队员。",
+    "operatives": [
+     "ravener-warrior"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p1"
+    }
+   }
+  ]
+ },
+ "operatives": [
+  {
+   "id": "ravener-prime",
+   "name_zh": "蛇虫王虫",
+   "name_en": "Ravener Prime",
+   "role": "leader",
+   "unique": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "5+",
+    "wounds": 19
+   },
+   "weapons": [
+    {
+     "id": "tail-blade",
+     "name_zh": "尾刃",
+     "name_en": "Tail blade",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        },
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
     },
-    "en": {
-      "file": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
-      "pdf_pages": 15,
-      "version": "2026-10-28"
+    {
+     "id": "scything-talons-rending-claws",
+     "name_zh": "镰爪与撕裂爪",
+     "name_en": "Scything talons & rending claws",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "掠食神经头冠",
+     "name_en": "Neuropredatory Crest",
+     "text": "每当判断对一个标识的控制权时，如果有争夺那个目标的敌方特工中，有至少一个位于此特工的 3\" 内，将争夺那个目标的敌方特工的 APL 总和，视为比原本低 1 点。请注意，这并非对 APL 属性的修正效果，因此任何修正效果能与本规则叠加。\n每当一名敌方特工位于此特工的 3\" 内时：\n• 您的对手让那名特工执行拾取标识或任务行动时，必须消耗额外 1AP。\n• 您的对手不能为那名特工重掷攻击骰或防御骰。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     }
     },
-    "core_rules": {
-      "file": "中文AI精校KT总规纯文字版本.md",
-      "version": "v0.1 核验草案（2026-10-15）"
+    {
+     "name_zh": "突触链接",
+     "name_en": "Synaptic Link",
+     "timing": "战略计划",
+     "text": "如果此特工没有残废：掷一枚 D6，将掷骰结果与当前的转折点数对比，若结果：\n• 大于等于当前转折点数 ×2：您获得 1CP。\n• 小于当前转折点数：对此特工造成掷骰结果数量的伤害。\n• 其他结果：无效。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "队长",
+    "王虫"
+   ],
+   "art": "art-ravener-prime.jpeg",
+   "official_card_image": "card-ravener-prime.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p7"
+   },
+   "fullbody": "fullbody-ravener-prime.webp"
+  },
+  {
+   "id": "ravener-felltalon",
+   "name_zh": "毒爪蛇虫",
+   "name_en": "Ravener Felltalon",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "5+",
+    "wounds": 18
+   },
+   "weapons": [
+    {
+     "id": "pincer-tail",
+     "name_zh": "螯尾",
+     "name_en": "Pincer tail",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
     },
-    "app_shots": [],
-    "extracted_at": "2026-12-03",
-    "extractor": "tools/extract_team.py + AI 人工校对"
+    {
+     "id": "toxic-glands",
+     "name_zh": "毒囊",
+     "name_en": "Toxic glands",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "6\"",
+       "rules": [
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        },
+        {
+         "term": "中毒",
+         "glossary_id": "RAV-POISON",
+         "text": "中毒*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "toxic-scythes",
+     "name_zh": "剧毒镰爪",
+     "name_en": "Toxic scythes",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "致命 5+"
+        },
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "震荡"
+        },
+        {
+         "term": "中毒",
+         "glossary_id": "RAV-POISON",
+         "text": "中毒*"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "剧毒扑袭",
+     "name_en": "Toxic Lunge",
+     "timing": "1AP",
+     "text": "选择一个位于此特工 2\" 内且可见的敌方特工。若有敌方特工位于这名特工的控制范围内，则您不能选择不处于控制范围内的敌方特工。或者，如果该特工在地下，那么选择一个在己方隧道上的敌方特工。对那名敌方特工造成 D3+2 点伤害，随后那名特工获得一枚己方中毒指示物（如果特工还没有获得一枚中毒指示物的话）。\n此特工可以在地下时执行本行动（本规则的优先度高于常规的「钻地」规则）。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p7"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "毒爪"
+   ],
+   "art": "art-ravener-felltalon.jpeg",
+   "official_card_image": "card-ravener-felltalon.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p7"
+   },
+   "fullbody": "fullbody-ravener-felltalon.webp"
+  },
+  {
+   "id": "ravener-tremorscythe",
+   "name_zh": "颤镰蛇虫",
+   "name_en": "Ravener Tremorscythe",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "5+",
+    "wounds": 18
+   },
+   "weapons": [
+    {
+     "id": "pincer-tail",
+     "name_zh": "螯尾",
+     "name_en": "Pincer tail",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "scything-talons-rending-claws",
+     "name_zh": "镰爪与撕裂爪",
+     "name_en": "Scything talons & rending claws",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "撕裂",
+         "glossary_id": "KT-WE-016",
+         "text": "撕裂"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "地底伏击",
+     "name_en": "Subterranean Ambush",
+     "text": "每个转折点限一次，在一名敌方特工执行了一次移动超过 2\"、并在己方隧道的 2\" 内结束移动的行动后，如果此特工在地下，且就绪或尚未在本转折点中反应时，您可以打断那名敌方特工的激活或反应，来使用本规则。\n如使用，激活该特工或使用该特工进行反应（根据情况而定），但在它的激活/反应期间，此特工必须对那名敌方特工射击或近战，直到此特工做了为止（如果做不到，那么此特工的激活/反应取消，视为此规则没有被使用）。在完成此特工的激活或反应后，继续那名敌方特工的激活或反应（若可能）。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     }
+    },
+    {
+     "name_zh": "超感官猎手",
+     "name_en": "Hypersensory Hunter",
+     "text": "如果此特工在一次激活或反应期间执行过钻地行动，那么此特工在那次激活或反应期间，可以在拥有隐匿命令时执行冲锋行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p8"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "颤镰"
+   ],
+   "art": "art-ravener-tremorscythe.jpeg",
+   "official_card_image": "card-ravener-tremorscythe.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p8"
+   },
+   "fullbody": "fullbody-ravener-tremorscythe.webp"
+  },
+  {
+   "id": "ravener-venomspitter",
+   "name_zh": "喷毒蛇虫",
+   "name_en": "Ravener Venomspitter",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "5+",
+    "wounds": 18
+   },
+   "weapons": [
+    {
+     "id": "pincer-tail",
+     "name_zh": "螯尾",
+     "name_en": "Pincer tail",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "venom-bolt",
+     "name_zh": "毒镖",
+     "name_en": "Venom bolt",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "爆炸",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "爆炸2\"",
+         "glossary_id": "KT-WE-004",
+         "text": "爆炸 2\""
+        },
+        {
+         "term": "中毒",
+         "glossary_id": "RAV-POISON",
+         "text": "中毒*"
+        }
+       ]
+      },
+      {
+       "label": "集中",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        },
+        {
+         "term": "中毒",
+         "glossary_id": "RAV-POISON",
+         "text": "中毒*"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "scything-talons",
+     "name_zh": "镰爪",
+     "name_en": "Scything talons",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "膨胀背部囊体",
+     "name_en": "Distend Dorsal Sac",
+     "timing": "1AP",
+     "text": "直到此特工使用其毒镖射击为止、直到此特工再次执行本行动、或者执行了钻地行动为止（以先触发的条件为准），其毒镖的所有武器属性都会拥有「致命 5+」武器规则、攻击属性增加 1 点，并将「范围 8\"」武器规则移除。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "喷毒"
+   ],
+   "art": "art-ravener-venomspitter.jpeg",
+   "official_card_image": "card-ravener-venomspitter.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   },
+   "fullbody": "fullbody-ravener-venomspitter.webp"
+  },
+  {
+   "id": "ravener-warrior",
+   "name_zh": "蛇虫武士",
+   "name_en": "Ravener Warrior",
+   "role": "trooper",
+   "unique": false,
+   "repeatable": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "5+",
+    "wounds": 18
+   },
+   "weapons": [
+    {
+     "id": "pincer-tail",
+     "name_zh": "螯尾",
+     "name_en": "Pincer tail",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "scything-talons",
+     "name_zh": "镰爪",
+     "name_en": "Scything talons",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "本能行动",
+     "name_en": "Instinctive Behaviour",
+     "text": "每当此特工对一名受伤的特工，或在当前转折点中曾执行过后撤行动的敌方特工射击、近战或反击时，此特工的所有武器拥有「致命 5+」武器规则。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p10"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "武士"
+   ],
+   "art": "art-ravener-warrior.jpeg",
+   "official_card_image": "card-ravener-warrior.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p10"
+   },
+   "fullbody": "fullbody-ravener-warrior.webp"
+  },
+  {
+   "id": "ravener-wrecker",
+   "name_zh": "破袭蛇虫",
+   "name_en": "Ravener Wrecker",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 40,
+   "stats": {
+    "apl": 3,
+    "move": "7\"",
+    "save": "4+",
+    "wounds": 18
+   },
+   "weapons": [
+    {
+     "id": "bone-mace",
+     "name_zh": "坚骨槌",
+     "name_en": "Bone mace",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "3\"",
+       "rules": [
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "穿刺 1"
+        },
+        {
+         "term": "安静",
+         "glossary_id": "KT-WE-020",
+         "text": "安静"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "scything-talons-crushing-claws",
+     "name_zh": "镰爪与粉碎爪",
+     "name_en": "Scything talons & crushing claws",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "粉碎",
+         "glossary_id": "RAV-CRUSH",
+         "text": "粉碎*"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "name_zh": "加固甲壳",
+     "name_en": "Reinforced Carapace",
+     "text": "大于等于 4 点的普通或暴击伤害属性对此特工造成的伤害减少 1 点。",
+     "source": {
+      "kind": "rule",
+      "ref": "zh:p9"
+     }
+    }
+   ],
+   "keywords": [
+    "蛇虫",
+    "大吞噬者",
+    "泰伦虫族",
+    "破袭"
+   ],
+   "art": "art-ravener-wrecker.jpeg",
+   "official_card_image": "card-ravener-wrecker.jpeg",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p9"
+   },
+   "fullbody": "fullbody-ravener-wrecker.webp"
   }
+ ],
+ "faction_rules": [
+  {
+   "id": "aod-burrow",
+   "name_zh": "钻地",
+   "name_en": "Burrow",
+   "timing": "1AP",
+   "text": "所有己方蛇虫特工都可执行以下独特行动。\n如果此特工在地下：将此特工部署在您的隧道上的一个可以被放置的位置（此特工不再在地下，可以被部署在敌方特工的控制范围内）。直到那次激活或反应结束，此特工的移动属性减少 2\"。\n或者，作为上述效果的替代，如果此特工在杀戮区内，并且在您的隧道上：将其移出杀戮区，特工现在在地下。\n限制：一名特工不能在携带标识时执行本行动，不能在不位于地下或者不位于己方隧道的情况下执行本行动。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "id": "aod-predatory-instinct",
+   "name_zh": "掠食本能",
+   "name_en": "Predatory Instinct",
+   "text": "在每一名己方蛇虫特工的激活期间，该特工可执行两次近战行动。\n无论拥有什么命令，每一名己方蛇虫特工都可进行反应。在反应时：您可以先更改该特工的命令，或者，仅更改特工的命令并不执行行动（若选择后者，该特工依旧视作在该转折点中进行过反应）；在那次反应期间，如果该特工没有执行任务行动，那么特工可以执行一次无消耗的钻地行动。",
+   "source": {
+    "kind": "rule",
+    "ref": "zh:p3"
+   }
+  }
+ ],
+ "tactics": [],
+ "ploys": {
+  "strategic": [
+   {
+    "id": "rav-strat-death-from-below",
+    "name_zh": "掘地突袭",
+    "name_en": "Death From Below",
+    "cp": "1CP",
+    "text": "每当一个己方蛇虫特工近战时：\n• 如果该特工在那次激活或反应期间，曾经执行过钻地行动，那么其近战武器拥有「平衡」武器规则。\n• 如果该特工在您的隧道上，那么其近战武器拥有「无休」武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   },
+   {
+    "id": "rav-strat-whipcord-emergence",
+    "name_zh": "极速现身",
+    "name_en": "Whipcord Emergence",
+    "cp": "1CP",
+    "text": "每当一名特工对己方蛇虫特工射击时：\n• 如果该己方特工在该转折点期间，曾经执行过钻地行动，您可以重掷一枚您的防御骰。\n• 如果该特工在您的隧道上，那么您可以重掷任意一个结果的任何防御骰（例如任意结果为 2 的防御骰）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   },
+   {
+    "id": "rav-strat-writhe-out-of-sight",
+    "name_zh": "钻出视线",
+    "name_en": "Writhe Out of Sight",
+    "cp": "1CP",
+    "text": "选择一名在杀戮区内的己方蛇虫特工。该特工可立即执行一次无消耗的钻地行动。如果该特工位于您隧道的 2\" 内，该特工可立刻执行一次无消耗的后撤或转移行动，然后再立即执行一次无消耗的钻地行动。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   },
+   {
+    "id": "rav-strat-tunnel-lurkers",
+    "name_zh": "隧道潜伏",
+    "name_en": "Tunnel Lurkers",
+    "cp": "1CP",
+    "text": "每当一名己方蛇虫特工在己方隧道上时，只要该特工不位于活跃特工的 2\" 内，该特工拥有掩护。将该掩护视为轻型地形提供的掩护（因此会受对应规则的效果，例如「追踪轻型」和制高点地形）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p5"
+    }
+   }
+  ],
+  "firefight": [
+   {
+    "id": "rav-ff-slithering-evasion",
+    "name_zh": "蛇身闪避",
+    "name_en": "Slithering Evasion",
+    "cp": "1CP",
+    "text": "在一名己方蛇虫特工的激活或反应期间，在其执行一次行动之前或之后，使用本交战计谋。在那次激活或反应期间，那名特工：\n• 执行后撤行动时，可少消耗 1AP。\n• 在敌方特工的控制范围内时，可执行冲锋行动，并且可以在执行冲锋时，移动离开那名敌方特工的控制范围（但是仍需遵守那次移动的常规要求）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    }
+   },
+   {
+    "id": "rav-ff-subterranean-horror",
+    "name_zh": "地下恐惧",
+    "name_en": "Subterranean Horror",
+    "cp": "1CP",
+    "text": "在一名敌方特工执行近战行动时，并将一个在己方隧道上的己方蛇虫特工作为近战对象时，使用本交战计谋。在那次流程的结算攻击骰步骤中，您先结算第一枚攻击骰（即，防御方先结算，而不是攻击方）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    }
+   },
+   {
+    "id": "rav-ff-burrowing-strike",
+    "name_zh": "钻地攻击",
+    "name_en": "Burrowing Strike",
+    "cp": "1CP",
+    "text": "在一名己方蛇虫特工执行钻地行动时，使用本交战计谋。在将那名特工被移出杀戮区之前，或者在那名特工部署到己方隧道上之后，对位于其控制范围内的每一名敌方特工，造成 D3+1 点伤害（分别掷骰）。您不能在战略阶段中使用本计谋，也不能在毒爪特工执行剧毒扑袭行动的激活或反应期间使用本计谋（反之亦然）。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    }
+   },
+   {
+    "id": "rav-ff-death-frenzy",
+    "name_zh": "死亡狂暴",
+    "name_en": "Death Frenzy",
+    "cp": "1CP",
+    "text": "在一名己方蛇虫特工被残废时，使用本交战计谋。在将那名特工被移出杀戮区之前，对位于其控制范围内的每一名敌方特工造成 D3 点伤害（分别掷骰）。如果那名己方特工是喷毒特工，并且他受到膨胀背部囊体行动效果的影响，则改为造成 2D3 点伤害。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p6"
+    }
+   }
+  ]
+ },
+ "equipment": {
+  "faction": [
+   {
+    "id": "eq-chromatospore",
+    "name_zh": "变色孢子迷彩",
+    "name_en": "Chromatospore Camouflage",
+    "limit": "被动",
+    "text": "每当一名特工对一名己方蛇虫特工射击时，如果您可以保留任何掩护豁免，那么您可以保留额外一个掩护豁免。本效果不能与制高点地形所提供的强化版掩护豁免效果叠加。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   },
+   {
+    "id": "eq-acid-blood",
+    "name_zh": "酸血",
+    "name_en": "Acid Blood",
+    "limit": "被动",
+    "text": "每当一名己方蛇虫特工近战或反击时，每当一枚攻击骰对其造成伤害时，掷一枚 D6：每次 5+，对那次流程中的那名敌方特工造成 1 点伤害。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   },
+   {
+    "id": "eq-metamorphic-flesh",
+    "name_zh": "畸变血肉",
+    "name_en": "Metamorphic Flesh",
+    "limit": "每次激活",
+    "text": "每当一名己方蛇虫特工被激活时，那名特工回复最多 D3 点失去的耐伤。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   },
+   {
+    "id": "eq-heightened-senses",
+    "name_zh": "敏锐感官",
+    "name_en": "Heightened Senses",
+    "limit": "每场战斗一次",
+    "text": "每场战斗限一次，在决定先手权的拼骰后，如果一名己方蛇虫特工在地下，且一名敌方特工位于您隧道的 5\" 内，您可以重掷您的骰子。",
+    "source": {
+     "kind": "rule",
+     "ref": "zh:p4"
+    }
+   }
+  ],
+  "common": [
+   {
+    "id": "common-ammo",
+    "name_zh": "1× 弹药储备",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-razor",
+    "name_zh": "1× 铁丝网",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-comms",
+    "name_zh": "1× 通讯装置",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-mine",
+    "name_zh": "1× 地雷",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-light-cover",
+    "name_zh": "2× 轻型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-heavy-cover",
+    "name_zh": "1× 重型掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-ladder",
+    "name_zh": "2× 爬梯",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-movable",
+    "name_zh": "1× 可移动掩体",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-smoke",
+    "name_zh": "功能型手雷：2 枚烟雾",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-shock",
+    "name_zh": "功能型手雷：2 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-grenade-mixed",
+    "name_zh": "功能型手雷：1 枚烟雾 + 1 枚震荡",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag",
+    "name_zh": "爆破型手雷：2 枚破片",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-krak",
+    "name_zh": "爆破型手雷：2 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-frag-krak",
+    "name_zh": "爆破型手雷：1 枚破片 + 1 枚穿甲",
+    "limit": "每场每选项一次"
+   },
+   {
+    "id": "common-demo",
+    "name_zh": "破拆炸药",
+    "limit": "每场每选项一次"
+   }
+  ]
+ },
+ "errata": [
+  {
+   "version": "V11.1",
+   "kind": "update",
+   "text": "耐伤属性改为：蛇虫王虫 19；毒爪 / 颤镰 / 喷毒 / 破袭 / 武士均为 18。",
+   "affected": [
+    "ravener-prime",
+    "ravener-felltalon",
+    "ravener-tremorscythe",
+    "ravener-venomspitter",
+    "ravener-wrecker",
+    "ravener-warrior"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p7-p10"
+   }
+  },
+  {
+   "version": "V11.2",
+   "kind": "official_faq",
+   "text": "勘误：GWC「镰爪与撕裂爪」武器遗漏「撕裂」武器规则。",
+   "affected": [
+    "ravener-tremorscythe",
+    "ravener-prime"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "V1.5",
+   "kind": "update",
+   "text": "钻地：增加了行动的限制（不能携带标识时执行；必须位于地下或己方隧道上）。",
+   "affected": [
+    "aod-burrow"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "version": "V1.5",
+   "kind": "official_faq",
+   "text": "FAQ：在结算植入战术行动的第二胜利点规则时，位于地下的蛇虫特工算作「位于杀戮区中」。其他战术行动（例如监视）依旧要求这些特工位于杀戮区内。",
+   "affected": [
+    "aod-burrow"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "version": "WCW",
+   "kind": "update",
+   "text": "隧道：删除了「（在杀戮区：绞架暗渊中，这个距离可以穿过墙壁地形进行测量）」。",
+   "affected": [
+    "RAV-TUNNEL"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "version": "V1.5",
+   "kind": "update",
+   "text": "颤镰：增加了「撕裂」武器规则。",
+   "affected": [
+    "ravener-tremorscythe"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p8"
+   }
+  },
+  {
+   "version": "V1.5",
+   "kind": "update",
+   "text": "喷毒：膨胀背部囊体增加了生效条件（用毒镖射击 / 再次执行本行动 / 执行钻地行动，先触发者为准）。",
+   "affected": [
+    "ravener-venomspitter"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p9"
+   }
+  },
+  {
+   "version": "V11.1",
+   "kind": "update",
+   "text": "极速现身：第二点修改（重掷任意一个结果的任何防御骰）。",
+   "affected": [
+    "rav-strat-whipcord-emergence"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p5"
+   }
+  },
+  {
+   "version": "1.4",
+   "kind": "update",
+   "text": "蛇身闪避：增加了时机的说明。",
+   "affected": [
+    "rav-ff-slithering-evasion"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:p6"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "隧道：GWC 把「完全位于己方降落区」错译为「杀戮区」；0 号标识需要紧贴己方部署区边缘地面上，不包含两侧。另：隧道标记本体也属于隧道，GWC 翻译遗漏。",
+   "affected": [
+    "RAV-TUNNEL"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p2"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "毒爪·剧毒扑袭：GWC 错译，选择特工是「或者」，不是「除此之外」；此外，若有敌方特工位于控制范围内，则只能选择控制范围内的敌方特工作为目标。",
+   "affected": [
+    "ravener-felltalon"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p7"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "变色孢子迷彩：GWC 错译，把「可以保留」翻成了「保留了」。",
+   "affected": [
+    "eq-chromatospore"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p4"
+   }
+  },
+  {
+   "version": "校注",
+   "kind": "translator_note",
+   "text": "敏锐感官：此处指的是重投拼骰的骰子。",
+   "affected": [
+    "eq-heightened-senses"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "zh:p4"
+   }
+  },
+  {
+   "version": "页注",
+   "kind": "translator_note",
+   "text": "计谋 CP：汉化版正文未标注计谋费用，本页按总规「计谋通常消耗 1CP」显示；实战以任务包/官方 App 为准。",
+   "affected": [
+    "rav-strat-death-from-below",
+    "rav-ff-slithering-evasion"
+   ],
+   "source": {
+    "kind": "translator_note",
+    "ref": "KT-CORE-081"
+   }
+  }
+ ],
+ "sources": {
+  "zh": {
+   "file": "蛇虫 官中修订版 v11.2.pdf",
+   "pdf_pages": 11,
+   "version": "v11.2（2026-09-23 勘误 / 2026-08-26 更新）"
+  },
+  "en": {
+   "file": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+   "pdf_pages": 15,
+   "version": "2026-10-28"
+  },
+  "core_rules": {
+   "file": "中文AI精校KT总规纯文字版本.md",
+   "version": "v0.1 核验草案（2026-10-15）"
+  },
+  "app_shots": [],
+  "extracted_at": "2026-12-03",
+  "extractor": "tools/extract_team.py + AI 人工校对"
+ }
 }
