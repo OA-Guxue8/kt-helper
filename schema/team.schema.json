@@ -99,6 +99,28 @@
     },
     "sources": {
       "$ref": "#/$defs/sources"
+    },
+    "features": {
+      "type": "object",
+      "description": "队伍特色层：声明本队需要哪些专属交互（装备槽位、战术选择、专属模块等）",
+      "additionalProperties": true,
+      "properties": {
+        "equipment": {
+          "type": "object",
+          "description": "战前装备构筑：slots 槽位数、pool 可混合的池子"
+        },
+        "tactics": {
+          "type": "object",
+          "description": "阵营战术选择：首要/次要/额外，extra.operatives 指定谁能拿额外战术"
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "专属交互模块 id，对应 template/modules/<id>.js"
+        }
+      }
     }
   },
   "$defs": {

@@ -1089,5 +1089,18 @@
   "app_shots": [],
   "extracted_at": "2026-12-03",
   "extractor": "tools/extract_team.py + AI 人工校对"
+ },
+ "features": {
+  "equipment": {
+   "slots": 4,
+   "pool": [
+    "faction",
+    "common"
+   ],
+   "note": "专属与通用装备合计选择，同一选项每局限选一次；额度按任务包（Approved Ops 2025 为 4 项）。"
+  },
+  "modules": [
+   "rav-tunnel"
+  ]
  }
 }

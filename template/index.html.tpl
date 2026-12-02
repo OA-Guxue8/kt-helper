@@ -23,6 +23,9 @@
       </div>
       <div class="mast-meta">
         <span class="ver-chip">{{VERSION_ZH}}</span>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色" title="切换深浅色">{{THEME_ICON}}</button>
+        <button class="icon-btn" id="font-toggle" type="button" aria-label="调整字号" title="调整字号">{{FONT_ICON}}</button>
+        <button class="icon-btn" id="print-deck" type="button" aria-label="打印卡组" title="打印卡组">{{PRINT_ICON}}</button>
         <button class="icon-btn" id="search-open" type="button" aria-label="搜索">{{SEARCH_ICON}}</button>
       </div>
     </div>

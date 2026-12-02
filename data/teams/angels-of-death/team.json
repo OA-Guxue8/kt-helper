@@ -2276,5 +2276,30 @@
   "app_shots": [],
   "extracted_at": "2026-12-03",
   "extractor": "tools/extract_team.py + AI 人工校对"
+ },
+ "features": {
+  "equipment": {
+   "slots": 4,
+   "pool": [
+    "faction",
+    "common"
+   ],
+   "note": "专属与通用装备合计选择，同一选项每局限选一次；Approved Ops 2025 战前最多选 4 个选项，其他任务按本局任务包。"
+  },
+  "tactics": {
+   "label": "战团战术",
+   "primary_label": "首要",
+   "secondary_label": "次要",
+   "extra": {
+    "label": "军士额外战术",
+    "operatives": [
+     "assault-intercessor-sergeant",
+     "intercessor-sergeant"
+    ],
+    "note": "战团老兵"
+   },
+   "note": "选择杀戮小队时选一项首要与一项次要，本场生效；同名效果不叠加。「灵活战术」战略计谋可在本局更换次要战术。"
+  },
+  "modules": []
  }
 }

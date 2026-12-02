@@ -25,6 +25,9 @@ TEMPLATE = os.path.join(ROOT, "template")
 
 SEARCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></svg>'
 UP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>'
+THEME_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>'
+FONT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 10 4h2l6 16"/><path d="M6.5 14h9"/></svg>'
+PRINT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="1.5"/><path d="M7 16h10v5H7z"/></svg>'
 
 # 公开版（--no-art）用的自绘占位徽记：六边形 + 折线，不含任何官方美术
 PLACEHOLDER_EMBLEM = (
@@ -82,6 +85,20 @@ def load_assets(team_dir: str) -> dict[str, str]:
     return out
 
 
+def load_modules(team: dict) -> str:
+    """拼接本队 features.modules 指定的专属交互模块。"""
+    ids = ((team.get("features") or {}).get("modules") or [])
+    chunks = []
+    for mid in ids:
+        path = os.path.join(TEMPLATE, "modules", f"{mid}.js")
+        if not os.path.exists(path):
+            raise SystemExit(f"缺少模块文件 template/modules/{mid}.js")
+        chunks.append(f"/* module: {mid} */\n" + read(path))
+    if chunks:
+        print(f"  队伍特色模块 {len(chunks)} 个：{', '.join(ids)}")
+    return "\n".join(chunks)
+
+
 def validate(team: dict) -> None:
     schema_path = os.path.join(ROOT, "schema", "team.schema.json")
     try:
@@ -136,8 +153,11 @@ def main() -> None:
         "NO_ART": "true" if no_art else "false",
         "SEARCH_ICON": SEARCH_ICON,
         "UP_ICON": UP_ICON,
+        "THEME_ICON": THEME_ICON,
+        "FONT_ICON": FONT_ICON,
+        "PRINT_ICON": PRINT_ICON,
         "CSS": read(os.path.join(TEMPLATE, "app.css")),
-        "JS": read(os.path.join(TEMPLATE, "app.js")),
+        "JS": read(os.path.join(TEMPLATE, "app.js")) + "\n" + load_modules(team),
         "TEAM_JSON": js_json(team),
         "GLOSSARY_JSON": js_json(glossary),
         "ASSETS_JSON": js_json(assets),
