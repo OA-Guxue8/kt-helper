@@ -694,3 +694,4 @@ main { padding-bottom: 4rem; }
 .mgroup .mission-grid { padding: .7rem; }
 details.plain summary { cursor: pointer; font-size: .64rem; letter-spacing: .1em; color: var(--accent-2); text-transform: uppercase; }
 details.plain[open] summary { margin-bottom: .25rem; }
+.m-bad { font-size: .62rem; color: #ff9d7a; border: 1px solid rgba(242,91,33,.45); border-radius: 2px; padding: .02rem .3rem; margin-left: .15rem; }
