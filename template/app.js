@@ -25,37 +25,69 @@
   var TERMS = {};
   GLOSSARY.forEach(function (t) { TERMS[t.id] = t; });
 
-  // 保护词：武器名等不该被自动标注的词
-  var PAIRS = [];
-  var protect = ["撕裂爪", "镰爪与撕裂爪", "镰爪与粉碎爪"];
-  (TEAM.operatives || []).forEach(function (op) {
-    (op.weapons || []).forEach(function (w) { protect.push(w.name_zh); });
-  });
-  var PROTECT = Array.from(new Set(protect)).sort(function (a, b) { return b.length - a.length; });
-
-  // 术语（含别名），按长度降序，最长匹配优先
-  GLOSSARY.forEach(function (t) {
-    [t.term_zh].concat(t.aliases || []).forEach(function (w) {
-      if (w && w.length >= 2) PAIRS.push({ word: w, id: t.id });
+  /* 术语自动标注。
+     单次从左向右扫描：同一位置优先「保护词」（武器名不该被当术语链走），
+     其次匹配最长的术语；命中后整词跳过，绝不在已插入的标签内部二次替换。
+     —— 早期版本用链式 split/join，只要词典里两个词互为子串（如「毒素」与
+     「毒素指示物」），就会产出嵌套按钮和空标签，这里改成一次性分词。 */
+  var PROTECT_BY_FIRST = (function () {
+    var seen = {}, list = [];
+    (TEAM.operatives || []).forEach(function (op) {
+      (op.weapons || []).forEach(function (w) {
+        if (w.name_zh && !seen[w.name_zh]) { seen[w.name_zh] = 1; list.push(esc(w.name_zh)); }
+      });
     });
-  });
-  PAIRS.sort(function (a, b) { return b.word.length - a.word.length; });
+    list.sort(function (a, b) { return b.length - a.length; });
+    var byFirst = {};
+    list.forEach(function (w) { var c = w.charAt(0); (byFirst[c] = byFirst[c] || []).push(w); });
+    return byFirst;
+  })();
+
+  var TERMS_BY_FIRST = (function () {
+    var seen = {}, list = [];
+    GLOSSARY.forEach(function (t) {
+      [t.term_zh].concat(t.aliases || []).forEach(function (w) {
+        if (!w || String(w).length < 2 || seen[w]) return;
+        seen[w] = 1;
+        list.push({ word: esc(String(w)), id: t.id });
+      });
+    });
+    // 长词优先，保证「毒素指示物」不会被「毒素」先吃掉
+    list.sort(function (a, b) { return b.word.length - a.word.length; });
+    var byFirst = {};
+    list.forEach(function (p) { var c = p.word.charAt(0); (byFirst[c] = byFirst[c] || []).push(p); });
+    return byFirst;
+  })();
 
   function linkify(htmlEscaped) {
-    var out = htmlEscaped;
-    var store = [];
-    PROTECT.forEach(function (w, i) {
-      var e = esc(w);
-      var token = "\u0000P" + i + "\u0000";
-      if (e && out.indexOf(e) !== -1) { out = out.split(e).join(token); store.push([token, esc(w)]); }
-    });
-    PAIRS.forEach(function (p) {
-      var e = esc(p.word);
-      if (!e || out.indexOf(e) === -1) return;
-      out = out.split(e).join('<button type="button" class="kw" data-kw="' + esc(p.id) + '">' + e + "</button>");
-    });
-    store.forEach(function (s) { out = out.split(s[0]).join(s[1]); });
-    return out;
+    var s = htmlEscaped, out = [], i = 0, n = s.length;
+    while (i < n) {
+      var c = s.charAt(i), hit = null, j;
+      var pw = PROTECT_BY_FIRST[c];
+      if (pw) {
+        for (j = 0; j < pw.length; j++) {
+          if (s.substr(i, pw[j].length) === pw[j]) { hit = { word: pw[j], protect: true }; break; }
+        }
+      }
+      if (!hit) {
+        var tw = TERMS_BY_FIRST[c];
+        if (tw) {
+          for (j = 0; j < tw.length; j++) {
+            if (s.substr(i, tw[j].word.length) === tw[j].word) { hit = tw[j]; break; }
+          }
+        }
+      }
+      if (hit) {
+        out.push(hit.protect
+          ? hit.word
+          : '<button type="button" class="kw" data-kw="' + esc(hit.id) + '">' + hit.word + "</button>");
+        i += hit.word.length;
+      } else {
+        out.push(c);
+        i += 1;
+      }
+    }
+    return out.join("");
   }
 
   // 富文本：换行分段，"• " 转列表，"《》" 原样
@@ -274,8 +306,7 @@
     return '<article class="ploy" id="ploy-' + esc(p.id) + '">' +
       "<h3>" + esc(p.name_zh) + (p.name_en ? '<span class="en">' + esc(p.name_en) + "</span>" : "") +
       mk + '<span class="cp">' + esc(p.cp) + "</span></h3>" +
-      '<div class="ptext">' + rich(p.text) + "</div>" +
-      (p.plain ? '<details class="plain"><summary>新手看懂 ▸</summary>' + rich(p.plain) + "</details>" : "") + "</article>";
+      '<div class="ptext">' + rich(p.text) + "</div></article>";
   }
 
   function equipmentCard(e) {

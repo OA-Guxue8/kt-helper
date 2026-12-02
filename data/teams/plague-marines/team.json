@@ -1,0 +1,1203 @@
+{
+ "schema_version": "0.1",
+ "meta": {
+  "slug": "plague-marines",
+  "name_zh": "瘟疫战士",
+  "name_en": "Plague Marines",
+  "subtitle_zh": "死亡守卫受选战士",
+  "faction_group": "混沌",
+  "prototype": [
+   "安全保护",
+   "搜索与摧毁"
+  ],
+  "base_keywords": [
+   "瘟疫战士",
+   "混沌",
+   "阿斯塔特叛军"
+  ],
+  "version_zh": {
+   "label": "v11.5",
+   "updated": "2026-08-26"
+  },
+  "version_en": {
+   "label": "2026-10-28",
+   "updated": "2026-10-28"
+  },
+  "notes": "数值与规则以官方英文版 2026-10-28（含 OCTOBER '26 勘误与 FAQ）为准；中文 v11.5 对照校对，历史更新已合入现行正文。汉化版与英文版冲突处全部写入更新日志（kind=en_diff）。",
+  "rule_review": {
+   "status": "pending_current_gw",
+   "checked_at": "2026-12-03",
+   "official_download_page": "https://www.warhammer-community.com/en-gb/downloads/kill-team/",
+   "note": "本机英文 PDF 为 2026-10-28 快照，不能证明等于发布时官网/App 最新版。"
+  }
+ },
+ "selection": {
+  "composition": {
+   "leaders": 1,
+   "troopers": 5,
+   "note": "1 名瘟疫战士·勇士 + 5 名从下方列表中选择的瘟疫战士·特工（每种最多一次）"
+  },
+  "option_groups": [],
+  "restrictions": [
+   {
+    "kind": "unique_team",
+    "text": "每种特工只能编入一次：掷弹兵、斗士、重炮手、持徽手、恶瘟投放者、士兵。",
+    "operatives": [
+     "pm-bombardier",
+     "pm-fighter",
+     "pm-heavy-gunner",
+     "pm-icon-bearer",
+     "pm-plaguecaster",
+     "pm-warrior"
+    ],
+    "source": {
+     "kind": "rule",
+     "ref": "en:p3"
+    }
+   }
+  ]
+ },
+ "operatives": [
+  {
+   "id": "pm-champion",
+   "name_zh": "瘟疫战士·勇士",
+   "name_en": "Plague Marine Champion",
+   "role": "leader",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 15
+   },
+   "weapons": [
+    {
+     "id": "plasma-pistol-std",
+     "name_zh": "等离子手枪",
+     "name_en": "Plasma pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "label": "标准",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "范围8\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 8\""
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "Piercing 1"
+        }
+       ]
+      },
+      {
+       "label": "超载",
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "4/5",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "范围8\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 8\""
+        },
+        {
+         "term": "过热",
+         "glossary_id": "KT-WE-009",
+         "text": "Hot"
+        },
+        {
+         "term": "致命5+",
+         "glossary_id": "KT-WE-010",
+         "text": "Lethal 5+"
+        },
+        {
+         "term": "穿刺1",
+         "glossary_id": "KT-WE-012",
+         "text": "Piercing 1"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plague-sword",
+     "name_zh": "疫病剑",
+     "name_en": "Plague sword",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        },
+        {
+         "term": "剧毒",
+         "glossary_id": "PM-TOXIC",
+         "text": "Toxic"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-grandfathers-blessing",
+     "name_zh": "慈父的祝福",
+     "name_en": "Grandfather's Blessing",
+     "text": "每当一名拥有己方毒素指示物的敌方特工在此特工 7\" 内失去一点或多点耐伤时，此特工恢复等同于失去耐伤数量的耐伤（每个转折点最多恢复 3 点，且仅在此特工未被残废时生效）。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p1"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "领袖",
+    "勇士"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p1"
+   },
+   "art": "art-pm-champion.jpeg",
+   "fullbody": "fullbody-pm-champion.webp",
+   "official_card_image": "card-pm-champion.jpeg"
+  },
+  {
+   "id": "pm-bombardier",
+   "name_zh": "瘟疫战士·掷弹兵",
+   "name_en": "Plague Marine Bombardier",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "boltgun-bombardier",
+     "name_zh": "爆矢枪",
+     "name_en": "Boltgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    },
+    {
+     "id": "fists-bombardier",
+     "name_zh": "拳脚",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-grenadier",
+     "name_zh": "掷弹兵",
+     "name_en": "Grenadier",
+     "text": "此特工可以使用疫病手雷和穿甲手雷（见阵营与通用装备）。使用这些装备不计入您的使用次数限制（即您也为其他特工选择了这些手雷装备时）。每当该特工这样使用手雷时，该武器的命中属性提升 1，且疫病手雷拥有「剧毒」武器规则（见右栏）。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p1"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "掷弹兵"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p1"
+   },
+   "art": "art-pm-bombardier.jpeg",
+   "fullbody": "fullbody-pm-bombardier.webp",
+   "official_card_image": "card-pm-bombardier.jpeg"
+  },
+  {
+   "id": "pm-fighter",
+   "name_zh": "瘟疫战士·斗士",
+   "name_en": "Plague Marine Fighter",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol-fighter",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "范围8\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 8\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "flail-of-corruption",
+     "name_zh": "腐化连枷",
+     "name_en": "Flail of Corruption",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "4/5",
+       "rules": [
+        {
+         "term": "残暴",
+         "glossary_id": "KT-WE-005",
+         "text": "Brutal"
+        },
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "Shock"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-flail",
+     "name_zh": "连枷挥打",
+     "name_en": "Flail",
+     "timing": "1AP",
+     "text": "对位于此特工 2\" 内且对其可见的每一名其他特工造成 D3+2 点伤害。为每一名特工分别掷骰：如果是敌方特工，且该 D3 结果为 3，那名敌方特工还会获得一枚己方毒素指示物（如果它还没有的话）。\n对行动限制和阿斯塔特阵营规则而言，此行动被视为一次近战行动。此特工拥有隐匿命令时不能执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p1"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "斗士"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p1"
+   },
+   "art": "art-pm-fighter.jpeg",
+   "fullbody": "fullbody-pm-fighter.webp",
+   "official_card_image": "card-pm-fighter.jpeg"
+  },
+  {
+   "id": "pm-heavy-gunner",
+   "name_zh": "瘟疫战士·重炮手",
+   "name_en": "Plague Marine Heavy Gunner",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol-heavy",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "范围8\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 8\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plague-spewer",
+     "name_zh": "疫病喷吐器",
+     "name_en": "Plague spewer",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "2+",
+       "dmg": "3/3",
+       "range": "7\"",
+       "rules": [
+        {
+         "term": "范围7\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 7\""
+        },
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "Saturate"
+        },
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "洪流2\"",
+         "glossary_id": "KT-WE-022",
+         "text": "Torrent 2\""
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fists-heavy",
+     "name_zh": "拳脚",
+     "name_en": "Fists",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": []
+      }
+     ]
+    }
+   ],
+   "abilities": [],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "重炮手"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p1"
+   },
+   "art": "art-pm-heavy-gunner.jpeg",
+   "fullbody": "fullbody-pm-heavy-gunner.webp"
+  },
+  {
+   "id": "pm-icon-bearer",
+   "name_zh": "瘟疫战士·持徽手",
+   "name_en": "Plague Marine Icon Bearer",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "bolt-pistol-icon",
+     "name_zh": "爆矢手枪",
+     "name_en": "Bolt pistol",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "range": "8\"",
+       "rules": [
+        {
+         "term": "范围8\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 8\""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plague-knife-icon",
+     "name_zh": "疫病匕首",
+     "name_en": "Plague knife",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 5,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-icon-bearer-rule",
+     "name_zh": "持徽手",
+     "name_en": "Icon Bearer",
+     "text": "每当判断一个标识的控制权时，将此特工的 APL 属性视为比原本高 1 点。请注意，这并非对 APL 属性的修正，因此任何修正会与本规则叠加。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p2"
+     }
+    },
+    {
+     "id": "pm-icon-of-contagion",
+     "name_zh": "传疫徽记",
+     "name_en": "Icon of Contagion",
+     "text": "每当此特工位于对手的领地内时，「传染」战略计谋消耗您 0CP。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p2"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "持徽手"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p2"
+   },
+   "art": "art-pm-icon-bearer.jpeg",
+   "fullbody": "fullbody-pm-icon-bearer.webp"
+  },
+  {
+   "id": "pm-plaguecaster",
+   "name_zh": "恶瘟投放者",
+   "name_en": "Malignant Plaguecaster",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "entropy",
+     "name_zh": "熵焰",
+     "name_en": "Entropy",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/7",
+       "range": "7\"",
+       "rules": [
+        {
+         "term": "范围7\"",
+         "glossary_id": "KT-WE-014",
+         "text": "Range 7\""
+        },
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "Saturate"
+        },
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plague-wind",
+     "name_zh": "瘟疫之风",
+     "name_en": "Plague wind",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 6,
+       "hit": "3+",
+       "dmg": "2/3",
+       "rules": [
+        {
+         "term": "集中",
+         "glossary_id": "KT-WE-017",
+         "text": "Saturate"
+        },
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "洪流1\"",
+         "glossary_id": "KT-WE-022",
+         "text": "Torrent 1\""
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "corrupted-staff",
+     "name_zh": "腐化法杖",
+     "name_en": "Corrupted staff",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "震荡",
+         "glossary_id": "KT-WE-019",
+         "text": "Shock"
+        },
+        {
+         "term": "晕眩",
+         "glossary_id": "KT-WE-021",
+         "text": "Stun"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-poisonous-miasma",
+     "name_zh": "有毒瘴气",
+     "name_en": "Poisonous Miasma",
+     "timing": "1AP · 灵能",
+     "text": "选择一名位于此特工 7\" 内且对其可见的敌方特工，或一名对此特工来说是有效目标的敌方特工。该敌方特工获得一枚己方毒素指示物（如果它还没有的话）。如果它已经拥有己方毒素指示物，改为对其造成 3 点伤害。\n此特工位于敌方特工控制范围内时不能执行此行动。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p2"
+     }
+    },
+    {
+     "id": "pm-putrescent-vitality",
+     "name_zh": "腐烂活力",
+     "name_en": "Putrescent Vitality",
+     "timing": "1AP · 灵能",
+     "text": "选择一名位于此特工 3\" 内且对其可见的己方特工，然后掷 2D6：如果结果为 7，被选择的特工恢复 7 点失去的耐伤；其他情况，被选择的特工恢复最多相当于最高 D6 结果数量的耐伤。\n此特工位于敌方特工控制范围内时不能执行此行动，每个转折点最多使用一次。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p2"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "灵能",
+    "恶瘟投放者"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p2"
+   },
+   "art": "art-pm-plaguecaster.jpeg",
+   "fullbody": "fullbody-pm-plaguecaster.webp",
+   "official_card_image": "card-pm-plaguecaster.jpeg"
+  },
+  {
+   "id": "pm-warrior",
+   "name_zh": "瘟疫战士·士兵",
+   "name_en": "Plague Marine Warrior",
+   "role": "trooper",
+   "unique": true,
+   "base_mm": 32,
+   "stats": {
+    "apl": 3,
+    "move": "5\"",
+    "save": "3+",
+    "wounds": 14
+   },
+   "weapons": [
+    {
+     "id": "boltgun-warrior",
+     "name_zh": "爆矢枪",
+     "name_en": "Boltgun",
+     "kind": "ranged",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "剧毒",
+         "glossary_id": "PM-TOXIC",
+         "text": "Toxic"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "plague-knife-warrior",
+     "name_zh": "疫病匕首",
+     "name_en": "Plague knife",
+     "kind": "melee",
+     "profiles": [
+      {
+       "atk": 4,
+       "hit": "3+",
+       "dmg": "3/4",
+       "rules": [
+        {
+         "term": "严重",
+         "glossary_id": "KT-WE-018",
+         "text": "Severe"
+        },
+        {
+         "term": "毒素",
+         "glossary_id": "PM-POISON",
+         "text": "Poison"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "abilities": [
+    {
+     "id": "pm-repulsive-fortitude",
+     "name_zh": "可憎韧性",
+     "name_en": "Repulsive Fortitude",
+     "text": "每当一名特工对此特工射击时，结果为 5+ 的防御骰为关键成功。",
+     "source": {
+      "kind": "rule",
+      "ref": "en:p2"
+     }
+    }
+   ],
+   "keywords": [
+    "瘟疫战士",
+    "混沌",
+    "阿斯塔特叛军",
+    "士兵"
+   ],
+   "source": {
+    "kind": "rule",
+    "ref": "en:p2"
+   },
+   "art": "art-pm-warrior.jpeg",
+   "fullbody": "fullbody-pm-warrior.webp",
+   "official_card_image": "card-pm-warrior.jpeg"
+  }
+ ],
+ "faction_rules": [
+  {
+   "id": "pm-astartes",
+   "name_zh": "阿斯塔特",
+   "name_en": "Astartes",
+   "text": "在每一名己方瘟疫战士·特工的激活期间，该特工可以执行两次射击行动、或者两次近战行动。如果执行两次射击行动，那么其中至少一次必须选择使用爆矢手枪、爆矢枪，或灵能武器。您在每一次激活中不能多次选择同一件灵能远程武器。\n\n每一名己方瘟疫战士·特工无论其拥有什么命令，都可以进行反应。",
+   "source": {
+    "kind": "rule",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "id": "pm-poison",
+   "name_zh": "毒素",
+   "name_en": "Poison",
+   "text": "本杀戮小队中的一些武器拥有「毒素」武器规则。\n\n*毒素：在结算攻击骰步骤中，如果您使用任意成功造成了任何伤害，那么该武器的攻击对象特工（不包含己方瘟疫战士·特工）获得一枚己方毒素指示物（如果该特工还没有毒素指示物）。每当一名拥有己方毒素指示物的特工被激活时，对其造成 1 点伤害。",
+   "source": {
+    "kind": "rule",
+    "ref": "en:p3"
+   }
+  },
+  {
+   "id": "pm-disgustingly-resilient",
+   "name_zh": "恼人韧性",
+   "name_en": "Disgustingly Resilient",
+   "text": "每当一枚攻击骰对一名己方瘟疫战士·特工造成 3 点或更多伤害时，掷一枚 D6：若结果为 4+，那么那次造成的伤害减少 1 点。",
+   "source": {
+    "kind": "rule",
+    "ref": "en:p3"
+   }
+  }
+ ],
+ "tactics": [],
+ "ploys": {
+  "strategic": [
+   {
+    "id": "pm-strat-contagion",
+    "name_zh": "传染",
+    "name_en": "Contagion",
+    "cp": "1CP",
+    "text": "满足下列任意情况时，一名敌方特工的移动属性减少 2\"，其武器的命中属性降低 1（本修正不能与受创的修正累计）：\n• 该敌方特工拥有一枚己方毒素指示物、位于一名己方瘟疫战士·特工 3\" 内，且该敌方特工对己方特工可见或己方特工对该敌方特工可见。\n• 该敌方特工位于一名己方瘟疫战士·持徽手特工 3\" 内，且该敌方特工对持徽手特工可见或持徽手特工对该敌方特工可见。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p4"
+    }
+   },
+   {
+    "id": "pm-strat-lumbering-death",
+    "name_zh": "慢步死亡",
+    "name_en": "Lumbering Death",
+    "cp": "1CP",
+    "text": "每当一名己方瘟疫战士·特工在其移动未曾超过 3\" 的激活期间射击或近战时，或每当其进行反击时，那名特工的武器拥有「无休」武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p4"
+    }
+   },
+   {
+    "id": "pm-strat-cloud-of-flies",
+    "name_zh": "飞蝇云",
+    "name_en": "Cloud of Flies",
+    "cp": "1CP",
+    "text": "将一枚己方飞蝇群标识放置在杀戮区中。每当一名特工对一名位于其 3\" 外的己方瘟疫战士·特工进行射击时，如果那名己方特工完全位于该标识 1\" 内，那么那名己方特工拥有遮挡。在下一个战略阶段的就绪步骤，将该标识移除。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p4"
+    }
+   },
+   {
+    "id": "pm-strat-nurglings",
+    "name_zh": "纳垢灵",
+    "name_en": "Nurglings",
+    "cp": "1CP",
+    "text": "选择一名位于一名己方瘟疫战士·特工 3\" 内的敌方特工，或者一名拥有一枚己方毒素指示物且位于一名己方瘟疫战士·特工 7\" 内的敌方特工。直到被选择特工的下一次激活结束，其 APL 属性减少 1 点。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p4"
+    }
+   }
+  ],
+  "firefight": [
+   {
+    "id": "pm-ff-virulent-poison",
+    "name_zh": "致命毒素",
+    "name_en": "Virulent Poison",
+    "cp": "1CP",
+    "text": "在一名己方瘟疫战士·特工的激活或反应期间，在其执行一次行动之前或之后，使用本交战计谋。选择以下一项：\n• 位于那名特工 3\" 内，或对其可见且位于 7\" 内的一名敌方特工获得一枚己方毒素指示物（如果它还没有的话）。\n• 掷 2D6：若结果为 7+，位于那名特工 7\" 内的一名敌方特工获得一枚己方毒素指示物（如果它还没有的话）。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p5"
+    }
+   },
+   {
+    "id": "pm-ff-poisonous-demise",
+    "name_zh": "剧毒破灭",
+    "name_en": "Poisonous Demise",
+    "cp": "1CP",
+    "text": "在一名己方瘟疫战士·特工被残废时，在其从杀戮区移除前，使用本交战计谋。每一个位于那名己方特工 3\" 内且对其可见的敌方特工获得一枚己方毒素指示物（如果它还没有的话）；对每一名已经拥有一枚己方毒素指示物的敌方特工（包括在本次行动期间获得毒素指示物的特工）造成 1 点伤害。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p5"
+    }
+   },
+   {
+    "id": "pm-ff-sickening-resilience",
+    "name_zh": "恶心韧性",
+    "name_en": "Sickening Resilience",
+    "cp": "1CP",
+    "text": "当一枚攻击骰对一名己方瘟疫战士·特工造成伤害时，使用本交战计谋。直到那次激活或反应结束，在为那名特工结算「恼人韧性」规则时，总是将造成的伤害减少 1 点（最低降至 2 点），您不需要进行掷骰。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p5"
+    }
+   },
+   {
+    "id": "pm-ff-curse-of-rot",
+    "name_zh": "腐烂诅咒",
+    "name_en": "Curse of Rot",
+    "cp": "1CP",
+    "text": "在一名己方瘟疫战士·特工对一名位于其 3\" 内的敌方特工（如果那名敌方特工拥有己方毒素指示物，则改为位于 7\" 内）近战或射击时，在您的对手掷出他的攻击或防御骰后，使用本交战计谋。对手每掷出一个数字为 3 的结果，便对那名敌方特工造成 1 点伤害，且那次掷骰结果不能作为成功保留，并且不能被对手重掷。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p5"
+    }
+   }
+  ]
+ },
+ "equipment": {
+  "faction": [
+   {
+    "id": "eq-plague-bells",
+    "name_zh": "瘟疫之钟",
+    "name_en": "Plague Bells",
+    "limit": "被动",
+    "text": "您可以忽略任何己方瘟疫战士·特工因受创而导致的属性变化（包括武器数据）。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p6"
+    }
+   },
+   {
+    "id": "eq-plague-rounds",
+    "name_zh": "瘟疫弹药",
+    "name_en": "Plague Rounds",
+    "limit": "被动",
+    "text": "己方瘟疫战士·特工的爆矢枪和爆矢手枪拥有「毒素」和「严重」武器规则。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p6"
+    }
+   },
+   {
+    "id": "eq-poison-vents",
+    "name_zh": "排毒口",
+    "name_en": "Poison Vents",
+    "limit": "被动",
+    "text": "每当一名敌方特工在一名己方瘟疫战士·特工 3\" 内被激活时：\n• 若那名敌方特工没有己方毒素指示物，掷一枚 D3：结果为 3 时，它获得一枚。\n• 若那名敌方特工拥有己方毒素指示物，改为对其造成 D3 点伤害（而不是 1 点）。",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p6"
+    }
+   },
+   {
+    "id": "eq-blight-grenades",
+    "name_zh": "疫病手雷",
+    "name_en": "Blight Grenades",
+    "limit": "全队最多 2 次",
+    "text": "己方瘟疫战士·特工拥有以下远程武器（您在战斗中不能选择使用它超过两次）：\n• 疫病手雷：4 攻击骰 / 4+ 命中 / 2/4 伤害 / 范围 6\" / 爆炸 2\" / 集中 / 严重 / 毒素",
+    "source": {
+     "kind": "rule",
+     "ref": "en:p6"
+    }
+   }
+  ],
+  "common": [
+   {
+    "id": "eq-ammo-cache",
+    "name_zh": "1×弹药储备",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-razor-wire",
+    "name_zh": "1×铁丝网",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-comms-device",
+    "name_zh": "1×通讯装置",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-mines",
+    "name_zh": "1×地雷",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-light-barricades",
+    "name_zh": "2×轻型掩体",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-heavy-barricade",
+    "name_zh": "1×重型掩体",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-ladders",
+    "name_zh": "2×爬梯",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-portable-barricade",
+    "name_zh": "1×可移动掩体",
+    "limit": "部署前放置"
+   },
+   {
+    "id": "eq-frag-grenades",
+    "name_zh": "爆破型手雷 · 2×破片",
+    "limit": "全队 2 次"
+   },
+   {
+    "id": "eq-krak-grenades",
+    "name_zh": "爆破型手雷 · 2×穿甲",
+    "limit": "全队 2 次"
+   },
+   {
+    "id": "eq-stun-grenades",
+    "name_zh": "功能型手雷 · 2×震荡",
+    "limit": "全队 2 次"
+   },
+   {
+    "id": "eq-smoke-grenades",
+    "name_zh": "功能型手雷 · 2×烟雾",
+    "limit": "全队 2 次"
+   },
+   {
+    "id": "eq-breaching-charge",
+    "name_zh": "破拆炸药",
+    "limit": "每场一次"
+   }
+  ]
+ },
+ "errata": [
+  {
+   "version": "OCTOBER '26 · 正文/勘误冲突",
+   "kind": "en_diff",
+   "text": "「致命毒素」同一份英文 PDF 里正文（p5）仍是旧的单选项版本，而勘误（p8）已把它改成「二选一：①3\\\"内或可见且7\\\"内一名敌人中毒；②掷2D6，7+则7\\\"内一名敌人中毒」。两处不一致，本页按勘误（较新的修订）采用双选项版本，并在页面上保留本条说明以免误用旧文本。",
+   "affected": [
+    "pm-ff-virulent-poison"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p5 vs en:p8"
+   }
+  },
+  {
+   "version": "OCTOBER '26",
+   "kind": "official_faq",
+   "text": "掷弹兵用疫病手雷射击时，剧毒（Toxic）规则只对拥有您毒素指示物的目标改伤害属性；此判定优先于核心规则中「行动期间武器属性变化」的通常处理。",
+   "affected": [
+    "pm-bombardier"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p7"
+   }
+  },
+  {
+   "version": "OCTOBER '26 · 勘误",
+   "kind": "official_faq",
+   "text": "剧毒（Toxic）改为「对该行动开始时已拥有己方毒素指示物的敌方特工使用本武器时，武器两个伤害属性各 +1」。慈父的祝福、腐烂活力、连枷、持徽手传疫徽记、阿斯塔特、毒素、排毒口、剧毒破灭、腐烂诅咒、致命毒素、飞蝇云、传染均同步修订（详见英文 p8）。",
+   "affected": [
+    "pm-champion",
+    "pm-plaguecaster",
+    "pm-fighter",
+    "pm-icon-bearer",
+    "pm-strat-contagion",
+    "pm-ff-virulent-poison",
+    "eq-poison-vents"
+   ],
+   "source": {
+    "kind": "official_faq",
+    "ref": "en:p8"
+   }
+  },
+  {
+   "version": "v11.5 / 26.8.26 FAQ",
+   "kind": "update",
+   "text": "剧毒（Toxic）描述更新为现行文本：以行动开始时的毒素指示物状态为准，两个伤害属性各 +1。",
+   "affected": [
+    "pm-champion",
+    "pm-bombardier",
+    "pm-warrior"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "1.5",
+   "kind": "update",
+   "text": "「传染」删除旧触发条件「该敌方特工位于一名己方瘟疫战士·特工的控制范围内」，只保留两条可见性条件。",
+   "affected": [
+    "pm-strat-contagion"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "1.6",
+   "kind": "update",
+   "text": "「排毒口」效果修订为：敌方在 3\" 内被激活时，无毒素标记则 D3 出 3 获得一枚；已有毒素标记则改为受 D3 伤害。",
+   "affected": [
+    "eq-poison-vents"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "1.2",
+   "kind": "update",
+   "text": "「飞蝇云」遮挡范围由 3\" 改为 1\"。",
+   "affected": [
+    "pm-strat-cloud-of-flies"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "1.1",
+   "kind": "update",
+   "text": "「毒素」阵营规则补充「不包含己方瘟疫战士·特工」的例外说明。",
+   "affected": [
+    "pm-poison"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "1.0",
+   "kind": "update",
+   "text": "「阿斯塔特」限制改为仅约束远程武器（不再限制近战武器）；「腐烂活力」增加每转折点一次的使用限制。",
+   "affected": [
+    "pm-astartes",
+    "pm-putrescent-vitality"
+   ],
+   "source": {
+    "kind": "update",
+    "ref": "zh:v11.5"
+   }
+  },
+  {
+   "version": "v11.3 勘误",
+   "kind": "en_diff",
+   "text": "汉化版把士兵「疫病匕首」攻击次数印成 5；英文原版为 4 攻击骰，本页按英文取 4。",
+   "affected": [
+    "pm-warrior"
+   ],
+   "source": {
+    "kind": "en_check",
+    "ref": "en:p2 / zh:p10"
+   }
+  }
+ ],
+ "sources": {
+  "zh": {
+   "file": "瘟疫战士 官中修订版 v11.5.pdf",
+   "version": "v11.5",
+   "pdf_pages": 12,
+   "sha256": "555b1c8b022ab4c4c4cbe3f9461ae68655e9efe07cb021fc00be92dbb2b87933"
+  },
+  "en": {
+   "file": "eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf",
+   "version": "2026-10-28",
+   "pdf_pages": 11,
+   "sha256": "f46ba213ba21d6cd2c8c7bd69d93af2f2a0905364727b203a93c4151b7cb224e",
+   "checked_at": "2026-12-03",
+   "status": "local_gw_snapshot_read",
+   "live_current_verified": false,
+   "manifest_sha256": "f46ba213ba21d6cd2c8c7bd69d93af2f2a0905364727b203a93c4151b7cb224e",
+   "manifest_page_count": 11,
+   "manifest_version_excerpt": "2026-10-28"
+  },
+  "core_rules": {
+   "file": "core-rules-update-log_2026-10-28.txt",
+   "version": "2026-10-28"
+  },
+  "extracted_at": "2026-12-03",
+  "extractor": "tools/extract_team.py + 人工逐页比对"
+ }
+}

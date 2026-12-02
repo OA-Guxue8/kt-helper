@@ -36,7 +36,10 @@ CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 # 选人页特征：标题里带 KILL TEAM SELECTION，或页面上有多张竖长透明图
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9 '’&.\-]{4,}$")
 NAME_KEYS = {"PRIME", "SERGEANT", "WARRIOR", "GUNNER", "SNIPER", "CAPTAIN", "MARINE", "GRENADIER",
-             "TREMORSCYTHE", "VENOMSPITTER", "FELLTALON", "WRECKER", "ACOLYTE", "LEADER", "CHIEF"}
+             "TREMORSCYTHE", "VENOMSPITTER", "FELLTALON", "WRECKER", "ACOLYTE", "LEADER", "CHIEF",
+             # 通用特工职称（跨队复用；新增队伍若出现新职称请补在这里）
+             "BOMBARDIER", "CHAMPION", "FIGHTER", "BEARER", "PLAGUECASTER", "HEAVY", "MEDIC",
+             "COMMS", "VETERAN", "TROOPER", "SPECIALIST", "DEMOLITIONIST", "MARKSMAN"}
 
 
 def slugify(name: str) -> str:
@@ -115,21 +118,26 @@ def main() -> None:
                 except Exception:
                     continue
                 w, h = info["width"], info["height"]
-                if w < 300 or h < 400 or h / max(w, 1) < 1.05:
-                    continue
+                if w < 300 or h < 400 or h / max(w, 1) < 0.85:
+                    continue  # 全身图：允许接近方形（部分重甲/蹲姿模型），但排除宽幅横图
                 bbox = page.get_image_bbox(im)
                 if (bbox[2] - bbox[0]) < 90 or (bbox[3] - bbox[1]) < 120:
                     continue
 
-                # 3. 归属：名字是图块左上角的条，按"左侧对齐 + 正上方最近"匹配
-                best, best_d = None, 1e9
+                # 3. 归属：同名行可能并列在同一条 y 上（选人页左右两栏），
+                #    所以先按「图块上方的垂直贴近度」，再按「水平左对齐距离」排序。
+                best, best_key = None, None
                 for n in names:
                     nb = n["bbox"]
-                    if abs(nb[0] - bbox[0]) > 260:
+                    dx = abs(nb[0] - bbox[0])
+                    if dx > 260:
                         continue
                     d = bbox[1] - nb[3]
-                    if -30 <= d < 120 and d < best_d:
-                        best, best_d = n["text"], d
+                    if not (-30 <= d < 120):
+                        continue
+                    key = (round(d / 10), dx)
+                    if best_key is None or key < best_key:
+                        best, best_key = n["text"], key
                 if not best:
                     continue
 
@@ -138,7 +146,8 @@ def main() -> None:
                     mpix = pymupdf.Pixmap(pymupdf.csGRAY, mpix)
                 opaque_ratio = sum(mpix.samples) / (255.0 * len(mpix.samples))
                 if opaque_ratio > 0.985:
-                    report.append({"name": best, "page": pno + 1, "skip": "mask 几乎全不透明，需改用页面裁切"})
+                    report.append({"name": best, "page": pno + 1, "xref": xref,
+                                   "skip": f"mask 几乎全不透明 (opaque={opaque_ratio:.3f})，需改用页面裁切"})
                     continue
 
                 img = composite(doc, xref, smask)
