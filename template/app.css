@@ -543,14 +543,6 @@ main { padding-bottom: 4rem; }
 .hl { animation: hl 1.6s ease-out; }
 @keyframes hl { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: 0 0 0 0 rgba(242, 91, 33, 0); } }
 
-/* 打印：能直接出卡 */
-@media print {
-  :root { --bg: #fff; --text: #000; }
-  body { background: #fff; }
-  .mast, .foot, .to-top, .kw-tip, .overlay, .roster, .section-head .note { display: none !important; }
-  .op-card { box-shadow: none; border: 1px solid #000; page-break-inside: avoid; break-inside: avoid; }
-  .section { padding-top: .6rem; }
-}
 
 /* ── 槽位式编队 ───────────────────────────────────────────────────────── */
 .roster-title { font-size: .78rem; letter-spacing: .12em; color: var(--accent-2); margin: 0 0 .5rem; }
@@ -593,17 +585,6 @@ main { padding-bottom: 4rem; }
 }
 .md-chip[aria-pressed="true"] { border-color: var(--accent); background: rgba(242, 91, 33, .18); }
 .md-note { font-size: .74rem; color: var(--text-dim); margin-top: .5rem; }
-
-/* 打印：只出特工卡 */
-@media print {
-  .mast, .foot, .to-top, .roster, .kw-tip, .overlay, .hero, .hero-grid, #team-modules, .section-head { display: none !important; }
-  body { background: #fff !important; color: #000 !important; }
-  .section { padding-top: 0 !important; }
-  .section:not(#operatives) { display: none !important; }
-  .op-card { box-shadow: none !important; border: 1px solid #888; page-break-inside: avoid; break-inside: avoid; margin-bottom: 4mm; }
-  .op-card .op-portrait { background: #f4f4f2 !important; }
-  .op-portrait figcaption, .op-tools .link-btn { display: none !important; }
-}
 
 /* ── 浅色主题细节（保证对比度） ─────────────────────────────────────── */
 :root[data-theme="light"] .btn { color: #7a2c0d; border-color: #c2481a; background: rgba(194, 72, 26, .10); }
@@ -892,3 +873,124 @@ main { padding-bottom:5rem; }
 /* 队伍特色模块的交互提示（默认 hidden，由模块 JS 填充后才显示） */
 .md-warn { font-size: .74rem; color: #ff9d7a; margin-top: .35rem; }
 :root[data-theme="light"] .md-warn { color: #a63a10; }
+
+/* ══ 深浅色一致性修正 ════════════════════════════════════════════════════
+   这些元素原来写死 #fff：暗色主题没毛病，但切到浅色后背景变白，
+   文字就"白字白底"看不见了（点名：关键词浮层的一句话解释）。
+   统一走 --text-strong，主题切换时自动反转。 */
+:root { --text-strong: #ffffff; }
+:root[data-theme="light"] { --text-strong: #1c1c1e; }
+
+.tabs button[aria-current="true"] { color: var(--text-strong); }
+.chip.role { color: var(--text-strong); }
+.mini-panel li b { color: var(--text-strong); }
+.kw-tip .tip-short { color: var(--text-strong); }
+.eq-pick[aria-pressed="true"],
+.md-mark[aria-pressed="true"],
+.bt-tp.on { color: var(--text-strong); }
+
+/* 浮层本身也补一下浅色下的对比：边框、阴影、来源标签 */
+:root[data-theme="light"] .kw-tip {
+  border-color: rgba(165, 72, 34, .38);
+  box-shadow: 0 16px 40px rgba(40, 34, 26, .18);
+}
+:root[data-theme="light"] .kw:hover,
+:root[data-theme="light"] .kw[aria-expanded="true"] { color: #8f3a14; }
+
+/* ══ 打印选择面板 ════════════════════════════════════════════════════════ */
+.print-box { width: min(520px, 100%); }
+.print-box-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+.print-box-head h2 { font-size: 1.05rem; letter-spacing: -.01em; }
+.print-box-head .icon-btn { margin-left: auto; font-size: 1.15rem; line-height: 1; }
+.print-hint { font-size: .76rem; color: var(--text-dim); margin: 0 0 .7rem; }
+.print-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .6rem; }
+@media (max-width: 520px) { .print-opts { grid-template-columns: 1fr; } }
+.print-opt {
+  display: flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--chip-bg); font-size: .82rem;
+}
+.print-opt:hover { border-color: rgba(165, 72, 34, .35); }
+.print-opt input { width: 16px; height: 16px; accent-color: var(--accent); flex: 0 0 auto; }
+.print-opt span { display: flex; align-items: baseline; gap: .4rem; min-width: 0; }
+.print-opt em {
+  font-style: normal; font-size: .58rem; letter-spacing: .08em;
+  color: var(--text-dim); text-transform: uppercase;
+}
+.print-actions { display: flex; gap: .5rem; margin-top: .9rem; flex-wrap: wrap; }
+.print-actions .btn:not(.ghost) { margin-left: auto; }
+
+#print-head { display: none; }
+
+/* ══ 打印 ════════════════════════════════════════════════════════════════
+   原则：屏幕上有什么，纸上就能打什么；具体打哪几块由玩家在面板里勾选。
+   未勾选的 <section> 由 JS 打上 .print-skip；第一块可见板块打 .print-first。 */
+@media print {
+  @page { margin: 12mm 10mm; }
+
+  :root {
+    --bg: #fff; --bg-2: #fff; --bg-3: #fff;
+    --text: #000; --text-dim: #333; --text-soft: #000; --text-strong: #000;
+    --line: rgba(0, 0, 0, .35); --chip-bg: #f2f2f2; --slot-bg: #f7f7f7;
+    --paper: #fff; --stage-bg: #f4f4f2; --shadow: none;
+    --mast-bg1: #fff; --mast-bg2: #fff; --tip-bg: #fff;
+    --hero-bg: #fff; --ploy-bg: #fff; --panel-sunk: #fff;
+  }
+  html, body { background: #fff !important; color: #000 !important; }
+
+  /* 交互外壳一律不打 */
+  .mast, .foot, .to-top, .kw-tip, .overlay, .back-home,
+  .op-tools, .btn-row, .msgs { display: none !important; }
+
+  /* 玩家没勾的板块 */
+  .print-skip { display: none !important; }
+
+  /* 打印页眉：队名 / 版本 / 打印范围 / 免责 */
+  #print-head { display: block !important; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 2px solid #000; }
+  #print-head .ph-main { display: flex; align-items: baseline; gap: 6mm; flex-wrap: wrap; }
+  #print-head .ph-name { font-size: 15pt; font-weight: 700; letter-spacing: .02em; }
+  #print-head .ph-name .en { font-size: 8pt; letter-spacing: .16em; margin-left: 2mm; font-weight: 400; }
+  #print-head .ph-meta { font-size: 8pt; color: #333; }
+  #print-head .ph-sub { font-size: 8pt; margin-top: 1.5mm; }
+  #print-head .ph-note { font-size: 7pt; color: #555; margin-top: 1mm; }
+
+  /* 板块分页：第一块紧接页眉，其余另起一页 */
+  .section { padding: 0 !important; break-before: page; page-break-before: always; }
+  .section.print-first { break-before: auto; page-break-before: auto; }
+  .section-head { display: flex !important; border-bottom: 1.5px solid #000; margin: 0 0 3mm; padding-bottom: 1.5mm; }
+  .section-head .note { display: inline !important; }
+
+  /* 关键词：纸上没有浮层，去掉虚线和强调色 */
+  .kw { color: inherit !important; border-bottom: 0 !important; }
+
+  /* 卡片：去阴影/圆角，换细边，避免跨页截断 */
+  .op-card, .rule-card, .ploy, .eq, .mission, .panel, .md-panel, .mini-panel, .hero,
+  .slot, .summary {
+    background: #fff !important; box-shadow: none !important;
+    border: 1px solid #999 !important; border-radius: 0 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  .hero { padding: 4mm !important; }
+  .op-card, .rule-card, .ploy, .eq, .mission, .panel, .md-panel, .slot {
+    break-inside: avoid; page-break-inside: avoid; margin-bottom: 4mm;
+  }
+
+  /* 官方数据卡的黑头黑脚在纸上保留（这是它的识别特征） */
+  .op-head, .op-foot { background: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .op-head *, .op-id h3, .stat b, .stat .unit, .op-kws, .base-badge, .op-kws li { color: #fff !important; }
+  .op-portrait { background: #f4f4f2 !important; }
+  .op-portrait figcaption { display: none !important; }
+
+  /* 表格：黑字细线 */
+  .wpn tbody td { background: #fff !important; border-bottom: 1px solid #ccc !important; }
+  .wpn thead th { border-bottom: 1px solid #000 !important; }
+
+  /* 编队里的控件：打印时当纯文本 */
+  select, input {
+    border: 0 !important; background: transparent !important; color: #000 !important;
+    -webkit-appearance: none; appearance: none; padding: 0 !important; font: inherit;
+  }
+  details > summary { list-style: none; }
+  a { color: #000 !important; text-decoration: none; }
+  img { max-width: 100% !important; }
+}

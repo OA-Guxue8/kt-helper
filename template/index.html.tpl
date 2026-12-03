@@ -37,6 +37,9 @@
   </div>
 </header>
 
+<!-- 只在打印时出现：队名/版本/来源声明，模仿官方模板的页眉（必须在 main 之前，否则会打到末尾）-->
+<div id="print-head" aria-hidden="true"></div>
+
 <main class="wrap" id="main"></main>
 
 <footer class="foot" id="foot"></footer>
@@ -57,8 +60,24 @@
   </div>
 </div>
 
-<button class="to-top" id="to-top" type="button" aria-label="回到顶部">{{UP_ICON}}</button>
+<!-- 打印选择：像官方模板那样把所有板块都列出来，由玩家勾选要打哪几页 -->
+<div class="overlay" id="print-menu" hidden>
+  <div class="overlay-box print-box" role="dialog" aria-label="打印选项">
+    <div class="print-box-head">
+      <h2>打印 / 导出 PDF</h2>
+      <button class="icon-btn" id="print-cancel" type="button" aria-label="关闭">×</button>
+    </div>
+    <p class="print-hint">勾选要打印的板块。打印时可在系统对话框里选「另存为 PDF」。</p>
+    <div class="print-opts" id="print-opts"></div>
+    <div class="print-actions">
+      <button type="button" class="btn ghost" id="print-all">全选</button>
+      <button type="button" class="btn ghost" id="print-none">清空</button>
+      <button type="button" class="btn" id="print-go">开始打印</button>
+    </div>
+  </div>
+</div>
 
+<button class="to-top" id="to-top" type="button" aria-label="回到顶部">{{UP_ICON}}</button>
 <script>
 window.TEAM = {{TEAM_JSON}};
 window.GLOSSARY = {{GLOSSARY_JSON}};

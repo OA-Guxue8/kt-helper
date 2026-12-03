@@ -465,7 +465,150 @@
       try { localStorage.setItem(FONT_KEY, next); } catch (e) {}
     });
     var pb = $("#print-deck");
-    if (pb) pb.addEventListener("click", function () { window.print(); });
+    if (pb) pb.addEventListener("click", openPrintMenu);
+  }
+
+  /* ── 打印：板块自选（像官方模板那样全都可选）─────────────────────────
+     旧版打印 CSS 直接把"非特工板块"全部 display:none，所以只能出数据卡。
+     现在改成：打印前给未勾选的 <section> 加 .print-skip，由 @media print 隐藏。
+     Ctrl+P 同样生效（beforeprint 里重新套一次过滤）。 */
+  var PRINT_KEY = "kt-print-sections";
+  var printPick = {};
+
+  function printSections() { return allSections(); }
+
+  function loadPrintPick() {
+    var p = null;
+    try { p = JSON.parse(localStorage.getItem(PRINT_KEY) || "null"); } catch (e) {}
+    if (!p || typeof p !== "object") p = {};
+    printSections().forEach(function (s) {
+      if (typeof p[s.id] !== "boolean") p[s.id] = true;   // 默认全选
+    });
+    return p;
+  }
+  function savePrintPick() {
+    try { localStorage.setItem(PRINT_KEY, JSON.stringify(printPick)); } catch (e) {}
+  }
+
+  function renderPrintOpts() {
+    var box = $("#print-opts");
+    if (!box) return;
+    box.innerHTML = printSections().map(function (s) {
+      return '<label class="print-opt"><input type="checkbox" data-print-sec="' + esc(s.id) + '"' +
+        (printPick[s.id] ? " checked" : "") + "><span>" + esc(s.zh) +
+        '<em>' + esc(s.en) + "</em></span></label>";
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-print-sec]"), function (cb) {
+      cb.addEventListener("change", function () {
+        printPick[cb.getAttribute("data-print-sec")] = cb.checked;
+        savePrintPick();
+      });
+    });
+  }
+
+  function openPrintMenu() {
+    printPick = loadPrintPick();
+    renderPrintOpts();
+    var m = $("#print-menu");
+    if (m) m.hidden = false;
+  }
+  function closePrintMenu() {
+    var m = $("#print-menu");
+    if (m) m.hidden = true;
+  }
+
+  function applyPrintFilter() {
+    var firstMarked = false;
+    printSections().forEach(function (s) {
+      var el = document.getElementById(s.id);
+      if (!el) return;
+      var on = printPick[s.id] !== false;
+      el.classList.toggle("print-skip", !on);
+      // 第一块可见板块紧接打印页眉，不要另起一页（否则开头会多一张空白）
+      el.classList.toggle("print-first", on && !firstMarked);
+      if (on) firstMarked = true;
+    });
+  }
+  function clearPrintFilter() {
+    printSections().forEach(function (s) {
+      var el = document.getElementById(s.id);
+      if (el) el.classList.remove("print-skip", "print-first");
+    });
+  }
+
+  // 打印前把折叠内容全部展开（CSS 无法强制打开 <details>），打印后还原
+  var printOpenedDetails = [];
+  function openAllDetailsForPrint() {
+    printOpenedDetails = [];
+    Array.prototype.forEach.call(document.querySelectorAll("details:not([open])"), function (d) {
+      d.open = true;
+      printOpenedDetails.push(d);
+    });
+  }
+  function restoreDetailsAfterPrint() {
+    printOpenedDetails.forEach(function (d) { d.open = false; });
+    printOpenedDetails = [];
+  }
+
+  function buildPrintHead() {
+    var head = $("#print-head");
+    if (!head) return;
+    var m = TEAM.meta || {};
+    var picked = printSections()
+      .filter(function (s) { return printPick[s.id] !== false; })
+      .map(function (s) { return s.zh; }).join(" · ");
+    var ver = (m.version_zh || {}).label || "";
+    var gw = (m.version_en || {}).updated || "";
+    head.innerHTML =
+      '<div class="ph-main">' +
+        '<div class="ph-name">' + esc(m.name_zh || "") +
+          (m.name_en ? '<span class="en">' + esc(m.name_en) + "</span>" : "") + "</div>" +
+        '<div class="ph-meta">' +
+          ((m.prototype || []).length ? esc(m.prototype.join(" · ")) + "　" : "") +
+          (ver ? "汉化 " + esc(ver) : "") +
+          (gw ? "　GW " + esc(gw) : "") +
+        "</div>" +
+      "</div>" +
+      '<div class="ph-sub">打印内容：' + esc(picked || "（未选板块）") + "</div>" +
+      '<div class="ph-note">非官方玩家自建工具 · 仅供个人对局查阅 · 规则以官方最新文件为准</div>';
+  }
+
+  function goPrint() {
+    closePrintMenu();
+    buildPrintHead();
+    openAllDetailsForPrint();
+    applyPrintFilter();
+    window.print();
+  }
+
+  function bindPrint() {
+    printPick = loadPrintPick();
+    var m = $("#print-menu");
+    if (m) m.addEventListener("click", function (ev) { if (ev.target.id === "print-menu") closePrintMenu(); });
+    var go = $("#print-go");
+    if (go) go.addEventListener("click", goPrint);
+    var cancel = $("#print-cancel");
+    if (cancel) cancel.addEventListener("click", closePrintMenu);
+    var all = $("#print-all");
+    if (all) all.addEventListener("click", function () {
+      printSections().forEach(function (s) { printPick[s.id] = true; });
+      savePrintPick(); renderPrintOpts();
+    });
+    var none = $("#print-none");
+    if (none) none.addEventListener("click", function () {
+      printSections().forEach(function (s) { printPick[s.id] = false; });
+      savePrintPick(); renderPrintOpts();
+    });
+    // 浏览器自带打印（Ctrl+P）也按当前勾选执行
+    window.addEventListener("beforeprint", function () {
+      buildPrintHead();
+      openAllDetailsForPrint();
+      applyPrintFilter();
+    });
+    window.addEventListener("afterprint", function () {
+      clearPrintFilter();
+      restoreDetailsAfterPrint();
+    });
   }
 
   /* ── 队伍特色模块 ───────────────────────────────────────────────────── */
@@ -885,7 +1028,7 @@
     box.hidden = false;
   }
   function closeOverlay() {
-    ["#lightbox", "#search"].forEach(function (s) { var el = $(s); if (el) el.hidden = true; });
+    ["#lightbox", "#search", "#print-menu"].forEach(function (s) { var el = $(s); if (el) el.hidden = true; });
   }
 
   var INDEX = [];
@@ -1110,6 +1253,7 @@
     bindChrome();
     bindRoster();
     bindTips();
+    bindPrint();
     buildIndex();
     loadRoster();
     refreshRoster();
