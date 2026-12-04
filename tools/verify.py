@@ -251,6 +251,9 @@ def html_text(path: str) -> tuple[str, str]:
         html = f.read()
     text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
     text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+    # Ability classification labels are UI chrome. Exclude only these labels
+    # when checking contiguous PDF text across a recovered action heading.
+    text = re.sub(r'<span class="op-skill-kind">(?:专属行动|特工能力)</span>', '', text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("&quot;", '"').replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
     return html, norm(text)

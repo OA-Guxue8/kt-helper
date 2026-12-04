@@ -1,0 +1,411 @@
+{
+  "pdf": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+  "sha256": "93dff6825b9ace6b44da58c9445e8ae24bef408831069c34dc828f34fb0a71e1",
+  "operatives": {
+    "裁决官督法者": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "2+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Shotpistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/3",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Dominator maul & assault shield",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Lethal 5+, Shock, Repress*"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "3+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "9"
+      }
+    },
+    "裁决官惩戒者": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Excruciator maul",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "5/5",
+          "rules": "Rending, Shock"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官外科医生": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官炮手": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Grenade launcher",
+          "atk": "5",
+          "hit": "4+",
+          "dmg": "4/5",
+          "rules": "Piercing 1"
+        },
+        {
+          "name": "Heavy stubber (focused)",
+          "atk": "5",
+          "hit": "4+",
+          "dmg": "4/5",
+          "rules": "Heavy (Dash Only)"
+        },
+        {
+          "name": "Heavy stubber (sweeping)",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "4/5",
+          "rules": "Heavy (Dash Only),  Torrent 1\""
+        },
+        {
+          "name": "Webber",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Range 12\", Severe, Stun"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官束犬大师": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Shotpistol",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "3/3",
+          "rules": "Range 8”"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "R-VR 赛博獒犬": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Mechanical bite",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "3/5",
+          "rules": "Lethal 5+"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官定迹者": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官神枪手": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Executioner shotgun (concealed)",
+          "atk": "4",
+          "hit": "2+",
+          "dmg": "4/0",
+          "rules": "Devastating 4, Heavy, Silent, Concealed Position*"
+        },
+        {
+          "name": "Executioner shotgun (mobile)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "-"
+        },
+        {
+          "name": "Executioner shotgun (stationary)",
+          "atk": "4",
+          "hit": "2+",
+          "dmg": "4/0",
+          "rules": "Devastating 4, Heavy"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官启示者": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Scoped shotpistol (short range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/3",
+          "rules": "Range 8\", Lethal 5+"
+        },
+        {
+          "name": "Scoped shotpistol (long range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/3",
+          "rules": "-"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官冲覆者": {
+      "page": 4,
+      "rows": [
+        {
+          "name": "Shotpistol",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "3/3",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Shock maul & assault shield",
+          "atk": "4",
+          "hit": "4+",
+          "dmg": "4/4",
+          "rules": "Shock, Repress*"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "8"
+      }
+    },
+    "裁决官警戒者": {
+      "page": 4,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    },
+    "裁决官辨音者": {
+      "page": 4,
+      "rows": [
+        {
+          "name": "Combat shotgun (close range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/4",
+          "rules": "Range 6\""
+        },
+        {
+          "name": "Combat shotgun (long range)",
+          "atk": "4",
+          "hit": "5+",
+          "dmg": "2/2",
+          "rules": "-"
+        },
+        {
+          "name": "Repression baton",
+          "atk": "3",
+          "hit": "4+",
+          "dmg": "2/3",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "2",
+        "move": "6\"",
+        "save": "4+",
+        "wounds": "8"
+      }
+    }
+  }
+}

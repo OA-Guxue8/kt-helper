@@ -1,29 +1,33 @@
 # AGENTS.md · 接手手册（工具优先）
 
-> 这是**工具/工厂**项目：5 支样例只是测试夹具，不要批量生产，不要为了页面好看而重写规则文字。
+> 这是**工具/工厂**项目：6 支样例只是测试夹具，不要批量生产，不要为了页面好看而重写规则文字。
 
 ---
 
 ## 0. 三条铁律
 
 1. **正文逐字来自人工汉化 PDF**；不中译中、不总结、不补写、不删减。
-2. **英文官方 PDF 只取全身美术**，规则文字一律禁止来自英文版。
+2. **英文官方 PDF 用于全身图、特工属性条与可选武器文字版**。武器数值读取 GW PDF 文字层并标明页码；中文正文和原卡继续来自汉化 PDF。
 3. **展示层可以设计，内容必须可回溯 PDF**：全身图、悬浮词条、编队、打印都是我方的呈现方式；页面上的每句规则都要能在 PDF 原文找到。
 
 用户明确要求保留：全身图 + 关键词悬浮查询 + 编队；**比赛记录表不要做**。
 
 ---
 
-## 1. 环境
+## 1. 首次接手
+
+在仓库根目录先运行 `python -X utf8 tools/tests/test_data.py`。此项只用标准库，无需 PDF、素材或本机配置。安装依赖后，用 `python tools/tests/run_all.py` 跑渲染与数据契约，再用 `python tools/build.py raveners` 预览单队。缺图预览和完整验收的区别见 [README](README.md)。
+
+### 完整抽取环境
 
 ```bash
 # Python 3.10+，安装依赖
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 `config/paths.local.json`（不入库，从 `paths.example.json` 复制后填写）：
 - `zh_team_dir`：中文人工汉化小队 PDF 所在目录
-- `en_team_dir`：官方英文 PDF 目录（仅用于全身图美术，可选）
+- `en_team_dir`：官方英文 PDF 目录（全身图、特工属性、武器表）
 - `site_dir`：站点仓库目录（GitHub Pages 克隆，`--push` 时用）
 
 Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
@@ -33,18 +37,19 @@ Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
 ## 2. 主流程
 
 ```powershell
-& $py tools/make_site.py              # ①单测 ②抽取 ③全身图 ④自检 ⑤构建（--push 发布 / --skip-extract 跳过抽取）
+python tools/make_site.py              # 单测 → 中文抽取 → 全身图 → 英文武器表 → 构建 → 自检（--push 发布）
 ```
 
 单独跑：
 
 ```powershell
-& $py tools/tests/run_all.py          # 渲染 + 数据契约测试（改 build.py / 数据后必跑）
-& $py tools/extract_zh.py            # PDF -> team.json（含审计 + 本队词条）
-& $py tools/extract_art.py           # 英文 PDF -> assets/art-NN.png，写 operatives[].art
-& $py tools/verify.py                # 逐字核对 + 结构 + 新功能 + 站点
-& $py tools/build.py --all           # -> dist/site
-& $py tools/extract_zh.py --force-fallback   # 测试版式兜底（写入 fallback 数据）
+python tools/tests/run_all.py          # 渲染 + 数据契约测试（改 build.py / 数据后必跑）
+python tools/extract_zh.py            # PDF -> team.json（含审计 + 本队词条）
+python tools/extract_art.py           # 英文 PDF -> assets/art-NN.png，写 operatives[].art
+python tools/extract_gw_weapons.py    # 英文 PDF 文字层 -> gw-weapons.json
+python tools/build.py --all           # -> dist/site
+python tools/verify.py                # 核对本次网页、素材与 PDF
+python tools/extract_zh.py --force-fallback 队名片段   # 在实验副本执行，会写入队伍数据
 ```
 
 **任何一步失败就停下修，不带错误继续。改了 build.py 的渲染逻辑，先跑 ① 单测再继续。**
@@ -53,7 +58,7 @@ Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
 
 ## 3. 当前范围
 
-`config/site-teams.json` 登记的 **5 支样例**：raveners / angels-of-death / legionaries / exaction-squad / plague-marines。
+`config/site-teams.json` 登记的 **6 支样例**：raveners / angels-of-death / legionaries / exaction-squad / plague-marines / nemesis-claw。
 不在范围：总规页面、全部小队、比赛记录表、骰子计分、规则裁决、编队合法性校验（只做名单/选项勾选）。
 
 ---
@@ -80,9 +85,9 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 
 1. PDF 放 `zh_team_dir`，在 `config/site-teams.json` 加一行；
 2. 在 `config/art-map.json` 补该队英文 PDF 名 + 特工名→全身图 slug（可先跑 `extract_art.py` 看抽取报告）；
-3. `make_site.py --team <片段>`；
+3. `python tools/make_site.py --team <文件名片段>`（只筛选中文抽取，后续步骤仍需全量输入）；
 4. 四关：审计 0 异常 → verify 全绿 → 悬浮词条/全身图/编队抽查 → A4 纵/横打印不跨页；
-5. 全过再留；队数保持小规模（当前 5 支）。
+5. 全过再留；队数保持小规模（当前 6 支）。
 
 **版式不一样**：先看是否触发 fallback（页面会按页呈现），再改 `extract_zh.py` 的版式规则；不要在 JSON/网页手写规则文字。
 
@@ -104,7 +109,7 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 
 - [ ] `tools/verify.py` 全绿（0 错误；警告逐条看过）
 - [ ] 7 板块（编队替代比赛记录表），战略/交战略独立
-- [ ] 44 张全身图全部显示、无破图、手机不溢出
+- [ ] 所有登记特工的全身图全部显示、无破图、手机不溢出
 - [ ] 悬浮词条：抽 10 条与 JSON/PDF 原文一致；打印时不影响排版
 - [ ] 编队：可满编、可复制、刷新保留；选项与 PDF 记录表一致
 - [ ] A4 纵向/横向各打一份：无跨页截断、无空白页

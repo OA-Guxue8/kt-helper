@@ -1,0 +1,26 @@
+{
+  "exaction-squad": {
+    "url": "https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+    "sha256": "93dff6825b9ace6b44da58c9445e8ae24bef408831069c34dc828f34fb0a71e1"
+  },
+  "legionaries": {
+    "url": "https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+    "sha256": "abd3e49d1da7db37702b78a52069ce963fb6b058c594239b9e8018c5ab1a1cdf"
+  },
+  "nemesis-claw": {
+    "url": "https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_nemesis_claw-ybccnd9qcw-2c6utdqxa5.pdf",
+    "sha256": "f99de272ce92ef1344b98df4787242b0e05449e77dbd3c6b03924457c19658c8"
+  },
+  "plague-marines": {
+    "url": "https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf",
+    "sha256": "f46ba213ba21d6cd2c8c7bd69d93af2f2a0905364727b203a93c4151b7cb224e"
+  },
+  "raveners": {
+    "url": "https://assets.warhammer-community.com/eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+    "sha256": "7f98dde609ba0ab3600f4863b6345327ea7e4bef84adaad7c3050a64b336fa32"
+  },
+  "angels-of-death": {
+    "url": "https://assets.warhammer-community.com/eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg.pdf",
+    "sha256": "2accbc12dd174a170173ecff0022234a42611a6cf20b8f11e31e65239a25d9c5"
+  }
+}

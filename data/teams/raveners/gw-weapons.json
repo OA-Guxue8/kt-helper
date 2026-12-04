@@ -1,0 +1,177 @@
+{
+  "pdf": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+  "sha256": "7f98dde609ba0ab3600f4863b6345327ea7e4bef84adaad7c3050a64b336fa32",
+  "operatives": {
+    "蛇虫王虫": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Tail blade",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Rending, Silent"
+        },
+        {
+          "name": "Scything talons & rending claws",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Rending"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "5+",
+        "wounds": "19"
+      }
+    },
+    "蛇虫毒爪": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Pincer tail",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Silent"
+        },
+        {
+          "name": "Toxic glands",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 6\", Silent, Poison*"
+        },
+        {
+          "name": "Toxic scythes",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Lethal 5+, Shock, Poison*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "5+",
+        "wounds": "18"
+      }
+    },
+    "蛇虫颤镰": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Pincer tail",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Silent"
+        },
+        {
+          "name": "Scything talons & rending claws",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Rending"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "5+",
+        "wounds": "18"
+      }
+    },
+    "蛇虫喷毒": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Pincer tail",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Silent"
+        },
+        {
+          "name": "Venom bolt (blast)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/5",
+          "rules": "Range 8\", Blast 2\", Poison*"
+        },
+        {
+          "name": "Venom bolt (focused)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Range 8\", Piercing 1, Poison*"
+        },
+        {
+          "name": "Scything talons",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "5+",
+        "wounds": "18"
+      }
+    },
+    "蛇虫破袭": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Bone mace",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Piercing 1, Silent"
+        },
+        {
+          "name": "Scything talons & crushing claws",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Crush*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "4+",
+        "wounds": "18"
+      }
+    },
+    "蛇虫武士": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Pincer tail",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 3\", Silent"
+        },
+        {
+          "name": "Scything talons",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "7\"",
+        "save": "5+",
+        "wounds": "18"
+      }
+    }
+  }
+}

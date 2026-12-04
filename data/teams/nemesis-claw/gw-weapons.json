@@ -1,0 +1,318 @@
+{
+  "pdf": "eng_28-10_kill_team_team_rules_nemesis_claw-ybccnd9qcw-2c6utdqxa5.pdf",
+  "sha256": "f99de272ce92ef1344b98df4787242b0e05449e77dbd3c6b03924457c19658c8",
+  "operatives": {
+    "午夜领主卓见者": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Plasma pistol (standard)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/5",
+          "rules": "Range 8\", Piercing 1"
+        },
+        {
+          "name": "Plasma pistol (supercharge)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Range 8\", Hot, Lethal 5+, Piercing 1"
+        },
+        {
+          "name": "Nostraman chainblade",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Rending"
+        },
+        {
+          "name": "Power fist",
+          "atk": "5",
+          "hit": "4+",
+          "dmg": "5/7",
+          "rules": "Brutal"
+        },
+        {
+          "name": "Power maul",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/6",
+          "rules": "Shock"
+        },
+        {
+          "name": "Power weapon",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/6",
+          "rules": "Lethal 5+"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "15"
+      }
+    },
+    "午夜领主布恐者": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Scoped bolt pistol (short range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\", Lethal 5+"
+        },
+        {
+          "name": "Scoped bolt pistol (long range)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        },
+        {
+          "name": "Terrorchem vial",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "2/0",
+          "rules": "Range 6\", Blast 2\", Devastating 3, Limited 1, Saturate, Terrorchem*"
+        },
+        {
+          "name": "Tainted blade",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "3/5",
+          "rules": "Terrorchem*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主炮手": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Flamer",
+          "atk": "4",
+          "hit": "2+",
+          "dmg": "3/3",
+          "rules": "Range 8\", Saturate, Torrent 2\""
+        },
+        {
+          "name": "Meltagun",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "6/3",
+          "rules": "Range 6\", Devastating 4, Piercing 2"
+        },
+        {
+          "name": "Plasma gun (standard)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/6",
+          "rules": "Piercing 1"
+        },
+        {
+          "name": "Plasma gun (supercharge)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "5/6",
+          "rules": "Hot, Lethal 5+, Piercing 1"
+        },
+        {
+          "name": "Fists",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主重炮手": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Heavy bolter (focused)",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Heavy (Reposition only), Piercing Crits 1"
+        },
+        {
+          "name": "Heavy bolter (sweeping)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Heavy (Reposition only), Piercing Crits 1, Torrent 1\""
+        },
+        {
+          "name": "Missile launcher (frag)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/5",
+          "rules": "Blast 2\", Heavy (Reposition only)"
+        },
+        {
+          "name": "Missile launcher (krak)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "5/7",
+          "rules": "Heavy (Reposition only), Piercing 1"
+        },
+        {
+          "name": "Fists",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主啸叫者": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Lightning claws",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Ceaseless, Lethal 5+"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主窃皮者": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Nostraman chainglaive",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/6",
+          "rules": "Rending"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主腹语师": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Chainsword",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "午夜领主战士": {
+      "page": 3,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Boltgun",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        },
+        {
+          "name": "Chainsword",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "-"
+        },
+        {
+          "name": "Fists",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "6\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    }
+  }
+}

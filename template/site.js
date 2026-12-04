@@ -84,7 +84,7 @@
       slider.style.setProperty("--pct", pct);
     }
     var label = byId("font-sz-label");
-    if (label) label.textContent = Math.round(px) + "px";
+    if (label) label.textContent = px + "px";
   }
 
   safe(function () {
@@ -97,13 +97,19 @@
       lsSet("kt2:theme", next);
     });
     var slider = byId("font-slider");
-    if (slider) {
-      on(slider, "input", function () {
-        var v = clampFont(parseFloat(slider.value));
-        applyFont(v);
-        lsSet(FONT_SIZE_KEY, String(v));
-      });
+    function commit(v) {
+      v = clampFont(v);
+      applyFont(v);
+      lsSet(FONT_SIZE_KEY, String(v));
     }
+    if (slider) {
+      on(slider, "input", function () { commit(parseFloat(slider.value)); });
+    }
+    function stepButton(id, delta) {
+      on(byId(id), "click", function () { commit(Number(slider.value) + delta); });
+    }
+    stepButton("font-minus", -0.5);
+    stepButton("font-plus", 0.5);
   });
 
   /* ---------------- 导航 / 目录高亮 ---------------- */
@@ -430,12 +436,9 @@
     var terms = window.KT_GLOSSARY;
     if (!Array.isArray(terms) || !terms.length) return;
     var main = byId("main");
-    var pop = byId("kw-pop");
-    if (!main || !pop) return;
-    var popTerm = pop.querySelector(".kw-pop-term");
-    var popFull = pop.querySelector(".kw-pop-full");
-    var popSource = pop.querySelector(".kw-pop-source");
-    var popBack = pop.querySelector(".kw-pop-back");
+    var host = byId("kw-windows");
+    var template = byId("kw-pop-template");
+    if (!main || !host || !template) return;
 
     var byIdMap = {};
     var entries = [];
@@ -511,7 +514,8 @@
           if (!seg.kw) { frag.appendChild(doc.createTextNode(seg.text)); return; }
           var term = seg.kw.term;
           if (term.priority === 1 && usedPriority) usedPriority[term.id || term.term] = true;
-          var span = doc.createElement("span");
+          var span = doc.createElement(rootEl.classList.contains("kw-pop-full") ? "button" : "span");
+          if (span.tagName === "BUTTON") span.type = "button";
           span.className = "kw";
           span.setAttribute("data-kw", term.id || term.term);
           span.setAttribute("data-term", term.term);
@@ -537,151 +541,153 @@
       if (!section.querySelector(".kw")) markRoot(section, null, {});
     });
 
-    var stack = [];
-    var currentId = null;
-    var pinned = false;
-    var hoverTimer = null;
-    var hideTimer = null;
+    var preview = null, hoverTimer, hideTimer, layer = 0;
+    var windows = new Map(); // term id -> {pop, anchor}
 
-    function termFor(id) { return byIdMap[id]; }
-
-    var popPin = pop.querySelector(".kw-pop-pin");
-
-    function updatePinBtn() {
-      if (!popPin) return;
-      popPin.textContent = pinned ? "📌 已钉住" : "钉住";
-      if (pinned) pop.setAttribute("data-pinned", ""); else pop.removeAttribute("data-pinned");
+    function place(pop, x, y) {
+      pop.style.left = Math.max(8, Math.min(x, root.clientWidth - pop.offsetWidth - 8)) + "px";
+      pop.style.top = Math.max(8, Math.min(y, window.innerHeight - pop.offsetHeight - 8)) + "px";
     }
-
-    function renderTerm(term, anchor) {
-      if (!term) return;
-      currentId = term.id || term.term;
-      popTerm.textContent = term.term;
-      popFull.textContent = term.full;
-      markRoot(popFull, null, null);
-      // 对 popFull 里的 kw span 添加 hover 事件（浮层内继续查）
-      slice(popFull.querySelectorAll(".kw")).forEach(function (kw) {
-        on(kw, "mouseenter", function () {
-          if (!pinned) return;
-          clearTimeout(hoverTimer);
-          hoverTimer = setTimeout(function () {
-            var t = termFor(kw.getAttribute("data-kw"));
-            if (!t || (t.id || t.term) === currentId) return;
-            stack.push(currentId);
-            renderTerm(t, pop);
-          }, 100);
-        });
-      });
-      var src = term.source || {};
-      if (src.file || src.page != null) {
-        popSource.hidden = false;
-        var parts = [];
-        if (src.file) parts.push("《" + src.file + "》");
-        if (src.page != null) parts.push("p." + src.page);
-        popSource.textContent = "来源：" + parts.join(" ");
-      } else {
-        popSource.hidden = true;
-        popSource.textContent = "";
-      }
-      popBack.hidden = stack.length === 0;
-      updatePinBtn();
-      positionPop(anchor);
+    function close(pop, restoreFocus) {
+      var anchor = windows.get(pop.dataset.kwId).anchor;
+      if (preview === pop) preview = null;
+      windows.delete(pop.dataset.kwId);
+      pop.remove();
+      if (restoreFocus && anchor.isConnected) anchor.focus({preventScroll:true});
     }
-
-    function positionPop(anchor) {
-      if (!anchor) return;
-      pop.hidden = false;
-      var r = anchor.getBoundingClientRect();
-      var pr = pop.getBoundingClientRect();
-      var margin = 8;
-      var left = Math.min(Math.max(r.left, margin), Math.max(margin, window.innerWidth - pr.width - margin));
-      var top = r.bottom + 8;
-      if (top + pr.height > window.innerHeight - margin) {
-        var above = r.top - pr.height - 8;
-        top = above >= margin ? above : Math.max(margin, window.innerHeight - pr.height - margin);
-      }
-      pop.style.left = Math.round(left) + "px";
-      pop.style.top = Math.round(top) + "px";
-    }
-
-    function show(anchor) {
-      clearTimeout(hideTimer);
-      pop.hidden = false;
-      positionPop(anchor);
-    }
-    function hide() {
-      pop.hidden = true;
-      pinned = false;
-      stack = [];
+    function keep(pop) {
+      if (preview === pop) preview = null;
+      pop.setAttribute("data-pinned", "");
+      pop.querySelector(".kw-pop-pin").hidden = true;
     }
     function scheduleHide() {
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(function () { if (!pinned) hide(); }, 260);
+      hideTimer = setTimeout(function () {
+        if (preview && !preview.contains(doc.activeElement)) close(preview);
+      }, 260);
     }
-
-    function openFromElement(kw, anchor) {
-      var term = termFor(kw.getAttribute("data-kw"));
-      if (!term) return false;
-      if (pop.contains(kw)) {
-        if (currentId && currentId !== (term.id || term.term)) stack.push(currentId);
-      } else {
-        stack = [];
-      }
-      pinned = true;
-      renderTerm(term, anchor || kw);
-      pop.hidden = false;
-      updatePinBtn();
-      return true;
+    function makeWindow(term, kw, parent) {
+      var pop = template.content.firstElementChild.cloneNode(true);
+      pop.dataset.kwId = kw.dataset.kw;
+      pop.setAttribute("aria-label", term.term);
+      pop.querySelector(".kw-pop-term").textContent = term.term;
+      var full = pop.querySelector(".kw-pop-full");
+      full.textContent = term.full;
+      markRoot(full, null, null);
+      var source = pop.querySelector(".kw-pop-source"), src = term.source || {};
+      var parts = [];
+      if (src.file) parts.push("《" + src.file + "》");
+      if (src.page != null) parts.push("p." + src.page);
+      if (parts.length) { source.hidden = false; source.textContent = "来源：" + parts.join(" "); }
+      host.appendChild(pop);
+      windows.set(kw.dataset.kw, {pop:pop, anchor:kw});
+      var r = (parent || kw).getBoundingClientRect();
+      var x = r.left, y = r.bottom + 8;
+      if (parent) {
+        x = r.left + 24;
+        if (r.right + pop.offsetWidth + 16 <= root.clientWidth) x = r.right + 8;
+        else if (r.left >= pop.offsetWidth + 16) x = r.left - pop.offsetWidth - 8;
+        y = r.top + 40;
+        if (y + pop.offsetHeight > window.innerHeight - 8) y = r.top - 40;
+      } else if (y + pop.offsetHeight > window.innerHeight - 8) y = r.top - pop.offsetHeight - 8;
+      place(pop, x, y);
+      preview = pop;
+      return pop;
     }
-
-    on(doc, "click", function (e) {
-      var kw = e.target && e.target.closest ? e.target.closest(".kw") : null;
-      if (kw) {
-        if (openFromElement(kw, kw)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        return;
-      }
-      if (!pop.hidden && !pop.contains(e.target)) hide();
-    });
+    function open(kw, persistent) {
+      var id = kw.dataset.kw, term = byIdMap[id];
+      if (!term) return;
+      clearTimeout(hoverTimer);
+      clearTimeout(hideTimer);
+      var parent = kw.closest(".kw-pop");
+      if (parent) keep(parent);
+      if (preview && preview.dataset.kwId !== id) close(preview);
+      var entry = windows.get(id);
+      var pop = entry ? entry.pop : makeWindow(term, kw, parent);
+      if (persistent) { keep(pop); pop.focus({preventScroll:true}); }
+      pop.style.zIndex = ++layer;
+    }
+    function activate(e) {
+      var kw = e.target.closest(".kw");
+      if (!kw || !(main.contains(kw) || host.contains(kw))) return;
+      e.preventDefault();
+      open(kw, true);
+    }
+    on(doc, "click", activate);
     on(doc, "keydown", function (e) {
-      if (e.key === "Escape" && !pop.hidden) { hide(); return; }
-      var t = e.target;
-      if ((e.key === "Enter" || e.key === " ") && t && t.classList && t.classList.contains("kw")) {
-        e.preventDefault();
-        openFromElement(t, t);
-      }
-    });
-    slice(main.querySelectorAll(".kw")).forEach(function (kw) {
-      on(kw, "mouseenter", function () {
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(function () {
-          if (pinned) return;
-          if (pop.contains(kw)) return;
-          stack = [];
-          pinned = false;
-          renderTerm(termFor(kw.getAttribute("data-kw")), kw);
-          pop.hidden = false;
-        }, 140);
+      if (e.key === "Enter" || e.key === " ") activate(e);
+      if (e.key !== "Escape" || doc.querySelector(".overlay:not([hidden])")) return;
+      clearTimeout(hoverTimer);
+      var top = null;
+      windows.forEach(function (entry) {
+        if (!top || +entry.pop.style.zIndex > +top.style.zIndex) top = entry.pop;
       });
-      on(kw, "mouseleave", scheduleHide);
+      if (top) close(top, top.contains(doc.activeElement));
     });
-    on(pop, "mouseenter", function () { clearTimeout(hideTimer); });
-    on(pop, "mouseleave", scheduleHide);
-    on(pop.querySelector(".kw-pop-close"), "click", hide);
-    on(popBack, "click", function () {
-      var prev = stack.pop();
-      if (prev) renderTerm(termFor(prev), null);
-      popBack.hidden = stack.length === 0;
+    // 仅正文的鼠标进入触发预览，释义内只响应明确激活。
+    on(main, "pointerover", function (e) {
+      var kw = e.target.closest(".kw");
+      if (e.pointerType !== "mouse" || !kw || kw.contains(e.relatedTarget)) return;
+      clearTimeout(hideTimer);
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(function () { open(kw, false); }, 140);
     });
-    if (popPin) {
-      on(popPin, "click", function () {
-        pinned = !pinned;
-        updatePinBtn();
+    on(main, "pointerout", function (e) {
+      if (!e.target.closest(".kw")) return;
+      clearTimeout(hoverTimer);
+      scheduleHide();
+    });
+    on(host, "pointerover", function (e) { if (preview && preview.contains(e.target)) clearTimeout(hideTimer); });
+    on(host, "pointerout", function (e) { if (preview && !preview.contains(e.relatedTarget)) scheduleHide(); });
+    on(host, "click", function (e) {
+      var pop = e.target.closest(".kw-pop");
+      if (e.target.closest(".kw-pop-close")) close(pop, true);
+      if (e.target.closest(".kw-pop-pin")) { keep(pop); pop.focus({preventScroll:true}); }
+    });
+    on(host, "focusin", function (e) { e.target.closest(".kw-pop").style.zIndex = ++layer; });
+    // 可滚动的固定窗在部分触屏浏览器上会吞掉合成 click。
+    // 只在同一个按钮上短距离点按时激活；滑动和多指操作仍归浏览器。
+    var tap = null;
+    on(host, "touchstart", function (e) {
+      var button = e.target.closest("button"), t = e.changedTouches[0];
+      tap = button && e.touches.length === 1 ? {button:button, x:t.clientX, y:t.clientY} : null;
+    }, {passive:true});
+    on(host, "touchmove", function (e) {
+      var t = e.changedTouches[0];
+      if (tap && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 8) tap = null;
+    }, {passive:true});
+    on(host, "touchcancel", function () { tap = null; });
+    on(host, "touchend", function (e) {
+      var candidate = tap;
+      tap = null;
+      if (!candidate || e.touches.length || !e.cancelable) return;
+      var t = e.changedTouches[0];
+      if (!candidate.button.contains(doc.elementFromPoint(t.clientX, t.clientY))) return;
+      e.preventDefault();
+      candidate.button.click();
+    }, {passive:false});
+    var drag = null;
+    on(host, "pointerdown", function (e) {
+      var pop = e.target.closest(".kw-pop");
+      if (!pop || e.button !== 0 || !e.isPrimary) return;
+      if (+pop.style.zIndex !== layer) pop.style.zIndex = ++layer;
+      var head = e.target.closest(".kw-pop-head");
+      if (!head || e.target.closest("button")) return;
+      keep(pop);
+      var r = pop.getBoundingClientRect();
+      drag = {pop:pop, id:e.pointerId, dx:e.clientX-r.left, dy:e.clientY-r.top};
+      head.setPointerCapture(e.pointerId);
+    });
+    on(host, "pointermove", function (e) {
+      if (drag && drag.id === e.pointerId) place(drag.pop, e.clientX-drag.dx, e.clientY-drag.dy);
+    });
+    on(host, "lostpointercapture", function (e) { if (drag && drag.id === e.pointerId) drag = null; });
+    on(window, "resize", function () {
+      windows.forEach(function (entry) {
+        var r = entry.pop.getBoundingClientRect();
+        place(entry.pop, r.left, r.top);
       });
-    }
-    on(window, "beforeprint", hide);
+    });
   });
 
   /* ---------------- 编队（builder） ----------------

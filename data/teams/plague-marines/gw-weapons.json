@@ -1,0 +1,202 @@
+{
+  "pdf": "eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf",
+  "sha256": "f46ba213ba21d6cd2c8c7bd69d93af2f2a0905364727b203a93c4151b7cb224e",
+  "operatives": {
+    "瘟疫战士勇士": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Plasma pistol (standard)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/5",
+          "rules": "Range 8\", Piercing 1"
+        },
+        {
+          "name": "Plasma pistol (supercharge)",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Range 8\", Hot, Lethal 5+, Piercing 1"
+        },
+        {
+          "name": "Plague sword",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Severe,  Poison*, Toxic*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "15"
+      }
+    },
+    "恶瘟投放者": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Entropy",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/7",
+          "rules": "PSYCHIC, Range 7\", Saturate, Severe, Poison*"
+        },
+        {
+          "name": "Plague wind",
+          "atk": "6",
+          "hit": "3+",
+          "dmg": "2/3",
+          "rules": "PSYCHIC, Saturate, Severe, Torrent 1\", Poison*"
+        },
+        {
+          "name": "Corrupted staff",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "PSYCHIC, Severe, Shock, Stun, Poison*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "瘟疫战士掷弹兵": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Boltgun",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        },
+        {
+          "name": "Fists",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "瘟疫战士斗士": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Flail of Corruption",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "4/5",
+          "rules": "Brutal, Severe, Shock, Poison*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "瘟疫战士重炮手": {
+      "page": 1,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Plague spewer",
+          "atk": "5",
+          "hit": "2+",
+          "dmg": "3/3",
+          "rules": "Range 7\", Saturate, Severe, Torrent 2\", Poison*"
+        },
+        {
+          "name": "Fists",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "-"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "瘟疫战士持徽手": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Bolt pistol",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Range 8\""
+        },
+        {
+          "name": "Plague knife",
+          "atk": "5",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Severe, Poison*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    },
+    "瘟疫战士士兵": {
+      "page": 2,
+      "rows": [
+        {
+          "name": "Boltgun",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Toxic*"
+        },
+        {
+          "name": "Plague knife",
+          "atk": "4",
+          "hit": "3+",
+          "dmg": "3/4",
+          "rules": "Severe, Poison*"
+        }
+      ],
+      "stats": {
+        "apl": "3",
+        "move": "5\"",
+        "save": "3+",
+        "wounds": "14"
+      }
+    }
+  }
+}

@@ -27,6 +27,7 @@ def run(label: str, script: str) -> bool:
 if __name__ == "__main__":
     tests = [
         ("渲染单元测试", os.path.join(HERE, "test_render.py")),
+        ("特工能力识别", os.path.join(HERE, "test_operative_abilities.py")),
         ("数据契约测试", os.path.join(HERE, "test_data.py")),
     ]
     results = []

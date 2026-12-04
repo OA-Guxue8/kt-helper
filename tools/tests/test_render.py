@@ -141,6 +141,35 @@ def test_esc_html():
     assert build.esc("<b>&") == "&lt;b&gt;&amp;"
 
 
+def test_original_card_and_official_profile():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "sample.png").write_bytes(b"card fixture")
+        r = build.Renderer(tmp)
+        card = {"file": "sample.png"}
+        row = dict(name="Weapon <example>", atk="4", hit="3+", dmg="3/5", rules="Piercing 1")
+        html = build.render_weapon_card(r, card, {"page": 3, "rows": [row]}, "https://example.org/pdf", {})
+        assert "Weapon &lt;example&gt;" in html and "#page=3" in html and "3/5" in html
+        assert "<details open" not in html and html.count("<img ") == 1
+        assert "武器文字版" not in build.render_weapon_card(r, card, {}, "", {})
+
+
+def test_in_place_ability_hierarchy_preserves_rules_and_source_runs():
+    r = build.Renderer(".")
+    blocks = [{"k": "p", "text": "钢铁光环：每场战斗限一次。", "runs": [[5, 11, "r"]]},
+              {"k": "h3", "text": "征兆1AP"},
+              {"k": "p", "text": "▶灵能。获得1CP。"},
+              {"k": "ref", "text": "穿刺x：规则原文。"}]
+    body = build.render_operative_abilities(blocks, r, "operatives")
+    assert '<nav' not in body and '<span class="op-skill-cost">1AP</span>' in body
+    assert body.index('钢铁光环') < body.index('征兆') < body.index('穿刺')
+    assert body.count('class="op-skill"') == 2 and '专属行动' in body
+    assert 'class="rr"' in body and body.count('▶灵能。获得1CP。') == 1
+    assert body.index('规则原文') > body.rindex('</section>')
+    assert r.refs == 1 and r.total == len(blocks)
+
+
 # ---------------------------------------------------------------- 运行
 
 if __name__ == "__main__":

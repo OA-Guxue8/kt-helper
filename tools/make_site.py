@@ -51,12 +51,13 @@ def main() -> None:
         args = [PY, os.path.join(ROOT, "tools", "extract_zh.py")] + teams
         run("② PDF -> 逐字数据（含逐页文本审计）", args)
 
-    run("③ 全身模型图（官方英文 PDF 只取美术素材）",
+    run("③ 全身模型图",
         [PY, os.path.join(ROOT, "tools", "extract_art.py")])
-    run("④ 数据自检（与 PDF 全文逐字核对 + 结构 + 素材）",
-        [PY, os.path.join(ROOT, "tools", "verify.py")])
+    run("④ GW 英文特工卡武器表", [PY, os.path.join(ROOT, "tools", "extract_gw_weapons.py")])
     run("⑤ 构建网页（单文件离线 + 总目录）",
         [PY, os.path.join(ROOT, "tools", "build.py"), "--all"])
+    run("校验本次生成的网页、PDF 正文与素材",
+        [PY, os.path.join(ROOT, "tools", "verify.py")])
 
     if push:
         run("⑥ 发布到站点仓库", [PY, os.path.join(ROOT, "tools", "publish_site.py"), "--push", "--skip-build"])

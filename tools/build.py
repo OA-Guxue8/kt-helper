@@ -35,6 +35,8 @@ import traceback
 
 from PIL import Image, ImageOps
 
+from operative_abilities import ability_heading, split_ability_blocks
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(ROOT, "template")
 OUT_DIR = os.path.join(ROOT, "dist", "site")
@@ -608,16 +610,7 @@ class Renderer:
                 self.refs += 1
                 ref_attr = ' data-kind="ref"'
             text = b.get("text") or ""
-            # 原文能力名常和说明共用一个段落。按字符边界切分并保留两侧的颜色区间。
-            label = re.match(r"^[\u4e00-\u9fff]{2,10}[：:]", text) if sid == "operatives" and kind == "p" else None
-            if label:
-                cut = label.end()
-                runs = b.get("runs") or []
-                heading = self.render_text(text[:cut], runs, sid)
-                tail = [[max(0, s-cut), e-cut, c] for s, e, c in runs if e > cut]
-                content = '<strong class="op-ability">' + heading + '</strong>' + self.render_text(text[cut:], tail, sid)
-            else:
-                content = self.render_text(text, b.get("runs"), sid)
+            content = self.render_text(text, b.get("runs"), sid)
             out.append("<" + tag + ' class="' + cls + '" id="' + bid + '" data-search'
                        + ref_attr + ">" + content + "</" + tag + ">")
             i += 1
@@ -660,12 +653,16 @@ THEME_BTN = (
     '<span class="tb-label">跟随系统</span></button>'
 )
 FONT_BTN = (
-    '<label class="font-slider-wrap" title="字号（拖动调节）" aria-label="字号调节">'
+    '<div class="font-ctrl" role="group" aria-label="字号调节">'
+    '<button class="font-step" id="font-minus" type="button" aria-label="减小字号" title="减小字号">−</button>'
+    '<label class="font-slider-wrap" title="字号（可拖动或点 −／＋）" aria-label="字号调节">'
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 10 4h2l6 16"/><path d="M6.5 14h9"/></svg>'
     '<input id="font-slider" class="font-slider" type="range" min="12" max="22" step="0.5" value="16"'
     ' style="--pct:45%" aria-label="字号大小">'
     '<span id="font-sz-label" class="font-sz-label">16px</span>'
     '</label>'
+    '<button class="font-step" id="font-plus" type="button" aria-label="增大字号" title="增大字号">＋</button>'
+    '</div>'
 )
 SEARCH_BTN = (
     '<button class="tool-btn" id="search-btn" type="button" title="搜索（/）" aria-label="站内搜索">'
@@ -709,13 +706,17 @@ def pages_hint(pages, cls: str = "sec-page") -> str:
 
 
 def load_css_js():
-    return (read_text(os.path.join(TEMPLATE_DIR, "site.css")),
+    css = read_text(os.path.join(TEMPLATE_DIR, "site.css"))
+    extra = os.path.join(TEMPLATE_DIR, "glossary-windows.css")
+    if os.path.isfile(extra):
+        css = css + "\n\n/* ---- 关键词多窗口 ---- */\n" + read_text(extra)
+    return (css,
             read_text(os.path.join(TEMPLATE_DIR, "site.js")),
             read_text(os.path.join(TEMPLATE_DIR, "overlays.html")))
 
 
 def footer_html(kind: str, extra: str = "") -> str:
-    legal = ("非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准")
+    legal = ("非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop")
     lines = [
         '<footer class="foot"><div class="wrap">',
         '<p class="lead-legal">' + legal + "</p>",
@@ -755,7 +756,8 @@ def team_block_counts(team: dict) -> dict:
         n = len(sec.get("blocks") or []) + len(sec.get("intro") or [])
         for it in sec.get("items") or []:
             if isinstance(it, dict):
-                n += len(it.get("blocks") or [])
+                blocks = it.get("blocks") or []
+                n += len(split_ability_blocks(blocks) if key == "operatives" else blocks)
         counts[key] = n
     return counts
 
@@ -854,6 +856,76 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
     return '<div class="item-list">' + "\n".join(parts) + "</div>"
 
 
+def render_weapon_card(r: Renderer, card: dict, profile: dict, source: str, labels: dict) -> str:
+    image = r.img(card.get("file"), "中文特工数据卡", "op-img", card.get("w"), card.get("h"))
+    original = '<figure class="op-card">' + image + '</figure>'
+    if not profile.get("rows"):
+        return original
+    weapons = []
+    names = {key.casefold(): value for key, value in labels.get("names", {}).items()}
+    rules = {key.casefold(): value for key, value in labels.get("rules", {}).items()}
+    for row in profile["rows"]:
+        name = row["name"]
+        base = name.partition(" (")[0]
+        zh = names.get(name.casefold()) or names.get(base.casefold())
+        title = (esc(zh) + ' · ' if zh else '') + esc(name)
+        rule_text = str(row["rules"])
+        hints = [value for key, value in rules.items() if re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", rule_text.casefold())]
+        cells = ''.join('<div><dt>' + label + '</dt><dd>' + esc(row[key]) + '</dd></div>'
+                        for key, label in (("atk", "攻击"), ("hit", "命中"), ("dmg", "伤害")))
+        cells += '<div><dt>武器规则</dt><dd>' + esc(rule_text) + (' · ' + esc('、'.join(dict.fromkeys(hints))) if hints else '') + '</dd></div>'
+        weapons.append('<li><strong>' + title + '</strong><dl>' + cells + '</dl></li>')
+    page = int(profile["page"])
+    credit = "GW 英文队规 · 第 " + str(page) + " 页"
+    if source:
+        credit = '<a href="' + esc_attr(source) + '#page=' + str(page) + '">' + credit + '</a>'
+    return ('<div class="weapon-view"><details><summary>武器文字版</summary><p>' + credit + '</p><ul>'
+            + ''.join(weapons) + '</ul></details>' + original + '</div>')
+
+
+def render_operative_abilities(blocks, r: Renderer, sid: str) -> str:
+    """Emphasize abilities in their original position and keep annotations in sequence."""
+    body = []
+    i = 0
+    while i < len(blocks):
+        start = i
+        heading = ability_heading(blocks[i])
+        i += 1
+        while i < len(blocks) and not ability_heading(blocks[i]):
+            if heading and blocks[i].get("k") == "ref":
+                break
+            i += 1
+        if not heading:
+            body.append(r.render_blocks(blocks[start:i], sid))
+            continue
+        name, kind = heading
+        tag = "专属行动" if kind == "action" else "特工能力"
+        first = blocks[start]
+        # The first original block spans both the heading and its inline description.
+        # Count/index it once, preserving all original characters and color offsets.
+        bid = r.bump(sid)
+        cut = len(name)
+        runs = first.get("runs") or []
+        cost = re.search(r"\d+ *AP$", name) if kind == "action" else None
+        stop = cost.start() if cost else cut
+        title = r.render_text(name[:stop], runs, sid)
+        cost_html = ('<span class="op-skill-cost">' + render_runs(name[stop:],
+                     [[max(0, s-stop), e-stop, c] for s, e, c in runs if e > stop]) + '</span>') if cost else ''
+        tail = first["text"][cut:]
+        punctuation = tail[:1] if tail[:1] in ("：", ":") else ""
+        cut += len(punctuation)
+        remainder = first["text"][cut:]
+        tail_runs = [[max(0, s-cut), e-cut, c] for s, e, c in runs if e > cut]
+        lead = (f'<p class="blk-p" id="{bid}-text" data-search>' + r.render_text(remainder, tail_runs, sid)
+                + '</p>') if remainder else ''
+        details = lead + r.render_blocks(blocks[start+1:i], sid)
+        body.append(f'<section class="op-skill" data-type="{kind}" aria-labelledby="{bid}">'
+                    f'<h4 class="op-skill-head" id="{bid}" data-search>'
+                    f'<span class="op-skill-kind">{tag}</span><span class="op-skill-name">{title}{esc(punctuation)}</span>{cost_html}</h4>'
+                    + (f'<div class="op-skill-body blocks">{details}</div>' if details else '') + '</section>')
+    return ''.join(body)
+
+
 def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = None) -> str:
     parts = []
     intro = sec.get("intro") or []
@@ -865,6 +937,17 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
                  if isinstance(op, dict) and op.get("name")]
         parts.append('<nav class="op-jumps" aria-label="跳到特工">' + ''.join(links) + '</nav>')
         parts.append('<div class="op-list">')
+    profile_path = os.path.join(r.base_dir, "gw-weapons.json")
+    profiles = load_json(profile_path) if os.path.isfile(profile_path) else {}
+    cfg = os.path.join(ROOT, "config")
+    def optional_config(name):
+        path = os.path.join(cfg, name)
+        return load_json(path) if os.path.isfile(path) else {}
+    labels = optional_config("weapon-labels.json")
+    manifest = optional_config("gw-sources.json").get(os.path.basename(r.base_dir), {})
+    if profiles and manifest and manifest.get("sha256") != profiles.get("sha256"):
+        raise BuildError("GW 武器表与已核对的官方 PDF 版本不一致，请更新来源记录。")
+    source = manifest.get("url", "")
     for i, it in enumerate(items):
         if not isinstance(it, dict):
             continue
@@ -878,22 +961,20 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
         if isinstance(art, dict) and art.get("file"):
             art_img = r.img(art.get("file"), "官方英文选人页全身模型图", "op-art-img",
                             art.get("w"), art.get("h"), data_kind="art")
-            art_html = ('<figure class="op-art" aria-label="特工全身模型图">'
-                        '<span class="op-art-badge">全身模型</span>' + art_img + "</figure>")
+            art_html = '<figure class="op-art">' + art_img + '</figure>'
+        profile = profiles.get("operatives", {}).get(name, {})
         media = []
         for card in it.get("card") or []:
             if not isinstance(card, dict):
                 continue
-            media.append('<figure class="op-card"><div class="op-card-scroll" tabindex="0" aria-label="特工数据卡">'
-                         + r.img(card.get("file"), "官方中文特工卡图", "op-img", card.get("w"), card.get("h"))
-                         + "</div></figure>")
+            media.append(render_weapon_card(r, card, profile, source, labels))
         kw = it.get("keywords_img")
         if isinstance(kw, dict) and kw.get("file"):
             media.append('<figure class="op-kw">'
                          + r.img(kw.get("file"), "特工关键词条", "op-kw-img", kw.get("w"), kw.get("h"))
                          + "</figure>")
         blocks = it.get("blocks") or []
-        body_blocks, ref_blocks = r.split_trailing_refs(blocks)
+        body_blocks, ref_blocks = r.split_trailing_refs(split_ability_blocks(blocks))
         role = (roles or {}).get(name)
         badge = {"leader": "领袖", "trooper": "队员"}.get(role, "")
         parts.append('<article class="op card" id="' + oid + '"><header class="op-head">')
@@ -902,10 +983,17 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
         parts.append(name_html)
         if it.get("name_en"):
             parts.append('<span class="op-en" lang="en">' + esc(it["name_en"]) + '</span>')
+        stats = profile.get("stats", {})
+        fields = (("apl", "APL"), ("move", "移动"), ("save", "豁免"), ("wounds", "耐伤"))
+        if all(key in stats for key, _ in fields):
+            parts.append('<dl class="op-stats" aria-label="GW 英文卡属性">' + ''.join(
+                '<div><dt>' + label + '</dt><dd>' + esc(stats[key]) + '</dd></div>' for key, label in fields
+            ) + '</dl>')
+        ability_body = render_operative_abilities(body_blocks, r, sid)
         parts.append('</header><div class="op-main' + (' has-art' if art_html else '') + '">')
-        parts.append('<div class="op-content"><div class="op-media">' + ''.join(media) + '</div>')
-        parts.append('<div class="op-body blocks">' + r.render_blocks(body_blocks, sid) + '</div></div>')
-        parts.append(art_html + '</div>' + r.render_ref_group(ref_blocks, sid) + '</article>')
+        parts.append('<div class="op-media">' + ''.join(media) + '</div>' + art_html + '</div>')
+        parts.append('<div class="op-body blocks">' + ability_body + '</div>')
+        parts.append(r.render_ref_group(ref_blocks, sid) + '</article>')
     if items:
         parts.append("</div>")
     return "\n".join(parts)
@@ -1175,13 +1263,13 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         + (" · " + str(src_pages) + " 页" if src_pages else "")
         + " · 打印板块：<span id=\"ph-scope\">全部</span>"
         + " · <span id=\"ph-orient\">A4 纵向</span></p>"
-        '<p class="ph-legal">非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准</p>'
+        '<p class="ph-legal">非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop</p>'
         "</div>"
     )
 
     extra_footer = (
         "<p>本页是《人工汉化小队规则大全》中《" + esc(src_file) + "》的美化阅读版："
-        "正文与图片逐字/原样取自该 PDF 的结构化抽取结果，未作改写、解释、翻译或补写。"
+        "中文规则与卡图来自该 PDF。全身模型图与可切换的武器文字版来自 GW 英文队规。"
         '<a href="./index.html">返回总目录</a>。</p>'
     )
     footer = footer_html("team", extra_footer)
@@ -1332,7 +1420,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         + (" · " + str(src_pages) + " 页" if src_pages else "")
         + " · 版式未识别，按页呈现 · 打印板块：<span id=\"ph-scope\">全部</span>"
         + " · <span id=\"ph-orient\">A4 纵向</span></p>"
-        '<p class="ph-legal">非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准</p>'
+        '<p class="ph-legal">非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop</p>'
         "</div>"
     )
     extra_footer = (
@@ -1527,7 +1615,7 @@ def build_index() -> dict:
     )
     extra = (
         "<p>本站是《人工汉化小队规则大全》（当前收录 " + str(n_teams) + " 支样例队伍）的美化阅读版："
-        "所有规则正文、卡图与插图均逐字/原样取自对应 PDF 的结构化抽取结果，"
+        "中文正文与卡图取自汉化 PDF，英文武器表与模型图取自 GW 队规，"
         "未作改写、解释、翻译或补写。</p>"
         "<p>每支队伍页都是单文件，可离线打开或直接分享；关键词浮层、编队选择与打印排版均为本地功能，"
         "不联网、不上传。页脚注明非官方与版权归属。</p>"

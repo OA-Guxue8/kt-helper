@@ -1,0 +1,11 @@
+/* 独立层叠，搜索与打印对话框可覆盖全部词条。 */
+#kw-windows{position:fixed;inset:0;z-index:100;pointer-events:none}
+#kw-windows .kw-pop{pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;width:min(30rem,calc(100vw - 16px));max-height:min(70dvh,calc(100dvh - 16px))}
+.kw-pop-head{align-items:center;touch-action:none;user-select:none;cursor:grab}
+.kw-pop-head:active{cursor:grabbing}
+.kw-pop-term{min-width:0;overflow-wrap:anywhere}
+.kw-pop-body button.kw{display:inline;background:transparent;color:inherit;font:inherit;line-height:inherit;border:0;border-bottom:1px dotted var(--accent);padding:0;touch-action:manipulation}
+.kw-pop-body{overflow:auto;overscroll-behavior:contain;min-height:0}
+.kw-pop-actions button{min-width:2.5rem;min-height:2.5rem}
+@media (pointer:coarse){.kw-pop-actions button{min-width:44px;min-height:44px}}
+@media print{#kw-windows{display:none!important}}
