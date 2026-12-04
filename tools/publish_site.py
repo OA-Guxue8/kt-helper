@@ -7,8 +7,8 @@
     python tools/publish_site.py --skip-build     # 不重新构建，只同步 dist/site
     python tools/publish_site.py --site-dir PATH  # 临时覆盖站点目录（本地测试用）
 
-站点内容由 tools/build.py --all 生成：48 个队伍页 + 核心规则页 + 总目录，
-全部是单文件离线 HTML（图片内联，零外链）。
+站点内容由 tools/build.py --all 生成：当前登记的队伍页 + 总目录，
+全部是单文件离线 HTML（图片内联，零外链）；同步时会清掉站点仓库里过期的 .html。
 """
 from __future__ import annotations
 

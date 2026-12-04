@@ -232,6 +232,31 @@ def verify_site() -> None:
         for label in ("战略计谋", "交战计谋"):
             if text.count(label) < 2:
                 errors.append(f"[站点] {slug}.html 「{label}」不像独立板块（出现 {text.count(label)} 次）")
+        # 关键词说明（ref）：条目下的规则解释必须能做打印的正文里出现；数量与 JSON 一致
+        try:
+            team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
+            refs = []
+            # 全部 ref（含 sections.rules 里原位保留的）都与页面的 data-kind="ref" 对齐
+            for b in team["sections"]["rules"].get("blocks", []):
+                if b.get("k") == "ref":
+                    refs.append(b.get("text", ""))
+            for key in ("equipment", "strategic", "firefight", "operatives"):
+                for item in team["sections"][key].get("items", []):
+                    for b in item.get("blocks", []):
+                        if b.get("k") == "ref":
+                            refs.append(b.get("text", ""))
+            long_refs = [t for t in refs if len(t) >= 10]
+            missing_refs = [t for t in long_refs if norm(t) not in text]
+            if missing_refs:
+                errors.append(f"[站点] {slug}.html 有 {len(missing_refs)} 条 ref 规则说明未显示：{missing_refs[0][:30]}")
+            marker = html.count('data-kind="ref"')
+            if marker:
+                if marker != len(refs):
+                    warnings.append(f"[站点] {slug}: data-kind=ref 标记 {marker} 个，JSON ref {len(refs)} 个")
+            elif refs:
+                warnings.append(f"[站点] {slug}: 模板没有 data-kind=ref 标记，无法自动核对 ref 数量")
+        except Exception as e:
+            warnings.append(f"[站点] {slug}: ref 检查跳过（{e}）")
         # 抽查：瘟疫战士致命毒素原文必须完整出现
         if slug == "plague-marines":
             team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))

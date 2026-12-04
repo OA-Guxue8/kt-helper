@@ -55,8 +55,8 @@ CORE_RULE_LABELS = [
     "精准", "平衡", "爆炸", "残暴", "无休", "毁灭", "重型", "过热", "致命", "有限", "穿刺", "重击",
     "范围", "毫不留情", "撕裂", "集中", "追踪", "严重", "震荡", "安静", "晕眩", "洪流",
 ]
-RULE_REF_RE = re.compile(r"^(?:\*|[A-Z]\s+)\s*([\u4e00-\u9fff]{1,8})(?:x|\+)?\s*[：:]")
-LABEL_REF_RE = re.compile(r"^([\u4e00-\u9fff]{1,8})(?:x|\+)?\s*[：:]")
+RULE_REF_RE = re.compile(r"^(?:\*|[A-Z]\s+)\s*([\u4e00-\u9fff]{1,8})(?:x\+?|\+)?\s*[：:]")
+LABEL_REF_RE = re.compile(r"^([\u4e00-\u9fff]{1,8})(?:x\+?|\+)?\s*[：:]")
 
 
 # ───────────────────────── 基础 ─────────────────────────
@@ -247,7 +247,8 @@ def merge_page_items(page_items: list[dict], page) -> list[dict]:
             same_x = abs(new_item["bbox"][0] - para["bbox"][0]) <= 8
             text = new_item["text"]
             clean_start = bool(text) and text[0] not in MARKER_STARTS and not LINE_START_NEW_PARA.match(text)
-            label_break = bool(re.match(r"^(?:\d+(?:\.\d+)?|V\d+(?:\.\d+)?|WCW|26\.\d+|校对|翻译|编制|版本|下方是)", text))
+            label_break = (bool(re.match(r"^(?:\d+(?:\.\d+)?|V\d+(?:\.\d+)?|WCW|26\.\d+|校对|翻译|编制|版本|下方是)", text))
+                           or "比赛记录表" in text)
             short_label = bool(re.match(r"^[\u4e00-\u9fff]{1,6}[：:]", text)) and para["text"][-1:] in "。！？）)】”"
             if (-2 <= gap <= 9 and prev_full and same_size and same_x and clean_start
                     and not label_break and not short_label and (same_color or color_continues)):
@@ -394,6 +395,31 @@ def is_rule_ref(text: str) -> bool:
     return bool(m) and m.group(1) in CORE_RULE_LABELS
 
 
+def merge_ref_continuations(blocks: list[dict]) -> list[dict]:
+    """ref 解释跨行被拆开时（颜色变化导致），把续行并回同一 ref 块，保证显示为一条完整说明。"""
+    out: list[dict] = []
+    for b in blocks:
+        prev = out[-1] if out else None
+        if (prev is not None and prev.get("k") == "ref" and b.get("k") == "p"
+                and prev.get("page") == b.get("page")
+                and len(b.get("text", "")) <= 90
+                and prev.get("text", "")[-1:] not in "。！？"
+                and not is_rule_ref(b.get("text", ""))
+                and not b.get("text", "").startswith(("●", "▲", "◆", "•"))):
+            off = len(prev["text"])
+            prev["text"] = prev["text"] + b["text"]
+            for s, e, c in b.get("runs", []):
+                s += off
+                e += off
+                if prev["runs"] and prev["runs"][-1][2] == c:
+                    prev["runs"][-1][1] = e
+                else:
+                    prev["runs"].append([s, e, c])
+            continue
+        out.append(b)
+    return out
+
+
 def blockify(items: list[dict], body: float, sink: AssetSink) -> list[dict]:
     blocks: list[dict] = []
     prev_bottom = None
@@ -418,7 +444,7 @@ def blockify(items: list[dict], body: float, sink: AssetSink) -> list[dict]:
             b["k"] = "ref"
         blocks.append(b)
         prev_bottom = it["bbox"][3]
-    return blocks
+    return merge_ref_continuations(blocks)
 
 
 TITLE_KINDS = ("p", "warn", "update")
@@ -927,7 +953,7 @@ def build_operatives_special(op_items: list[dict], doc, assets_dir: str, body: f
             for b in blocks:
                 if b["k"] in ("p", "warn", "update") and is_rule_ref(b["text"]):
                     b["k"] = "ref"
-            entry["blocks"] = blocks
+            entry["blocks"] = merge_ref_continuations(blocks)
             name = ocr_card_name(os.path.join(assets_dir, header["file"]))
             entry["name"] = name
             entry["name_source"] = "ocr_card" if name else "none"
@@ -1011,6 +1037,7 @@ def build_operatives(op_items: list[dict], doc, assets_dir: str, sink: AssetSink
         for b in blocks:
             if b["k"] in ("p", "warn", "update") and is_rule_ref(b["text"]):
                 b["k"] = "ref"
+        blocks = merge_ref_continuations(blocks)
         entry = {"card": [], "keywords_img": None, "blocks": blocks}
         if special_team and raster is not None:
             page_no = card["imgs"][0]["page"] if card["imgs"] else (blocks[0]["page"] if blocks else 1)
@@ -1336,9 +1363,20 @@ def main() -> None:
     cfg = load_config()
     zh_dir = cfg["zh_team_dir"]
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pdfs = [os.path.join(zh_dir, f) for f in sorted(os.listdir(zh_dir)) if f.lower().endswith(".pdf")]
-    if "--all" not in sys.argv and args:
-        pdfs = [p for p in pdfs if any(a in os.path.basename(p) for a in args)]
+    all_pdfs = [os.path.join(zh_dir, f) for f in sorted(os.listdir(zh_dir)) if f.lower().endswith(".pdf")]
+    if "--all-pdfs" in sys.argv:
+        pdfs = all_pdfs
+    elif args:
+        pdfs = [p for p in all_pdfs if any(a in os.path.basename(p) for a in args)]
+    else:
+        # 默认只处理 config/site-teams.json 里登记的队伍（工厂模式：按需生产，不批量铺开）
+        allow_path = os.path.join(ROOT, "config", "site-teams.json")
+        allow = json.loads(open(allow_path, encoding="utf-8-sig").read()).get("teams", [])
+        wanted = [t["pdf"] for t in allow]
+        pdfs = [os.path.join(zh_dir, w) for w in wanted if os.path.exists(os.path.join(zh_dir, w))]
+        missing = [w for w in wanted if not os.path.exists(os.path.join(zh_dir, w))]
+        if missing:
+            raise SystemExit("config/site-teams.json 里有找不到的 PDF：" + "; ".join(missing))
     index = []
     errors = []
     for pdf in pdfs:
@@ -1365,11 +1403,21 @@ def main() -> None:
               f"异常页{len(a['page_char_mismatch'])} 卡{len(secs['operatives']['items'])} "
               f"装备{len(secs['equipment']['items'])} 战略{len(secs['strategic']['items'])} "
               f"交战{len(secs['firefight']['items'])} 记录{len(secs['record']['tables'])}表", flush=True)
-        index.append({"slug": data["slug"], "name_zh": data["meta"]["name_zh"],
-                      "name_en": data["meta"]["name_en"], "version": data["meta"]["version"],
-                      "subtitle": data["meta"]["subtitle"], "file": data["source"]["file"],
-                      "pages": data["source"]["pages"], "chars": a["text_chars"],
-                      "cards": len(secs["operatives"]["items"])})
+    # 索引永远从 data/teams/*/team.json 重建，避免单队增量抽取把索引覆盖成一支
+    index = []
+    for slug in sorted(os.listdir(OUT_BASE)):
+        team_json = os.path.join(OUT_BASE, slug, "team.json")
+        if not os.path.isfile(team_json):
+            continue
+        with open(team_json, encoding="utf-8") as f:
+            d = json.load(f)
+        a = d.get("audit", {})
+        secs = d.get("sections", {})
+        index.append({"slug": d["slug"], "name_zh": d["meta"]["name_zh"],
+                      "name_en": d["meta"]["name_en"], "version": d["meta"]["version"],
+                      "subtitle": d["meta"]["subtitle"], "file": d["source"]["file"],
+                      "pages": d["source"]["pages"], "chars": a.get("text_chars", 0),
+                      "cards": len(secs.get("operatives", {}).get("items", []))})
     with open(os.path.join(OUT_BASE, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=1)
     if errors:

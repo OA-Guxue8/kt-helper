@@ -1,6 +1,6 @@
 /* ==========================================================================
    kt-helper v2 · 人工汉化规则美化阅读版
-   单文件站样式：队伍页 / 核心规则页 / 总目录通用
+   单文件站样式：队伍页 / 总目录通用；含 A4 纵向/横向打印排版
    ========================================================================== */
 
 /* ---------- 主题变量（浅色默认） ---------- */
@@ -33,6 +33,7 @@
   --orange:#b05a1e;
   --ref-bg:#f2ecdd;
   --ref-line:#c8a558;
+  --ref-red:#b42318;
   --shadow:0 10px 30px rgba(64,48,20,.09);
   --shadow-sm:0 2px 10px rgba(64,48,20,.07);
   --radius:18px;
@@ -68,6 +69,7 @@
   --orange:#e9a066;
   --ref-bg:#282419;
   --ref-line:#a9873f;
+  --ref-red:#e88374;
   --shadow:0 10px 30px rgba(0,0,0,.4);
   --shadow-sm:0 2px 10px rgba(0,0,0,.35);
 }
@@ -100,6 +102,7 @@
     --orange:#e9a066;
     --ref-bg:#282419;
     --ref-line:#a9873f;
+    --ref-red:#e88374;
     --shadow:0 10px 30px rgba(0,0,0,.4);
     --shadow-sm:0 2px 10px rgba(0,0,0,.35);
   }
@@ -189,9 +192,8 @@ main{padding:1.8rem 0 3rem;min-height:60vh}
 .sec-head{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem;padding-bottom:.55rem;border-bottom:2px solid var(--line-2)}
 .sec-num{font-family:var(--font-mono);font-size:.78rem;font-weight:700;color:var(--accent);letter-spacing:.1em;border:1px solid var(--line-2);border-radius:999px;padding:.06rem .5rem;line-height:1.7}
 .sec-head h2{margin:0;font-size:1.42rem;letter-spacing:-.01em;font-weight:800}
-.sec-title-en{margin-left:auto;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3)}
 .sec-note{color:var(--ink-3);font-size:.8rem;margin:-.5rem 0 1rem}
-@media (max-width:680px){.sec{margin-bottom:2.1rem}.sec-head h2{font-size:1.22rem}.sec-title-en{display:none}}
+@media (max-width:680px){.sec{margin-bottom:2.1rem}.sec-head h2{font-size:1.22rem}}
 
 /* 卡片 */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
@@ -227,7 +229,12 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .blk-faq{background:var(--red-bg);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 26%,transparent);border-left:4px solid var(--red);font-size:.94rem;line-height:1.78}
 .blk-update{background:var(--purple-bg);color:var(--purple);border:1px solid color-mix(in srgb,var(--purple) 26%,transparent);border-left:4px solid var(--purple);font-size:.92rem;line-height:1.75}
 .blk-warn{background:var(--red-bg);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 34%,transparent);border-left:4px solid var(--red);font-weight:600;font-size:.94rem;line-height:1.78}
-.blk-ref{background:var(--ref-bg);border:1px solid color-mix(in srgb,var(--ref-line) 30%,transparent);border-left:4px solid var(--ref-line);color:var(--ink-2);font-size:.875rem;line-height:1.72;padding:.5rem .75rem}
+.blk-ref{background:color-mix(in srgb,var(--ref-red) 5%,transparent);border:1px solid color-mix(in srgb,var(--ref-red) 18%,transparent);border-left:4px solid var(--ref-red);color:var(--ink);font-size:.95rem;line-height:1.78;padding:.5rem .75rem;border-radius:0 10px 10px 0}
+/* 条目末尾的「规则说明」分组：ref 原文完整展示（不折叠、不 tooltip、打印可见） */
+.rules-note{margin:1rem 0 .1rem;padding:.15rem 0 .1rem .85rem;border-left:3px solid var(--ref-red);background:color-mix(in srgb,var(--ref-red) 4%,transparent);border-radius:0 10px 10px 0;break-inside:avoid;page-break-inside:avoid}
+.rules-note-title{margin:.45rem 0 .2rem;font-size:.8rem;font-weight:800;letter-spacing:.12em;color:var(--ref-red)}
+.rules-note-body .blk-ref{background:transparent;border:none;border-radius:0;padding:.16rem 0;font-size:.95rem;line-height:1.75;color:var(--ink)}
+.rules-note-body .blk-ref + .blk-ref{border-top:1px dashed color-mix(in srgb,var(--ref-red) 22%,transparent);margin-top:.15rem;padding-top:.4rem}
 /* 行内颜色（与 PDF 颜色语义一致） */
 .rn{color:var(--ok)}
 .rr{color:var(--red)}
@@ -277,9 +284,10 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .btn.accent:hover{background:var(--accent-2)}
 .btn.small{padding:.26rem .6rem;font-size:.72rem;border-radius:8px}
 .record-flex{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
-.record-table-wrap{flex:1 1 calc(50% - .5rem);min-width:min(100%,340px)}
-.record-table-wrap.full{flex:1 1 100%}
-@media (max-width:820px){.record-table-wrap{flex:1 1 100%}}
+.record-col{flex:1 1 calc(50% - .5rem);min-width:min(100%,340px);display:flex;flex-direction:column;gap:1rem}
+.record-col.full{flex:1 1 100%}
+.record-table-wrap{width:100%}
+@media (max-width:820px){.record-col{flex:1 1 100%}}
 .record-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.86rem}
 .record-table thead th{background:var(--card-2);border-bottom:1px solid var(--line-2);padding:.5rem .55rem;font-size:.74rem;letter-spacing:.08em;color:var(--ink-2);text-align:center;font-weight:700}
 .record-table thead th:first-child{text-align:left;letter-spacing:.04em}
@@ -328,43 +336,8 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .team-card .tc-meta{margin-top:.7rem;padding-top:.55rem;border-top:1px dashed var(--line-2);display:flex;gap:.8rem;flex-wrap:wrap;font-size:.7rem;color:var(--ink-3);letter-spacing:.02em}
 .team-card .tc-meta b{color:var(--ink-2);font-weight:650}
 .team-card.hide{display:none}
-.core-card{grid-column:1/-1;display:flex;align-items:center;gap:1rem;background:linear-gradient(135deg,var(--head-2),var(--head));border:1px solid var(--head-2);color:var(--head-ink);border-radius:var(--radius);padding:1.25rem 1.4rem;box-shadow:var(--shadow);transition:transform .15s}
-.core-card:hover{transform:translateY(-2px);text-decoration:none}
-.core-card .cc-badge{flex:0 0 auto;width:3.2rem;height:3.2rem;border-radius:14px;background:rgba(224,112,63,.2);border:1px solid rgba(224,112,63,.5);display:grid;place-items:center;color:#f0b48f;font-weight:800;font-size:1.05rem;letter-spacing:.02em}
-.core-card .cc-body{min-width:0}
-.core-card .cc-title{display:block;margin:0;font-size:1.16rem;font-weight:800;color:var(--head-ink);line-height:1.4}
-.core-card .cc-sub{display:block;margin:.2rem 0 0;font-size:.78rem;color:var(--head-dim);line-height:1.6}
-.core-card .cc-go{margin-left:auto;flex:0 0 auto;color:#f0b48f;font-size:.78rem;font-weight:700;letter-spacing:.05em}
 .idx-empty{border:1px dashed var(--line-2);border-radius:16px;padding:2rem 1rem;text-align:center;color:var(--ink-3);font-size:.86rem}
-@media (max-width:680px){.core-card{flex-wrap:wrap}.core-card .cc-go{margin-left:0}.idx-hero{padding:1.7rem 0 1.4rem}}
-
-/* ---------- 核心规则页 ---------- */
-.core-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:2rem;align-items:start}
-.toc{position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem .9rem 1rem;box-shadow:var(--shadow-sm);font-size:.8rem;scrollbar-width:thin}
-.toc-title{display:flex;align-items:center;justify-content:space-between;font-size:.68rem;letter-spacing:.2em;color:var(--ink-3);text-transform:uppercase;font-weight:700;margin:0 0 .5rem;padding:0 .3rem}
-.toc ul{list-style:none;margin:0;padding:0}
-.toc li{margin:0}
-.toc a{display:block;padding:.24rem .45rem;border-radius:7px;color:var(--ink-2);line-height:1.5}
-.toc a:hover{background:var(--card-2);color:var(--ink);text-decoration:none}
-.toc a.on{background:var(--accent-soft);color:var(--accent-2);font-weight:700}
-.toc .lvl2 a{padding-left:1.15rem;font-size:.78rem;color:var(--ink-3)}
-.toc .lvl2 a.on{color:var(--accent-2)}
-.toc .lvl3 a{padding-left:1.85rem;font-size:.75rem;color:var(--ink-3)}
-.core-sections{min-width:0}
-.core-sec{scroll-margin-top:84px;margin-bottom:2.4rem}
-.core-sec .sec-head h2{font-size:1.28rem}
-.core-sec .sec-head{border-bottom:1px solid var(--line-2)}
-.core-page .mast{padding:1.7rem 0 1.5rem}
-.toc-mobile{display:none}
-@media (max-width:900px){
-  .core-layout{display:block}
-  .toc{display:none}
-  .toc-mobile{display:block;position:static;max-height:none;margin-bottom:1.2rem}
-  .toc-mobile>summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none;display:flex;align-items:center;gap:.5rem;padding:.2rem .1rem}
-  .toc-mobile>summary::-webkit-details-marker{display:none}
-  .toc-mobile>summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .15s}
-  .toc-mobile[open]>summary::after{transform:rotate(180deg)}
-}
+@media (max-width:680px){.idx-hero{padding:1.7rem 0 1.4rem}}
 
 /* ---------- 搜索 / 打印 / 放大 覆盖层 ---------- */
 .overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-start;justify-content:center;padding:6vh 1rem 1rem;background:rgba(20,17,12,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -387,6 +360,12 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .sr-empty{color:var(--ink-3);font-size:.84rem;padding:1.1rem;text-align:center}
 .search-tip{font-size:.68rem;color:var(--ink-3);padding:.5rem 1.1rem;border-top:1px solid var(--line);letter-spacing:.02em}
 /* 打印面板 */
+.print-orient{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem .6rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.print-orient-label{font-size:.72rem;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;font-weight:700;margin-right:.15rem}
+.seg{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:.32rem .85rem;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--ink-2);background:var(--card);user-select:none}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-2)}
+.seg:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .print-opts{overflow:auto;padding:.5rem .8rem .8rem;scrollbar-width:thin}
 .print-opt{display:flex;align-items:center;gap:.6rem;padding:.52rem .55rem;border-bottom:1px dashed var(--line);cursor:pointer}
 .print-opt:last-child{border-bottom:none}
@@ -414,36 +393,125 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
 
 /* ---------- 打印 ---------- */
 #print-head{display:none}
+/* A4 纵向/横向由打印菜单选择；JS 会在 <head> 注入 @page 覆盖（默认纵向） */
 @media print{
-  @page{margin:13mm 12mm}
-  :root{--bg:#fff;--card:#fff;--ink:#111;--ink-2:#333;--line:#ccc;--line-2:#bbb}
-  html{font-size:10.5pt}
-  body{background:#fff;color:#111;line-height:1.6}
+  @page{size:A4 portrait;margin:12mm}
+  /* 打印永远用浅色（用户可能在深色主题下打印；变量必须覆盖 data-theme） */
+  html,html[data-theme="auto"],html[data-theme="light"],html[data-theme="dark"]{
+    --bg:#fff !important;--bg-2:#fff !important;--card:#fff !important;--card-2:#fff !important;
+    --ink:#111 !important;--ink-2:#333 !important;--ink-3:#555 !important;
+    --line:#ccc !important;--line-2:#bbb !important;
+    --head:#111 !important;--head-2:#111 !important;--head-ink:#111 !important;--head-dim:#333 !important;
+    --accent:#8a3416 !important;--accent-2:#8a3416 !important;--accent-soft:#f6ece7 !important;
+    --ok:#1e5a26 !important;--ok-bg:#f0f7ef !important;
+    --red:#8f1f17 !important;--red-bg:#fbeeed !important;
+    --purple:#4c2e8f !important;--purple-bg:#f2eefb !important;
+    --orange:#8a4a12 !important;--ref-red:#b42318 !important;--ref-line:#b42318 !important;
+    --shadow:none !important;--shadow-sm:none !important;color-scheme:light !important;
+  }
+  html{font-size:9.2pt}
+  body{background:#fff !important;color:#111 !important;line-height:1.5}
+  /* 打印前强制还原一切动效/透明度/变换，避免“发虚/半透明”页 */
+  *,*::before,*::after{animation:none !important;transition:none !important;transform:none !important;
+    filter:none !important;opacity:1 !important;box-shadow:none !important}
   .mast,.nav,.tools,.skip,.foot,.to-top,.overlay,#search,#print-menu,.lightbox,.record-actions,.record-hint,.search-tip{display:none !important}
   main{padding:0}
   .wrap{width:100%;max-width:none}
-  .sec{break-before:page;page-break-before:always;margin:0 0 1rem;scroll-margin-top:0}
+  .sec{break-before:page;page-break-before:always;margin:0 0 .5rem;scroll-margin-top:0}
   .sec.print-first{break-before:auto;page-break-before:auto}
   .sec.print-skip{display:none !important}
-  #print-head{display:block !important;margin:0 0 10mm;padding:0 0 6px;border-bottom:1.5px solid #333}
+  /* 页眉：只在第一页（浏览器打印无法可靠地为每页自定义页眉/页脚，见打印菜单说明） */
+  #print-head{display:block !important;margin:0 0 5mm;padding:0 0 4px;border-bottom:1.5px solid #333}
   #print-head .ph-title{font-size:15pt;font-weight:800;margin:0;line-height:1.3}
   #print-head .ph-title .ph-en{font-size:8pt;letter-spacing:.12em;color:#555;margin-left:6px}
-  #print-head .ph-meta{font-size:8.5pt;color:#333;margin:2px 0 0}
-  #print-head .ph-legal{font-size:7.6pt;color:#666;margin:3px 0 0}
-  .card,.panel,.op,.item{box-shadow:none !important;border:1px solid #ccc !important;break-inside:avoid;page-break-inside:avoid;background:#fff !important}
-  .op{break-inside:avoid}
-  .blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print-head .ph-meta{font-size:8.2pt;color:#333;margin:2px 0 0}
+  #print-head .ph-legal{font-size:7.4pt;color:#666;margin:3px 0 0}
+  /* 卡片 / 图片 / 标注 / 规则说明 / 记录表：不跨页切开 */
+  .ov-block,.intro-blocks,.item,.op-card,.op-kw,.blk-fig,.blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref,.rules-note,.rules-note-body,.record-table-wrap,.record-table{break-inside:avoid;page-break-inside:avoid}
+  .blk-p,.blk-li,.blk-h2,.blk-h3{break-inside:avoid;page-break-inside:avoid}
+  /* 标题跟着下一段；卡头/卡图与正文同页开始 */
+  .sec-head,.item-head,.op-head,.op-media,.blk-h2,.blk-h3,.rules-note-title{break-after:avoid;page-break-after:avoid}
+  .op-body-refs{break-before:auto;page-break-before:auto}
+  /* 特工卡整组不拆页；用紧凑打印字号/行距/卡图高度保证单卡一页 */
+  .op{break-inside:avoid !important;page-break-inside:avoid !important;overflow:visible !important}
+  .op-start{break-inside:avoid;page-break-inside:avoid}
+  .op-head{padding:1.6mm 3mm 1.2mm}
+  .op-head h3{font-size:10pt}
+  .op-idx{font-size:7pt;padding:0 .3em}
+  .op-media{padding:1.8mm 3mm 0}
+  .op-body{padding:1.6mm 3mm 2.2mm}
+  .op .blk-p{font-size:8.7pt;line-height:1.5;margin:.22em 0}
+  .op .blk-li{font-size:8.7pt;line-height:1.5;margin:.12em 0}
+  .op .blk-h2{font-size:9.6pt;margin:.5em 0 .2em}
+  .op .blk-h3{font-size:9.2pt;margin:.45em 0 .18em}
+  .op .blk-note,.op .blk-faq,.op .blk-update,.op .blk-warn{font-size:8.2pt;line-height:1.45;padding:.35rem .5rem;margin:.4em 0}
+  .op .rules-note{margin:.6rem 0 0;padding:.1rem 0 .05rem .6rem}
+  .op .rules-note-title{font-size:7.4pt;margin:.25rem 0 .1rem}
+  .op .rules-note-body .blk-ref{font-size:8.4pt;line-height:1.48;padding:.1rem 0}
+  .op-card img{max-height:50mm !important}
+  .op-kw img{max-height:6.5mm !important;width:auto !important}
+  /* 列表在打印时改成正常块流，分页更稳定 */
+  .item-list,.op-list{display:block !important}
+  .op-start .op-body-start{padding-top:2mm}
+  /* 记录表：打印时用两列瀑布（multicol）分页，整张表不被切开 */
+  .record-flex{display:block !important;column-count:2;column-gap:4mm}
+  .record-table-wrap{display:block !important;width:100% !important;min-width:0 !important;margin:0 0 3.5mm}
+  /* 去掉屏幕阴影/圆角，保留边框 */
+  .card,.panel,.op,.item{box-shadow:none !important;background:#fff !important}
+  .card{border:1px solid #ccc !important}
+  .panel{border:none !important;padding:0;border-radius:0}
+  .item{border-radius:8px !important;padding:4mm 4.5mm 3.5mm !important;margin:0 0 3.5mm}
+  .op{border-radius:8px !important;margin:0 0 4.5mm}
+  .op-head{background:#fff !important}
+  .op-media{background:#fff !important;padding:3mm 4mm 0}
+  .op-body{padding:3mm 4mm 4mm}
+  .op-card img,.op-kw img,.blk-fig img{box-shadow:none !important;border:1px solid #bbb !important;background:#fff !important}
+  .op-card img{max-height:62mm;width:auto;max-width:100%;margin:0 auto}
+  .op-kw img{max-width:100%}
+  .blk-fig img{max-height:110mm;width:auto;max-width:100%}
+  /* 标注块颜色（打印保留语义色） */
+  .blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref,.rules-note{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .blk-note{background:#f0f7ef !important;color:#1e5a26 !important}
   .blk-faq,.blk-warn{background:#fbeeed !important;color:#8f1f17 !important}
   .blk-update{background:#f2eefb !important;color:#4c2e8f !important}
-  .blk-ref{background:#f6f2e6 !important;color:#333 !important}
-  .op-card img,.op-kw img,.blk-fig img{box-shadow:none !important;border:1px solid #bbb !important}
-  .op-media{background:#fff !important}
-  .op-head{background:#fff !important}
-  .record-table{font-size:8.5pt}
+  .blk-ref{background:#fdf3f2 !important;color:#111 !important;border-left-color:#b42318 !important}
+  .rules-note{background:#fdf3f2 !important;border-left-color:#b42318 !important}
+  .rules-note-body .blk-ref{background:transparent !important;border:none !important}
+  .rules-note-title{color:#b42318 !important}
+  /* 记录表：紧凑排版，整套记录尽量控制在一页内（避免只溢出一小角的稀疏页） */
+  /* 记录表：两列均衡分栏（构建时按行数分好），整表不拆页；记录板块独占一页 */
+  .record-flex{display:flex !important;flex-wrap:nowrap !important;gap:4mm !important;align-items:flex-start !important}
+  .record-col{flex:1 1 0 !important;min-width:0 !important;display:block !important}
+  .record-col.full{flex:1 1 100% !important}
+  .record-table-wrap{margin:0 0 1.5mm !important;display:block !important;width:100% !important}
+  .record-table{font-size:6.7pt !important;border-radius:0 !important}
+  .record-table thead th{padding:.6px 2px !important;font-size:6pt !important}
+  .record-table tbody th,.record-table tbody td{padding:.5px 2px !important;line-height:1.08 !important}
+  .record-table .grp th{padding:.8px 2px !important;font-size:6.4pt !important}
+  .record-table .row-label{max-width:none !important;line-height:1.08 !important}
   .record-table .cell input{background:#fff !important;border:1px solid #999 !important;color:#000 !important}
+  .record-table .cell input[type="checkbox"]{width:2.8mm !important;height:2.8mm !important;padding:0 !important}
+  .record-table .cell input[type="text"],.record-table .cell input[type="number"]{font-size:6.6pt !important;padding:0 1px !important;min-width:0 !important;line-height:1.15 !important}
+  .record-table .cell{width:2.9rem !important}
   .record-table thead th{background:#eee !important}
-  .blockquote{break-inside:avoid}
+  /* 打印方向：横向时装备/计谋用两列卡片网格，其余整行 */
+  html[data-print-orient="landscape"] .item-list{column-count:2;column-gap:6mm;display:block}
+  html[data-print-orient="landscape"] .item{break-inside:avoid;page-break-inside:avoid;display:block;width:100%}
+  /* 特工卡是宽幅卡图 + 长正文，横向仍保持整行，避免窄栏把卡图/规则说明切到两页 */
+  html[data-print-orient="landscape"] .op-card img{max-height:34mm !important}
+  html[data-print-orient="landscape"] .op-kw img{max-height:5mm !important}
+  html[data-print-orient="landscape"] .op-head{padding:1.2mm 3mm 1mm}
+  html[data-print-orient="landscape"] .op-head h3{font-size:9.4pt}
+  html[data-print-orient="landscape"] .op-media{padding:1.2mm 3mm 0}
+  html[data-print-orient="landscape"] .op-body{padding:1.1mm 3mm 1.5mm}
+  html[data-print-orient="landscape"] .op .blk-p{font-size:8pt;line-height:1.34;margin:.14em 0}
+  html[data-print-orient="landscape"] .op .blk-li{font-size:8pt;line-height:1.34;margin:.08em 0}
+  html[data-print-orient="landscape"] .op .blk-note,html[data-print-orient="landscape"] .op .blk-faq,
+  html[data-print-orient="landscape"] .op .blk-update,html[data-print-orient="landscape"] .op .blk-warn{font-size:7.6pt;line-height:1.3;padding:.25rem .4rem;margin:.28em 0}
+  html[data-print-orient="landscape"] .op .rules-note{margin:.35rem 0 0;padding-left:.5rem}
+  html[data-print-orient="landscape"] .op .rules-note-title{font-size:7pt;margin:.15rem 0 .05rem}
+  html[data-print-orient="landscape"] .op .rules-note-body .blk-ref{font-size:7.7pt;line-height:1.32;padding:.06rem 0}
+  html[data-print-orient="landscape"] .blk-fig img{max-height:85mm}
   a[href]::after{content:""}
 }
 /* 减少动态效果 */
@@ -452,15 +520,9 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
 }
 html{scroll-behavior:smooth}
 
-/* ---------- 补充：来源页码 / 核心规则层级 / 目录无链接项 ---------- */
+/* ---------- 来源页码 ---------- */
 .sec-page{margin-left:auto;font-family:var(--font-mono);font-size:.66rem;color:var(--ink-3);letter-spacing:.04em;white-space:nowrap}
 @media (max-width:680px){.sec-page{display:none}}
-.core-sec.lvl2{margin-bottom:1.7rem}
-.core-sec.lvl2 .sec-head h2,.core-sec.lvl3 .sec-head h2{font-size:1.02rem}
-.core-sec.lvl2 .sec-head,.core-sec.lvl3 .sec-head{border-bottom:1px solid var(--line)}
-.toc .lvl1>a{font-weight:600;color:var(--ink)}
-.toc-plain{display:block;padding:.24rem .45rem;color:var(--ink-3);font-size:.79rem;line-height:1.5}
-.toc .lvl2 .toc-plain{padding-left:1.15rem;font-size:.75rem}
 .team-card[style]{cursor:default}
 
 /* ---------- 补充：主题图标显隐 ---------- */
@@ -484,17 +546,4 @@ html[data-theme="dark"] .th-dark{display:inline}
   .tool-btn{min-width:2.3rem;height:2.3rem;padding:0 .45rem}
 }
 
-/* ---------- 补充：核心规则页打印不强制每节分页 ---------- */
-@media print{
-  body[data-page="core"] .sec{break-before:auto !important;page-break-before:auto !important;margin-bottom:.8rem}
-  body[data-page="core"] .panel{break-inside:auto !important;page-break-inside:auto !important;padding:.35rem .5rem}
-  body[data-page="core"] .blk-fig img{max-height:105mm;width:auto}
-  body[data-page="core"] .blk-p{font-size:9.6pt;line-height:1.55}
-  body[data-page="core"] .blk-h2{font-size:11pt}
-  body[data-page="core"] .blk-h3{font-size:10.2pt}
-  body[data-page="core"] .blk-li{font-size:9.6pt;line-height:1.55}
-  body[data-page="core"] .blk-note,body[data-page="core"] .blk-faq,body[data-page="core"] .blk-update,
-  body[data-page="core"] .blk-warn{font-size:9pt;line-height:1.5}
-  body[data-page="core"] .blk-ref{font-size:8.6pt;line-height:1.45}
-  .toc,.toc-mobile,.idx-toolbar,.mast-top .tools{display:none !important}
-}
+

@@ -5,7 +5,7 @@
     python tools/build_index.py
 
 总目录扫描 data/teams/*/team.json（data/teams/index.json 只是排序参考，
-缺失或过期都不影响），列出已收录队伍并链接到 <slug>.html。
+缺失或过期都不影响），列出当前登记的队伍并链接到 <slug>.html。
 """
 from __future__ import annotations
 

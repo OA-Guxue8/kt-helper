@@ -25,6 +25,33 @@
 
   var PAGE = window.PAGE || { kind: "site", slug: "site", printUnits: [] };
 
+  /* ---------------- 打印纸张方向（A4 纵向 / 横向） ----------------
+     @page 的 size 无法用普通 CSS 选择器切换，这里在 <head> 注入打印样式；
+     选择结果存 localStorage，打印前（beforeprint）与页面初始化时都会套用。 */
+  var ORIENT_KEY = "kt2:print-orient";
+  var currentOrient = lsGet(ORIENT_KEY, "portrait") === "landscape" ? "landscape" : "portrait";
+  var orientStyle = doc.createElement("style");
+  orientStyle.id = "kt2-print-orient";
+  doc.head.appendChild(orientStyle);
+
+  function applyPrintOrientation(o) {
+    currentOrient = o === "landscape" ? "landscape" : "portrait";
+    root.setAttribute("data-print-orient", currentOrient);
+    orientStyle.textContent = "@media print{@page{size:A4 " + currentOrient + ";margin:"
+      + (currentOrient === "landscape" ? "10mm" : "12mm") + "}}";
+    var p = byId("orient-portrait");
+    var l = byId("orient-landscape");
+    if (p) p.checked = currentOrient === "portrait";
+    if (l) l.checked = currentOrient === "landscape";
+    var pl = byId("orient-portrait-label");
+    var ll = byId("orient-landscape-label");
+    if (pl) pl.classList.toggle("on", currentOrient === "portrait");
+    if (ll) ll.classList.toggle("on", currentOrient === "landscape");
+    var hint = byId("ph-orient");
+    if (hint) hint.textContent = currentOrient === "landscape" ? "A4 横向" : "A4 纵向";
+  }
+  applyPrintOrientation(currentOrient);
+
   /* ---------------- 主题 ---------------- */
   var THEMES = ["auto", "light", "dark"];
   var THEME_LABEL = { auto: "跟随系统", light: "浅色", dark: "深色" };
@@ -356,10 +383,16 @@
       });
     }
 
-    function open() { sel = load(); renderMenu(); menu.hidden = false; }
+    function open() { sel = load(); renderMenu(); applyPrintOrientation(currentOrient); menu.hidden = false; }
     function close() { menu.hidden = true; }
     sel = load();
     renderMenu();
+    on(byId("orient-portrait"), "change", function () {
+      if (this.checked) { applyPrintOrientation("portrait"); lsSet(ORIENT_KEY, "portrait"); }
+    });
+    on(byId("orient-landscape"), "change", function () {
+      if (this.checked) { applyPrintOrientation("landscape"); lsSet(ORIENT_KEY, "landscape"); }
+    });
 
     on(openBtn, "click", open);
     on(closeBtn, "click", close);
@@ -367,11 +400,15 @@
     on(all, "click", function () { sel = defaults(); save(); renderMenu(); });
     on(none, "click", function () { sel = []; save(); renderMenu(); });
     on(go, "click", function () {
+      applyPrintOrientation(currentOrient);
       apply();
       close();
       setTimeout(function () { try { window.print(); } catch (e) {} }, 60);
     });
-    on(window, "beforeprint", apply);
+    on(window, "beforeprint", function () {
+      applyPrintOrientation(currentOrient);
+      apply();
+    });
     on(doc, "keydown", function (e) { if (e.key === "Escape" && !menu.hidden) close(); });
   });
 
@@ -462,15 +499,4 @@
     apply();
   });
 
-  /* ---------------- 核心规则页：目录折叠、锚点 ---------------- */
-  safe(function () {
-    var toc = byId("toc-mobile");
-    if (toc) {
-      on(toc, "click", function (e) {
-        var a = e.target;
-        while (a && a !== toc && a.tagName !== "A") a = a.parentNode;
-        if (a && a.tagName === "A") toc.removeAttribute("open");
-      });
-    }
-  });
 })();

@@ -12,6 +12,11 @@
 <div class="overlay" id="print-menu" hidden role="dialog" aria-modal="true" aria-label="打印选项">
   <div class="ov-box">
     <div class="ov-head"><h2>打印 / 导出 PDF</h2><button class="ov-close" id="print-close" type="button" aria-label="关闭打印菜单">×</button></div>
+    <div class="print-orient" role="group" aria-label="纸张方向">
+      <span class="print-orient-label">纸张方向</span>
+      <label class="seg" id="orient-portrait-label"><input type="radio" name="print-orient" id="orient-portrait" value="portrait"><span>A4 纵向</span></label>
+      <label class="seg" id="orient-landscape-label"><input type="radio" name="print-orient" id="orient-landscape" value="landscape"><span>A4 横向（两列）</span></label>
+    </div>
     <div class="print-opts" id="print-opts"></div>
     <div class="ov-actions">
       <button class="btn small" id="print-all" type="button">全选</button>
@@ -19,7 +24,7 @@
       <span class="spacer"></span>
       <button class="btn accent" id="print-go" type="button">开始打印</button>
     </div>
-    <div class="search-tip">勾选结果保存在本机浏览器；未勾选的板块不会出现在打印预览中，无内容板块自动跳过。</div>
+    <div class="search-tip">勾选结果与纸张方向保存在本机浏览器；未勾选的板块不会出现在打印预览中。浏览器限制：页眉只印在第一页、页脚只在文末，无法给每页重复页眉（使用系统打印对话框的「页眉和页脚」可另加页码）。</div>
   </div>
 </div>
 

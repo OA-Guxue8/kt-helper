@@ -1,0 +1,64 @@
+# -*- coding: utf-8 -*-
+"""一条命令把「人工汉化小队 PDF」变成美化阅读站（工厂模式）。
+
+默认只处理 config/site-teams.json 里登记的样例队伍；新增队伍 = 放 PDF +
+在 site-teams.json 加一行，再跑本脚本。
+
+用法：
+    python tools/make_site.py                 # 抽取(登记队伍) -> 自检 -> 构建 5 队 + 总目录
+    python tools/make_site.py --push          # 再同步并推送到站点仓库
+    python tools/make_site.py --skip-extract  # 只自检+构建（PDF 没更新时）
+    python tools/make_site.py --team 瘟疫战士   # 只处理某队（文件名片段，可多个）
+
+每一步失败都会立刻停下并给出原因；不会带着错误继续生产。
+"""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PY = sys.executable
+
+
+def run(title: str, args: list[str]) -> None:
+    print(f"\n=== {title} ===")
+    print("$ " + " ".join(args))
+    rc = subprocess.call(args, cwd=ROOT)
+    if rc != 0:
+        raise SystemExit(f"!! 步骤失败（{title}），退出码 {rc}；已停止，不会带着错误继续生产。")
+
+
+def main() -> None:
+    push = "--push" in sys.argv
+    skip_extract = "--skip-extract" in sys.argv
+    teams: list[str] = []
+    argv = sys.argv[1:]
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--team" and i + 1 < len(argv):
+            teams.append(argv[i + 1])
+            i += 2
+            continue
+        i += 1
+
+    if not skip_extract:
+        args = [PY, os.path.join(ROOT, "tools", "extract_zh.py")] + teams
+        run("① PDF -> 逐字数据（含逐页文本审计）", args)
+
+    run("② 数据自检（与 PDF 全文逐字核对 + 结构 + 素材）",
+        [PY, os.path.join(ROOT, "tools", "verify.py")])
+    run("③ 构建网页（单文件离线 + 总目录）",
+        [PY, os.path.join(ROOT, "tools", "build.py"), "--all"])
+
+    if push:
+        run("④ 发布到站点仓库", [PY, os.path.join(ROOT, "tools", "publish_site.py"), "--push", "--skip-build"])
+
+    print("\n✓ 完成。产物在 dist/site/；线上发布用 --push。")
+    print("  新增队伍：把 PDF 放进资料目录，在 config/site-teams.json 加一行，再跑本命令。")
+
+
+if __name__ == "__main__":
+    main()

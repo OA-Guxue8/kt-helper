@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""kt-helper v2 构建脚本：把逐字抽取的 JSON 渲染成单文件离线美化阅读站。
+"""kt-helper 构建脚本：把逐字抽取的 JSON 渲染成单文件离线美化阅读页。
 
 定位：只做呈现层（排版/配色/导航/搜索/打印/深浅色/编号/锚点）。
-正文、图片与标签文字来自 data/teams/<slug>/team.json 与 data/core/core-rules.json，
-本脚本不生成、不改写任何规则文本。
+正文、图片与标签文字来自 data/teams/<slug>/team.json，本脚本不生成、不改写任何规则文本。
+ref 块（武器规则/关键词解释）在条目末尾按「规则说明」分组完整显示，并带 data-kind="ref"
+供 tools/verify.py 统计，打印时同样保留。
 
 用法：
-    python tools/build.py --all          # 全部队伍 + 总目录（核心规则数据存在时一并构建）
+    python tools/build.py --all          # 全部登记队伍 + 总目录（构建前清理过期页面）
     python tools/build.py <slug>         # 单队页
-    python tools/build.py --core         # 只构建核心规则页
     python tools/build.py --index        # 只构建总目录
 
-产物：dist/site/<slug>.html、dist/site/core-rules.html、dist/site/index.html
+产物：dist/site/<slug>.html、dist/site/index.html
 图片以 WebP（宽 <= 1100，质量 <= 82）base64 内联；单队页目标 <= 2.5MB。
 """
 from __future__ import annotations
@@ -21,7 +21,6 @@ import html as html_lib
 import io
 import json
 import os
-import re
 import sys
 import time
 import traceback
@@ -32,8 +31,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(ROOT, "template")
 OUT_DIR = os.path.join(ROOT, "dist", "site")
 TEAMS_DIR = os.path.join(ROOT, "data", "teams")
-CORE_DIR = os.path.join(ROOT, "data", "core")
-CORE_JSON = os.path.join(CORE_DIR, "core-rules.json")
 
 # 板块顺序固定：概览 / 阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 / 特工 / 比赛记录表
 SECTION_ORDER = [
@@ -44,14 +41,11 @@ SECTION_ORDER = [
     ("operatives", "特工"),
     ("record", "比赛记录表"),
 ]
-ALL_ITEMS = [("overview", "概览")] + SECTION_ORDER
 REQUIRED_KEYS = [k for k, _ in SECTION_ORDER]
 
 # 图片预算 / 压缩档位（首档即满足"宽<=1100、质量<=82"；超预算时逐档降）
 TEAM_BUDGET = 2_350_000
 TEAM_TIERS = [(1100, 82), (1040, 78), (980, 74), (900, 68), (820, 62), (720, 56), (640, 50)]
-CORE_BUDGET = 8_500_000
-CORE_TIERS = [(1000, 80), (900, 74), (820, 68), (720, 60), (620, 52)]
 
 RUN_ORDER = ["n", "r", "u", "a", "b", "i"]
 BLOCK_META = {
@@ -283,6 +277,7 @@ class Renderer:
         self.missing: list[str] = []
         self.unknown: set[str] = set()
         self.tables = 0
+        self.refs = 0
 
     def bump(self, sid: str) -> str:
         n = self.seq.get(sid, 0)
@@ -352,10 +347,38 @@ class Renderer:
                 self.unknown.add(str(kind))
             tag, cls = BLOCK_META.get(kind, ("p", "blk-p"))
             bid = self.bump(sid)
-            out.append("<" + tag + ' class="' + cls + '" id="' + bid + '" data-search>'
-                       + render_runs(b.get("text"), b.get("runs")) + "</" + tag + ">")
+            ref_attr = ""
+            if kind == "ref":
+                # verify.py 通过 data-kind="ref" 统计“关键词说明”是否完整呈现（含打印）
+                self.refs += 1
+                ref_attr = ' data-kind="ref"'
+            out.append("<" + tag + ' class="' + cls + '" id="' + bid + '" data-search'
+                       + ref_attr + ">" + render_runs(b.get("text"), b.get("runs")) + "</" + tag + ">")
             i += 1
         return "\n".join(out)
+
+    @staticmethod
+    def split_trailing_refs(blocks):
+        """把条目末尾连续的一串 ref 单独切出来；中间夹在正文里的 ref 保持原位。"""
+        if not blocks:
+            return [], []
+        i = len(blocks)
+        while i > 0 and isinstance(blocks[i - 1], dict) and blocks[i - 1].get("k") == "ref":
+            i -= 1
+        return blocks[:i], blocks[i:]
+
+    def render_ref_group(self, refs, sid: str) -> str:
+        """条目末尾的「规则说明」分组：ref 原文完整显示（不折叠、不 tooltip，打印可见）。"""
+        if not refs:
+            return ""
+        return ('<section class="rules-note" aria-label="规则说明">'
+                '<h4 class="rules-note-title">规则说明</h4>'
+                '<div class="rules-note-body blocks">'
+                + self.render_blocks(refs, sid) + "</div></section>")
+
+    def render_item_blocks(self, blocks, sid: str) -> str:
+        body, refs = self.split_trailing_refs(blocks or [])
+        return self.render_blocks(body, sid) + self.render_ref_group(refs, sid)
 
 
 # ---------------------------------------------------------------- 公共片段
@@ -468,6 +491,30 @@ def team_block_counts(team: dict) -> dict:
     return counts
 
 
+def count_ref_blocks(team: dict) -> int:
+    """统计 JSON 里所有 ref 块（阵营规则里原位保留的 + 条目末尾规则说明分组里的）。"""
+    n = 0
+
+    def walk(blocks):
+        nonlocal n
+        for b in blocks or []:
+            if isinstance(b, dict) and b.get("k") == "ref":
+                n += 1
+
+    ov = team.get("overview") or {}
+    walk(ov.get("cover"))
+    walk((ov.get("roster") or {}).get("blocks"))
+    walk((ov.get("prototypes") or {}).get("blocks"))
+    for key, _label in SECTION_ORDER:
+        sec = (team.get("sections") or {}).get(key) or {}
+        walk(sec.get("blocks"))
+        walk(sec.get("intro"))
+        for it in sec.get("items") or []:
+            if isinstance(it, dict):
+                walk(it.get("blocks"))
+    return n
+
+
 def section_shell(sid: str, num: str, title: str, page: str, body: str) -> str:
     num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
     return (
@@ -528,7 +575,7 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
         parts.append('<article class="item card" id="' + iid + '">')
         parts.append('<header class="item-head"><span class="item-idx">' + f"{i + 1:02d}" + "</span>"
                      + name_html + page_html + "</header>")
-        parts.append('<div class="blocks">' + r.render_blocks(it.get("blocks"), sid) + "</div>")
+        parts.append('<div class="blocks">' + r.render_item_blocks(it.get("blocks"), sid) + "</div>")
         parts.append("</article>")
     if not parts:
         return ""
@@ -562,14 +609,43 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
             media.append('<figure class="op-kw">'
                          + r.img(kw.get("file"), "特工关键词条", "op-kw-img", kw.get("w"), kw.get("h"))
                          + "</figure>")
+        blocks = it.get("blocks") or []
+        body_blocks, ref_blocks = r.split_trailing_refs(blocks)
+        # 卡头 + 卡图 + 正文起始必须同页：把「卡头/卡图/开头正文块」包进 .op-start
+        prefix = []
+        rest = list(body_blocks)
+        while rest and len(prefix) < 4:
+            b = rest[0]
+            if not isinstance(b, dict):
+                break
+            prefix.append(rest.pop(0))
+            kind = b.get("k")
+            if kind in ("h2", "h3"):
+                continue
+            # 开头的 ref（关键词解释）继续并进首屏，直到遇到第一段正文
+            if kind == "ref" and not any(
+                    isinstance(x, dict) and x.get("k") not in ("h2", "h3", "ref") for x in prefix):
+                continue
+            break
+        start_body = r.render_blocks(prefix, sid) if prefix else ""
+        rest_body = r.render_blocks(rest, sid) if rest else ""
+        ref_html = r.render_ref_group(ref_blocks, sid)
+        if not start_body and not rest_body and ref_html:
+            start_body = ref_html
+            ref_html = ""
         parts.append('<article class="op card" id="' + oid + '">')
+        parts.append('<div class="op-start">')
         parts.append('<header class="op-head"><span class="op-idx">特工 ' + f"{i + 1:02d}" + "</span>"
                      + name_html + "</header>")
         if media:
             parts.append('<div class="op-media">' + "".join(media) + "</div>")
-        blocks = it.get("blocks") or []
-        if blocks:
-            parts.append('<div class="op-body blocks">' + r.render_blocks(blocks, sid) + "</div>")
+        if start_body:
+            parts.append('<div class="op-body blocks op-body-start">' + start_body + "</div>")
+        parts.append("</div>")
+        if rest_body:
+            parts.append('<div class="op-body blocks">' + rest_body + "</div>")
+        if ref_html:
+            parts.append('<div class="op-body blocks op-body-refs">' + ref_html + "</div>")
         parts.append("</article>")
     if items:
         parts.append("</div>")
@@ -577,25 +653,23 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
 
 
 def render_record(sec: dict, r: Renderer, slug: str) -> str:
-    tables = sec.get("tables") or []
-    parts = [
-        '<div class="record-hint"><span>记录只保存在本机浏览器（localStorage），不会上传；'
-        "打印时可只勾选本板块。</span>",
-        '<span class="record-actions"><button class="btn small" id="record-clear" type="button">清空本页记录</button></span>'
-        "</div>",
-        '<div class="record-flex">',
-    ]
-    for ti, table in enumerate(tables):
-        if not isinstance(table, dict):
-            continue
-        r.tables += 1
+    """比赛记录表：可填写 + 两列排版（按行数均衡分栏，打印时整表不拆页）。
+
+    数据里 side=left/right/full 是 PDF 上的左右栏提示；网页按内容量均衡分两列，
+    side=full 的表独占一行。localStorage 的 key 仍然按原表格序号生成，不受排版影响。
+    """
+    tables = [(ti, t) for ti, t in enumerate(sec.get("tables") or [])
+              if isinstance(t, dict)]
+    r.tables += len(tables)
+
+    def render_table(ti: int, table: dict) -> str:
         side = table.get("side")
         if side not in ("left", "right", "full"):
             side = "full"
-        parts.append('<div class="record-table-wrap ' + side + '">')
-        parts.append('<table class="record-table" aria-label="比赛记录表">')
-        parts.append('<thead><tr><th scope="col">对战局数</th>'
-                     '<th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody>')
+        out = ['<div class="record-table-wrap ' + side + '">']
+        out.append('<table class="record-table" aria-label="比赛记录表">')
+        out.append('<thead><tr><th scope="col">对战局数</th>'
+                   '<th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody>')
         for ri, row in enumerate(table.get("rows") or []):
             if not isinstance(row, dict):
                 continue
@@ -603,14 +677,14 @@ def render_record(sec: dict, r: Renderer, slug: str) -> str:
             text = row.get("text") or ""
             if rk == "img":
                 img = r.img(row.get("file"), "比赛记录表插图", "rec-img", row.get("w"), row.get("h"))
-                parts.append('<tr class="img-row"><td colspan="4">' + img + "</td></tr>")
+                out.append('<tr class="img-row"><td colspan="4">' + img + "</td></tr>")
                 continue
             variant = row.get("variant") or "check"
             if rk == "group":
-                parts.append('<tr class="grp"><th scope="rowgroup" colspan="4">' + esc(text) + "</th></tr>")
+                out.append('<tr class="grp"><th scope="rowgroup" colspan="4">' + esc(text) + "</th></tr>")
                 continue
-            parts.append("<tr>")
-            parts.append('<th class="row-label" scope="row">' + esc(text) + "</th>")
+            out.append("<tr>")
+            out.append('<th class="row-label" scope="row">' + esc(text) + "</th>")
             for col in (1, 2, 3):
                 key = slug + ":t" + str(ti + 1) + ":r" + str(ri + 1) + ":c" + str(col)
                 aria = esc_attr(text + " 第 " + str(col) + " 局")
@@ -621,9 +695,37 @@ def render_record(sec: dict, r: Renderer, slug: str) -> str:
                            + esc_attr(key) + '" aria-label="' + aria + '">')
                 else:
                     inp = '<input type="text" data-rec="' + esc_attr(key) + '" aria-label="' + aria + '">'
-                parts.append('<td class="cell">' + inp + "</td>")
-            parts.append("</tr>")
-        parts.append("</tbody></table></div>")
+                out.append('<td class="cell">' + inp + "</td>")
+            out.append("</tr>")
+        out.append("</tbody></table></div>")
+        return "".join(out)
+
+    parts = [
+        '<div class="record-hint"><span>记录只保存在本机浏览器（localStorage），不会上传；'
+        "打印时可只勾选本板块。</span>",
+        '<span class="record-actions"><button class="btn small" id="record-clear" type="button">'
+        "清空本页记录</button></span></div>",
+        '<div class="record-flex">',
+    ]
+    full = [(ti, t) for ti, t in tables if (t.get("side") or "full") == "full"]
+    normal = [(ti, t) for ti, t in tables if (t.get("side") or "full") != "full"]
+    if full:
+        parts.append('<div class="record-col full">' + "".join(render_table(ti, t) for ti, t in full) + "</div>")
+    if normal:
+        col_a, col_b = [], []
+        h_a = h_b = 0
+        for ti, t in normal:
+            h = len([x for x in (t.get("rows") or []) if isinstance(x, dict)]) + 2
+            if h_a <= h_b:
+                col_a.append(render_table(ti, t))
+                h_a += h
+            else:
+                col_b.append(render_table(ti, t))
+                h_b += h
+        if col_a:
+            parts.append('<div class="record-col">' + "".join(col_a) + "</div>")
+        if col_b:
+            parts.append('<div class="record-col">' + "".join(col_b) + "</div>")
     parts.append("</div>")
     return "".join(parts)
 
@@ -703,6 +805,11 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     if len(record_tables) != r.tables:
         raise BuildError("比赛记录表数量不一致：JSON " + str(len(record_tables)) + " / 渲染 " + str(r.tables))
 
+    # ref（关键词说明）数量校验：JSON 的每一条都必须在页面里以 data-kind="ref" 完整出现
+    json_refs = count_ref_blocks(team)
+    if json_refs != r.refs:
+        raise BuildError("ref 说明数量不一致：JSON " + str(json_refs) + " / 渲染 " + str(r.refs))
+
     nav_html = "".join(
         '<a href="#' + sid + '" data-target="' + sid + '"><span class="n">' + num + "</span>" + esc(label) + "</a>"
         for sid, num, label in nav_items
@@ -731,7 +838,8 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         + ('<span class="ph-en">' + esc(name_en) + "</span>" if name_en else "") + "</p>"
         '<p class="ph-meta">' + esc(version) + " · 来源：人工汉化《" + esc(src_file) + "》"
         + (" · " + str(src_pages) + " 页" if src_pages else "")
-        + " · 打印板块：<span id=\"ph-scope\">全部</span></p>"
+        + " · 打印板块：<span id=\"ph-scope\">全部</span>"
+        + " · <span id=\"ph-orient\">A4 纵向</span></p>"
         '<p class="ph-legal">非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准</p>'
         "</div>"
     )
@@ -780,6 +888,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "warnings": [],
         "unknown": sorted(r.unknown),
         "tables": len(record_tables),
+        "refs": r.refs,
     }
     if missing_keys:
         stats["warnings"].append("缺板块 " + "/".join(missing_keys))
@@ -808,8 +917,9 @@ def has_content(sec: dict) -> bool:
 
 def print_team_stats(st: dict) -> None:
     im = st["img_stats"]
-    line = ("  " + st["slug"] + "：" + str(st["sections"]) + " 板块 · " + str(st["blocks"]) + " 块 · "
-            + str(st["images"]) + " 图 · 记录表 " + str(st["tables"]) + " 张 · " + fmt_kb(st["size"]))
+    line = ("  " + st["slug"] + "：" + str(st["sections"]) + " 板块 · " + str(st["blocks"]) + " 块"
+            + "（ref 说明 " + str(st.get("refs", 0)) + " 条） · " + str(st["images"]) + " 图 · 记录表 "
+            + str(st["tables"]) + " 张 · " + fmt_kb(st["size"]))
     if st["images"]:
         line += ("（图片 " + fmt_kb(im["bytes"]) + "，WebP 宽≤" + str(im["width"])
                  + " 质量" + str(im["quality"]) + "）")
@@ -818,272 +928,6 @@ def print_team_stats(st: dict) -> None:
         print("    ! " + w)
     if st["missing"]:
         print("    ! 缺图片文件：" + ", ".join(st["missing"][:8]) + (" …" if len(st["missing"]) > 8 else ""))
-
-
-# ---------------------------------------------------------------- 核心规则页
-def safe_id(raw, used: set) -> str:
-    base = re.sub(r"[^0-9A-Za-z_\-]+", "-", str(raw or "")).strip("-")
-    if not base:
-        base = "sec"
-    candidate = base
-    i = 2
-    while candidate in used:
-        candidate = base + "-" + str(i)
-        i += 1
-    used.add(candidate)
-    return candidate
-
-
-def core_is_ready() -> bool:
-    return os.path.isfile(CORE_JSON)
-
-
-def build_core(quiet: bool = False) -> dict | None:
-    if not os.path.isfile(CORE_JSON):
-        print("  ! 跳过核心规则页：data/core/core-rules.json 尚未生成（不报错）")
-        return None
-    data = load_json(CORE_JSON)
-    sections = data.get("sections") or []
-    if not isinstance(sections, list) or not sections:
-        print("  ! 跳过核心规则页：core-rules.json 里没有 sections")
-        return None
-    meta = data.get("meta") or {}
-    source = data.get("source") or {}
-    toc = data.get("toc") or []
-    title = meta.get("title") or "核心规则"
-    version = meta.get("version") or ""
-    src_file = source.get("file") or ""
-    src_pages = source.get("pages") or ""
-
-    # 1) 先整理 section 元数据（html id / 标题 / 层级 / 页码 / 块渲染）
-    r = Renderer(CORE_DIR)
-    used = set()
-    section_meta = []
-    sec_by_raw = {}
-    sec_by_title = {}
-    for idx, sec in enumerate(sections):
-        if not isinstance(sec, dict):
-            continue
-        raw_id = str(sec.get("id") or ("s" + str(idx + 1)))
-        html_id = "sec-" + safe_id(raw_id, used)
-        title_sec = sec.get("title") or ""
-        try:
-            level = int(sec.get("level") or 1)
-        except (TypeError, ValueError):
-            level = 1
-        body = '<div class="panel blocks">' + r.render_blocks(sec.get("blocks") or [],
-                                                              "c-" + html_id) + "</div>"
-        section_meta.append({"raw_id": raw_id, "html_id": html_id, "title": title_sec,
-                             "level": level, "page": sec.get("page"), "body": body})
-        sec_by_raw.setdefault(raw_id, html_id)
-        if title_sec and title_sec not in sec_by_title:
-            sec_by_title[title_sec] = html_id
-    if not section_meta:
-        print("  ! 跳过核心规则页：sections 全部无效")
-        return None
-    section_ids = [m["html_id"] for m in section_meta]
-    doc_index = {}
-    for i, m in enumerate(section_meta):
-        doc_index[m["html_id"]] = i
-
-    def target_for(entry: dict):
-        raw = str(entry.get("id") or "")
-        t = sec_by_raw.get(raw)
-        if t is None:
-            t = sec_by_title.get(str(entry.get("title") or ""))
-        return t
-
-    # 2) 目录：toc 优先（无 toc 时退回 sections 自身）
-    toc_entries = [e for e in toc if isinstance(e, dict)]
-    if not toc_entries:
-        toc_entries = [{"id": m["raw_id"], "level": max(1, m["level"]), "title": m["title"]}
-                       for m in section_meta]
-    # 章节号取 toc 一级标题顺序，保证与目录显示一致
-    chapter_no = {}
-    n_ch = 0
-    for entry in toc_entries:
-        try:
-            level = int(entry.get("level") or 1)
-        except (TypeError, ValueError):
-            level = 1
-        if level <= 1:
-            n_ch += 1
-            t = target_for(entry)
-            if t and t not in chapter_no:
-                chapter_no[t] = f"{n_ch:02d}"
-    toc_html = render_core_toc(toc_entries, target_for)
-
-    # 3) 渲染 section
-    section_elems = []
-    for m in section_meta:
-        num = chapter_no.get(m["html_id"], "")
-        num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
-        page = pages_hint([m["page"]] if m["page"] else [])
-        cls = "sec core-sec" + (" lvl" + str(m["level"]) if m["level"] > 1 else "")
-        section_elems.append(
-            '<section class="' + cls + '" id="' + m["html_id"] + '" data-sec="' + m["html_id"]
-            + '" data-title="' + esc_attr(m["title"]) + '">'
-            '<div class="sec-head">' + num_html
-            + '<h2 id="hd-' + m["html_id"] + '" data-search data-kind="板块">' + esc(m["title"]) + "</h2>"
-            + page + '</div><div class="sec-body">' + m["body"] + "</div></section>"
-        )
-
-    # 4) 打印分组：按 toc 一级标题分组，按文档顺序排列
-    units = []
-    group = None
-    used_targets = set()
-    for entry in toc_entries:
-        try:
-            level = int(entry.get("level") or 1)
-        except (TypeError, ValueError):
-            level = 1
-        target = target_for(entry)
-        if level <= 1:
-            group = {"id": "g" + str(len(units) + 1),
-                     "label": entry.get("title") or ("第 " + str(len(units) + 1) + " 部分"),
-                     "num": f"{len(units) + 1:02d}", "ids": [], "empty": False}
-            units.append(group)
-        if group is None:
-            group = {"id": "g1", "label": "全部内容", "num": "01", "ids": [], "empty": False}
-            units.append(group)
-        if target and target not in group["ids"]:
-            group["ids"].append(target)
-            used_targets.add(target)
-    unreferenced = [sid for sid in section_ids if sid not in used_targets]
-    if unreferenced:
-        label = "其余内容"
-        if len(unreferenced) == 1:
-            for m in section_meta:
-                if m["html_id"] == unreferenced[0] and m["title"]:
-                    label = m["title"]
-                    break
-        units.append({"id": "g" + str(len(units) + 1), "label": label,
-                      "num": f"{len(units) + 1:02d}", "ids": unreferenced, "empty": False})
-    units = [u for u in units if u["ids"]]
-    if not units:
-        units = [{"id": "all", "label": "全部内容", "num": "01", "ids": section_ids, "empty": False}]
-    units.sort(key=lambda u: min(doc_index.get(x, 10 ** 9) for x in u["ids"]))
-    for i, u in enumerate(units, start=1):
-        u["num"] = f"{i:02d}"
-
-    toc_count = len(toc_entries)
-    toc_title_html = ('<p class="toc-title"><span>规则目录</span><span>' + str(toc_count) + "</span></p>")
-    toc_block = toc_title_html + toc_html
-    mobile = ('<details class="toc toc-mobile" id="toc-mobile"><summary>规则目录 · ' + str(toc_count)
-              + " 条</summary>" + toc_html + "</details>")
-    main = (mobile
-            + '<div class="core-layout"><aside class="toc" aria-label="规则目录">' + toc_block + "</aside>"
-            + '<div class="core-sections">' + "\n".join(section_elems) + "</div></div>")
-
-    subtitle = src_file[:-4] if src_file.lower().endswith(".pdf") else src_file
-    chips = []
-    if version:
-        chips.append('<span class="chip ver">' + esc(version) + "</span>")
-    if src_file:
-        src_text = "来源：人工汉化《" + src_file + "》"
-        if src_pages:
-            src_text += " · " + str(src_pages) + " 页"
-        chips.append('<span class="chip src"><b>' + esc(src_text) + "</b></span>")
-    header = hero_header(
-        "人工汉化总规 · 美化阅读版",
-        '<h1 class="team-name">' + esc(title) + "</h1>",
-        subtitle,
-        chips,
-        tools_html(True, True),
-    )
-    print_head = (
-        '<div id="print-head" aria-hidden="true">'
-        '<p class="ph-title">' + esc(title) + "</p>"
-        '<p class="ph-meta">' + esc(version)
-        + (" · 来源：人工汉化《" + esc(src_file) + "》" if src_file else "")
-        + (" · " + str(src_pages) + " 页" if src_pages else "")
-        + " · 打印板块：<span id=\"ph-scope\">全部</span></p>"
-        '<p class="ph-legal">非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准</p>'
-        "</div>"
-    )
-    extra_footer = (
-        "<p>本页是《" + esc(src_file or title) + "》的美化阅读版："
-        "正文与图片逐字/原样取自该 PDF 的结构化抽取结果，未作改写、解释、翻译或补写。"
-        '<a href="./index.html">返回总目录</a>。</p>'
-    )
-    footer = footer_html("core", extra_footer)
-    page_data = {"kind": "core", "slug": "core", "printUnits": units}
-    page_title = title + (" · " + version if version else "") + "｜人工汉化规则美化阅读版"
-    desc = ("《杀戮小队》第三版人工汉化总规核心规则的美化阅读版：完整目录、正文与插图逐字取自人工汉化 PDF，"
-            "非官方阅读版。")
-
-    css, js, overlays = load_css_js()
-    tpl = read_text(os.path.join(TEMPLATE_DIR, "core.html.tpl"))
-    page = fill_template(tpl, {
-        "TITLE": esc(page_title),
-        "DESC": esc_attr(desc),
-        "CSS": css,
-        "HEADER": header,
-        "PRINT_HEAD": print_head,
-        "MAIN": main,
-        "FOOTER": footer,
-        "OVERLAYS": overlays,
-        "PAGE_JSON": js_json(page_data),
-        "JS": js,
-    })
-    page, img_stats = bake_images(page, {tok: p for p, tok in r.tokens.items()}, CORE_TIERS, CORE_BUDGET)
-    out_path = os.path.join(OUT_DIR, "core-rules.html")
-    write_text(out_path, page)
-    size = os.path.getsize(out_path)
-    stats = {"sections": len(section_elems), "toc": toc_count, "blocks": r.total,
-             "images": len(r.tokens), "size": size, "img_stats": img_stats,
-             "missing": r.missing, "units": len(units)}
-    if not quiet:
-        print("  核心规则：" + str(len(section_elems)) + " 节 · 目录 " + str(toc_count) + " 条 · "
-              + str(r.total) + " 块 · " + str(len(r.tokens)) + " 图 · " + fmt_kb(size)
-              + ("（图片 " + fmt_kb(img_stats["bytes"]) + "，宽≤" + str(img_stats["width"])
-                 + " 质量" + str(img_stats["quality"]) + "）" if r.tokens else ""))
-        warns = []
-        if r.missing:
-            warns.append("缺图 " + str(len(r.missing)) + " 个")
-        if img_stats.get("failed"):
-            warns.append("图片读取失败 " + str(len(img_stats["failed"])) + " 个（已用透明占位）")
-        for w in warns:
-            print("    ! " + w)
-    return stats
-
-
-def render_core_toc(entries: list, target_for) -> str:
-    out = []
-    depth = 0
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        try:
-            level = int(entry.get("level") or 1)
-        except (TypeError, ValueError):
-            level = 1
-        level = max(1, min(level, 4))
-        if level > depth + 1:
-            level = depth + 1
-        title = entry.get("title") or ""
-        target = target_for(entry)
-        label = esc(title)
-        if target:
-            link = ('<a href="#' + target + '" data-target="' + target + '">' + label + "</a>")
-        else:
-            link = '<span class="toc-plain">' + label + "</span>"
-        while depth > level:
-            out.append("</li></ul>")
-            depth -= 1
-        if level > depth:
-            while depth < level:
-                out.append('<ul class="toc-list">')
-                depth += 1
-            out.append('<li class="lvl' + str(level) + '">' + link)
-        else:
-            if out:
-                out.append("</li>")
-            out.append('<li class="lvl' + str(level) + '">' + link)
-    while depth > 0:
-        out.append("</li></ul>")
-        depth -= 1
-    return "".join(out) if out else '<p class="toc-empty">（无目录）</p>'
 
 
 # ---------------------------------------------------------------- 总目录
@@ -1174,38 +1018,7 @@ def build_index() -> dict:
                          + esc(t["name_zh"]) + "</span>" + en_html + ver_html + "</div>" + sub_html
                          + '<div class="tc-meta"><span>尚未构建</span></div></div>')
 
-    core_html = ""
-    core_meta = {}
-    if os.path.isfile(CORE_JSON):
-        try:
-            cdata = load_json(CORE_JSON)
-            core_meta = cdata.get("meta") or {}
-            csource = cdata.get("source") or {}
-            core_meta["pages"] = csource.get("pages") or ""
-            core_meta["file"] = csource.get("file") or ""
-            core_meta["toc"] = len(cdata.get("toc") or [])
-        except Exception:
-            core_meta = {}
-    if os.path.isfile(os.path.join(OUT_DIR, "core-rules.html")):
-        ctitle = core_meta.get("title") or "核心规则"
-        cver = core_meta.get("version") or ""
-        csub = []
-        if core_meta.get("toc"):
-            csub.append("目录 " + str(core_meta["toc"]) + " 条")
-        if core_meta.get("pages"):
-            csub.append(str(core_meta["pages"]) + " 页")
-        if core_meta.get("file"):
-            csub.append("人工汉化《" + core_meta["file"] + "》")
-        core_html = (
-            '<a class="core-card" href="./core-rules.html">'
-            '<span class="cc-badge">总规</span>'
-            '<span class="cc-body"><span class="cc-title">' + esc(ctitle)
-            + ((" · " + esc(cver)) if cver else "") + "</span>"
-            '<span class="cc-sub">' + esc(" · ".join(csub) if csub else "完整核心规则") + "</span></span>"
-            '<span class="cc-go">打开 →</span></a>'
-        )
-
-    grid = core_html + "".join(cards)
+    grid = "".join(cards)
     main = ('<div class="grid" id="idx-grid">' + grid + "</div>"
             '<div class="idx-empty" id="idx-empty" style="display:none">没有匹配的队伍，换个关键词试试。</div>')
 
@@ -1216,8 +1029,9 @@ def build_index() -> dict:
         + tools_html(False, False) + "</div>"
         '<div class="idx-hero"><p class="en">KILL TEAM · 第三版 · 人工汉化</p>'
         "<h1>杀戮小队 人工汉化规则大全</h1>"
-        "<p>《人工汉化小队规则大全》与《杀戮小队 三版 官中修订版 v12.0》这两批人工汉化 PDF 的美化阅读版："
-        "正文逐字取自 PDF，仅做排版、导航、搜索、打印与记录表。</p>"
+        "<p>《人工汉化小队规则大全》人工汉化 PDF 的美化阅读版："
+        "正文逐字取自 PDF，仅做排版、导航、搜索、打印与记录表。当前维护 "
+        + str(n_teams) + " 支样例队伍。</p>"
         '<div class="idx-toolbar"><label class="idx-filter" for="idx-filter">'
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>'
         '<path d="m15.4 15.4 5.1 5.1"/></svg>'
@@ -1227,11 +1041,10 @@ def build_index() -> dict:
         "</div></div></header>"
     )
     extra = (
-        "<p>本站是《人工汉化小队规则大全》（已收录 " + str(n_teams) + " 支小队）与"
-        "《杀戮小队 三版 官中修订版 v12.0》人工汉化 PDF 的美化阅读版：所有规则正文、卡图与插图均"
-        "逐字/原样取自对应 PDF 的结构化抽取结果，未作改写、解释、翻译或补写。</p>"
-        '<p>核心规则入口：<a href="./core-rules.html">核心规则</a> · '
-        "队伍页均为单文件，可离线打开或直接分享。</p>"
+        "<p>本站是《人工汉化小队规则大全》（当前收录 " + str(n_teams) + " 支样例队伍）的美化阅读版："
+        "所有规则正文、卡图与插图均逐字/原样取自对应 PDF 的结构化抽取结果，"
+        "未作改写、解释、翻译或补写。</p>"
+        "<p>每支队伍页都是单文件，可离线打开或直接分享；页脚注明非官方与版权归属。</p>"
     )
     footer = footer_html("index", extra)
     page_data = {"kind": "index", "slug": "site", "printUnits": []}
@@ -1239,7 +1052,7 @@ def build_index() -> dict:
     tpl = read_text(os.path.join(TEMPLATE_DIR, "index.html.tpl"))
     page = fill_template(tpl, {
         "TITLE": "杀戮小队 人工汉化规则大全｜人工汉化规则美化阅读版",
-        "DESC": "《人工汉化小队规则大全》与《杀戮小队 三版 官中修订版 v12.0》人工汉化 PDF 的美化阅读版："
+        "DESC": "《人工汉化小队规则大全》人工汉化 PDF 的美化阅读版："
                 "正文逐字取自 PDF，非官方。",
         "CSS": css,
         "HEADER": header,
@@ -1259,6 +1072,7 @@ def build_index() -> dict:
 
 # ---------------------------------------------------------------- 顶层入口
 def prune_output(keep: set) -> None:
+    """删除 dist/site 里不属于当前构建范围的旧 html。"""
     if not os.path.isdir(OUT_DIR):
         return
     removed = 0
@@ -1277,6 +1091,10 @@ def build_all() -> int:
     teams, skipped = scan_teams()
     if not teams:
         print("data/teams 下还没有可构建的队伍（需要 team.json 且含 sections）。")
+    # 构建前清理：dist/site 里不属于当前队伍集合的旧 html（含上一版批量队伍/核心规则页）
+    expected = set(t["dir"] + ".html" for t in teams)
+    expected.add("index.html")
+    prune_output(expected)
     built = []
     errors = []
     total = len(teams)
@@ -1293,15 +1111,6 @@ def build_all() -> int:
             print("  × 构建失败：" + str(exc))
             if os.environ.get("KT_DEBUG"):
                 traceback.print_exc()
-    core_ok = False
-    try:
-        core_stats = build_core()
-        core_ok = core_stats is not None
-    except Exception as exc:
-        errors.append(("core-rules", exc))
-        print("  × 核心规则页构建失败：" + str(exc))
-        if os.environ.get("KT_DEBUG"):
-            traceback.print_exc()
     try:
         build_index()
     except Exception as exc:
@@ -1311,9 +1120,6 @@ def build_all() -> int:
             traceback.print_exc()
     keep = set(s + ".html" for s in built)
     keep.add("index.html")
-    # 核心规则页构建失败时保留上一版成品，避免站点突然少一个页面
-    if core_ok or os.path.exists(os.path.join(OUT_DIR, "core-rules.html")):
-        keep.add("core-rules.html")
     prune_output(keep)
     for s in skipped:
         print("  ! 跳过 " + s)
@@ -1322,8 +1128,8 @@ def build_all() -> int:
         size_total += os.path.getsize(os.path.join(OUT_DIR, s + ".html"))
     secs = time.time() - started
     print("")
-    print("完成：" + str(len(built)) + " 个队伍页" + (" + 核心规则页" if core_ok else "")
-          + " + 总目录；用时 " + f"{secs:.1f}s；队伍页合计 " + fmt_mb(size_total))
+    print("完成：" + str(len(built)) + " 个队伍页 + 总目录；用时 "
+          + f"{secs:.1f}s；队伍页合计 " + fmt_mb(size_total))
     if errors:
         print("失败 " + str(len(errors)) + " 项：")
         for name, exc in errors:
@@ -1349,21 +1155,6 @@ def build_one(slug: str) -> int:
     return 0
 
 
-def build_core_only() -> int:
-    os.makedirs(OUT_DIR, exist_ok=True)
-    try:
-        st = build_core()
-    except Exception as exc:
-        print("构建失败：" + str(exc))
-        if os.environ.get("KT_DEBUG"):
-            traceback.print_exc()
-        return 1
-    if st is None:
-        return 0
-    print("  输出 " + os.path.join("dist", "site", "core-rules.html") + "（" + fmt_kb(st["size"]) + "）")
-    return 0
-
-
 def build_index_only() -> int:
     os.makedirs(OUT_DIR, exist_ok=True)
     try:
@@ -1377,9 +1168,8 @@ def build_index_only() -> int:
 
 
 USAGE = """用法：
-  python tools/build.py --all         全部队伍 + 总目录（核心规则数据存在时一并构建）
+  python tools/build.py --all         全部登记队伍 + 总目录（构建前清理过期页面）
   python tools/build.py <slug>        单队页
-  python tools/build.py --core        只构建核心规则页
   python tools/build.py --index       只构建总目录
 """
 
@@ -1391,8 +1181,6 @@ def main(argv=None) -> int:
         return 0 if args else 1
     if "--all" in args:
         return build_all()
-    if "--core" in args:
-        return build_core_only()
     if "--index" in args:
         return build_index_only()
     slug = args[0]

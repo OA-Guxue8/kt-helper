@@ -1,12 +1,6 @@
 {
-    "_comment":  "复制本文件为 paths.local.json，改成你本机的绝对路径。paths.local.json 不会入库。",
-    "zh_team_dir":  "G:/文档/ai/202610/KT/人工汉化小队规则大全",
-    "en_team_dir":  "G:/文档/ai/202610/KT/kt-assistant-build/official-team-pdfs",
-    "core_rules_md":  "G:/文档/ai/202610/KT/人工汉化总规/中文AI精校KT总规纯文字版本.md",
-    "core_rules_pdf":  "G:/文档/ai/202610/KT/人工汉化总规/杀戮小队 三版 官中修订版 v12.0.pdf",
-    "app_shots_dir":  "G:/文档/ai/202610/KT/官方APP小队模板",
-    "reference_html":  "G:/文档/ai/202610/KT/特工数据卡｜死亡天使.html",
-    "python":  "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe",
-    "site_dir":  "G:/文档/ai/202610/KT/kt-helper-site"
+    "_comment": "复制本文件为 paths.local.json，改成你本机的绝对路径。paths.local.json 不会入库。",
+    "zh_team_dir": "G:/文档/ai/202610/KT/人工汉化小队规则大全",
+    "site_dir": "G:/文档/ai/202610/KT/kt-helper-site",
+    "python": "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe"
 }
-

@@ -1,0 +1,25 @@
+{
+ "_comment": "站点当前维护的样例队伍。新增队伍：把 PDF 放进 zh_team_dir，在 teams 里加一行，运行 python tools/make_site.py",
+ "teams": [
+  {
+   "slug": "raveners",
+   "pdf": "蛇虫 官中修订版 v11.2.pdf"
+  },
+  {
+   "slug": "angels-of-death",
+   "pdf": "死亡天使 官中修订版 v11.2.pdf"
+  },
+  {
+   "slug": "legionaries",
+   "pdf": "军团 官中修订版 v11.1.pdf"
+  },
+  {
+   "slug": "exaction-squad",
+   "pdf": "强征小队 官中修订版 v11.0 .pdf"
+  },
+  {
+   "slug": "plague-marines",
+   "pdf": "瘟疫战士 官中修订版 v11.5.pdf"
+  }
+ ]
+}
