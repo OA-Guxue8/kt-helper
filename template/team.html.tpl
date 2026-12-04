@@ -21,7 +21,8 @@
 </main>
 {{FOOTER}}
 {{OVERLAYS}}
-<script>window.PAGE = {{PAGE_JSON}};</script>
+<script>window.PAGE = {{PAGE_JSON}};
+window.KT_GLOSSARY = {{GLOSSARY_JSON}};</script>
 <script>
 {{JS}}
 </script>

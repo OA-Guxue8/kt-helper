@@ -1,0 +1,79 @@
+{
+ "schema": "kt-zh-builder/1",
+ "composition": {
+  "leaders": 1,
+  "troopers": 4,
+  "note": "1 名蛇虫王虫 + 4 名从下方列表中选择的蛇虫特工"
+ },
+ "operatives": [
+  {
+   "name": "蛇虫王虫",
+   "role": "leader",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "蛇虫毒爪",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "蛇虫颤镰",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "蛇虫喷毒",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "蛇虫破袭",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "蛇虫武士",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  }
+ ],
+ "equipment": {
+  "faction": [
+   {
+    "name": "变色孢子迷彩"
+   },
+   {
+    "name": "酸血"
+   },
+   {
+    "name": "畸变血肉"
+   },
+   {
+    "name": "敏锐感官"
+   }
+  ],
+  "common": [
+   "1X 弹药储备",
+   "1X 铁丝网",
+   "1X 通讯装置",
+   "1X 地雷",
+   "2X 轻型掩体",
+   "1X 重型掩体",
+   "2X 爬梯",
+   "1X 可移动掩体",
+   "功能型手雷-2 枚烟雾手雷",
+   "功能型手雷-2 枚震荡手雷",
+   "功能型手雷-1 枚烟雾和1 枚震荡手雷",
+   "爆破型手雷-2 枚破片手雷",
+   "爆破型手雷-2 枚穿甲手雷",
+   "爆破型手雷-1 枚爆破和1 枚穿甲手雷",
+   "破拆炸药"
+  ]
+ }
+}

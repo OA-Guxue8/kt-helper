@@ -1,0 +1,76 @@
+{
+ "plague-marines": {
+  "en_pdf": "eng_28-10_kill_team_team_rules_plague_marines-g24es2y2sf-w099ltpkoa.pdf",
+  "operatives": {
+   "瘟疫战士勇士": "champion",
+   "瘟疫战士掷弹兵": "bombardier",
+   "瘟疫战士斗士": "fighter",
+   "瘟疫战士重炮手": "heavy-gunner",
+   "瘟疫战士持徽手": "icon-bearer",
+   "恶瘟投放者": "malginant-plaguecaster",
+   "瘟疫战士士兵": "warrior"
+  },
+  "unmatched_current": []
+ },
+ "angels-of-death": {
+  "en_pdf": "eng_26-08_killteam_angels_of_death_online_rules-1rwlnicmkz-qjtykwlybg.pdf",
+  "operatives": {
+   "星际战士连长": "fullbody-space-marine-captain",
+   "突击仲裁者军士": "fullbody-assault-intercessor-sergeant",
+   "仲裁者军士": "fullbody-intercessor-sergeant",
+   "突击仲裁者掷弹兵": "fullbody-assault-intercessor-grenadier",
+   "突击仲裁者战士": "fullbody-assault-intercessor-warrior",
+   "歼灭者狙击手": "fullbody-eliminator-sniper",
+   "重装仲裁者炮手": "fullbody-heavy-intercessor-gunner",
+   "仲裁者炮手": "fullbody-intercessor-gunner",
+   "仲裁者战士": "fullbody-intercessor-warrior"
+  },
+  "unmatched_current": []
+ },
+ "legionaries": {
+  "en_pdf": "eng_28-10_kill_team_team_rules_legionaries-6yndlnh6ss-sj6tq9mwfg.pdf",
+  "operatives": {
+   "军团野心勇士": "fullbody-aspiring-champion",
+   "军团神选者": "fullbody-chosen",
+   "军团受选者": "fullbody-anointed",
+   "军团邪火使徒": "fullbody-balefire-acolyte",
+   "军团屠夫": "fullbody-butcher",
+   "军团炮手": "fullbody-gunner",
+   "军团重炮手": "fullbody-heavy-gunner",
+   "军团持徽手": "fullbody-icon-bearer",
+   "军团赦罪之爪": "fullbody-shrivetalon",
+   "军团战士": "fullbody-warrior"
+  },
+  "unmatched_current": []
+ },
+ "exaction-squad": {
+  "en_pdf": "eng_28-10_kill_team_team_rules_exaction_squad-k74wxsnlnw-zyou5llnox.pdf",
+  "operatives": {
+   "裁决官督法者": "fullbody-proctor-exactant",
+   "裁决官惩戒者": "fullbody-castigator",
+   "裁决官外科医生": "fullbody-chirurgant",
+   "裁决官炮手": "fullbody-gunner",
+   "裁决官束犬大师": "fullbody-leashmaster",
+   "R-VR 赛博獒犬": "fullbody-cyber-mastiff",
+   "裁决官定迹者": "fullbody-malocator",
+   "裁决官神枪手": "fullbody-marksman",
+   "裁决官启示者": "fullbody-revelatum",
+   "裁决官冲覆者": "fullbody-subductor",
+   "裁决官警戒者": "fullbody-vigilant",
+   "裁决官辨音者": "fullbody-vox-signifier"
+  },
+  "unmatched_current": []
+ },
+ "raveners": {
+  "en_pdf": "eng_28-10_kill_team_team_rules_raveners-h8bosc0ksi-2kdh46uw2b.pdf",
+  "operatives": {
+   "蛇虫王虫": "fullbody-ravener-prime",
+   "蛇虫毒爪": "fullbody-ravener-felltalon",
+   "蛇虫颤镰": "fullbody-ravener-tremorscythe",
+   "蛇虫喷毒": "fullbody-ravener-venomspitter",
+   "蛇虫武士": "fullbody-ravener-warrior",
+   "蛇虫破袭": "fullbody-ravener-wrecker"
+  },
+  "unmatched_current": []
+ }
+}

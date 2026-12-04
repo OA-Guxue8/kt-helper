@@ -1,0 +1,205 @@
+{
+ "schema": "kt-zh-builder/1",
+ "composition": {
+  "leaders": 1,
+  "troopers": 5,
+  "note": "1 名领袖（野心勇士 / 神选者 二选一）+ 5 名从下方列表中选择的军团·特工（战士可重复，用来补满）"
+ },
+ "operatives": [
+  {
+   "name": "军团野心勇士",
+   "role": "leader",
+   "unique": true,
+   "groups": [
+    {
+     "label": "选项1",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "离子手枪"
+      ],
+      [
+       "腐化爆矢手枪"
+      ]
+     ]
+    },
+    {
+     "label": "选项2",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "动力拳套"
+      ],
+      [
+       "动力槌"
+      ],
+      [
+       "动力武器"
+      ],
+      [
+       "腐化链锯剑"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "军团神选者",
+   "role": "leader",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "军团神选者，离子手枪；恶魔之刃"
+      ],
+      [
+       "军团神选者，腐化爆矢手枪；恶魔之刃"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "军团受选者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "军团邪火使徒",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "军团屠夫",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "军团炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "军团炮手，爆矢手枪；火焰喷射器；双拳"
+      ],
+      [
+       "军团炮手，爆矢手枪；热熔枪；双拳"
+      ],
+      [
+       "军团炮手，爆矢手枪；等离子枪；双拳"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "军团重炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "军团重炮手，爆矢手枪；重型爆矢枪；双拳"
+      ],
+      [
+       "军团重炮手，爆矢手枪；导弹发射器；双拳"
+      ],
+      [
+       "军团重炮手，爆矢手枪；收割者机炮；双拳"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "军团持徽手",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "军团持徽手，爆矢枪；双拳"
+      ],
+      [
+       "军团持徽手，爆矢手枪；链锯剑"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "军团赦罪之爪",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "军团战士",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "军团战士，爆矢枪；双拳"
+      ],
+      [
+       "军团战士，爆矢手枪；链锯剑"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "equipment": {
+  "faction": [
+   {
+    "name": "守护护甲"
+   },
+   {
+    "name": "腐化弹药"
+   },
+   {
+    "name": "混沌护身符"
+   },
+   {
+    "name": "凶恶利刃"
+   }
+  ],
+  "common": [
+   "1X 弹药储备",
+   "1X 铁丝网",
+   "1X 通讯装置",
+   "1X 地雷",
+   "2X 轻型掩体",
+   "1X 重型掩体",
+   "2X 爬梯",
+   "1X 可移动掩体",
+   "功能型手雷-2 枚烟雾手雷",
+   "功能型手雷-2 枚震荡手雷",
+   "功能型手雷-1 枚烟雾和1 枚震荡手雷",
+   "爆破型手雷-2 枚破片手雷",
+   "爆破型手雷-2 枚穿甲手雷",
+   "爆破型手雷-1 枚爆破和1 枚穿甲手雷",
+   "破拆炸药"
+  ]
+ }
+}

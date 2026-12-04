@@ -1359,6 +1359,103 @@ def build_audit(doc, items: list[dict]) -> dict:
             "images_in_pdf": images_total, "images_kept": images_kept}
 
 
+def build_team_glossary(sections: dict, source_file: str) -> list[dict]:
+    """从本队 PDF 的规则说明块（ref）生成关键词悬浮词条：逐字原文，不写解释。"""
+    terms: dict[str, dict] = {}
+    order: list[str] = []
+    def add(b: dict):
+        text = (b.get("text") or "").strip()
+        if not text:
+            return
+        m = re.match(r"^(?:[A-Z]\s+)?([\u4e00-\u9fff]{1,10})(?:x\+?|\+)?\s*[：:]", text)
+        if not m:
+            return
+        term = m.group(1).strip()
+        if len(term) < 2 or term in ("校注", "更新", "注意"):
+            return
+        item = {"term": term, "aliases": [], "full": text,
+                "source": {"file": source_file, "page": b.get("page")},
+                "group": "本队规则", "priority": 0}
+        if term in terms:
+            if text not in terms[term]["full"]:
+                terms[term]["full"] += "\n\n" + text
+        else:
+            terms[term] = item
+            order.append(term)
+    for b in sections.get("rules", {}).get("blocks", []):
+        if b.get("k") == "ref":
+            add(b)
+    for key in ("equipment", "strategic", "firefight", "operatives"):
+        for it in sections.get(key, {}).get("items", []):
+            for b in it.get("blocks", []):
+                if b.get("k") == "ref":
+                    add(b)
+    return [terms[t] for t in order]
+
+
+def fix_glossary_pages(glossary: list[dict], pdf_path: str) -> list[dict]:
+    """校准词条来源页：ref 合并可能跨页，找不到就删掉（宁可少标，不许错标）。"""
+    import pymupdf
+    doc = pymupdf.open(pdf_path)
+    pages = {i + 1: norm_text(page.get_text("text")) for i, page in enumerate(doc)}
+    fixed: list[dict] = []
+    for g in glossary:
+        full = g.get("full", "")
+        pg = (g.get("source") or {}).get("page")
+        if pg in pages and norm_text(full) in pages[pg]:
+            fixed.append(g)
+            continue
+        hit = next((n for n, t in pages.items() if norm_text(full) in t), None)
+        if hit:
+            g["source"]["page"] = hit
+            fixed.append(g)
+    doc.close()
+    return fixed
+
+
+def norm_text(text: str) -> str:
+    import re
+    return re.sub(r"\s+", "", text or "")
+
+
+def fallback_team(pdf: str, reason: object) -> dict:
+    """版式识别失败时的兜底：按页保留全部文字（不丢内容），页面标注“未识别版式”。"""
+    import hashlib
+    import pymupdf
+    base = os.path.basename(pdf)
+    m = re.search(r"v(\d+\.\d+)", base)
+    version = "v" + m.group(1) if m else ""
+    name_zh = re.split(r"\s+官中修订版|\s+v\d", base)[0].strip()
+    doc = pymupdf.open(pdf)
+    pages = []
+    total = 0
+    images = 0
+    for pno, page in enumerate(doc):
+        blocks = []
+        for bi, b in enumerate(page.get_text("blocks")):
+            if b[6] != 0:
+                continue
+            t = (b[4] or "").strip()
+            if not t:
+                continue
+            blocks.append({"k": "p", "text": t.replace("\n", ""), "runs": [], "page": pno + 1})
+            total += len(t.replace("\n", ""))
+        images += len(page.get_images(full=True))
+        pages.append({"page": pno + 1, "blocks": blocks})
+    sha = hashlib.sha256(open(pdf, "rb").read()).hexdigest()
+    return {
+        "schema": "kt-zh-team-fallback/1",
+        "slug": re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team",
+        "meta": {"name_zh": name_zh, "name_en": "", "version": version,
+                 "subtitle": "", "fallback": True},
+        "source": {"kind": "人工汉化小队规则", "file": base, "sha256": sha, "pages": len(doc)},
+        "pages": pages,
+        "audit": {"fallback": True, "reason": str(reason), "text_pages": len(doc),
+                  "text_chars": total, "images_in_pdf": images, "images_kept": 0,
+                  "page_char_mismatch": []},
+    }
+
+
 def main() -> None:
     cfg = load_config()
     zh_dir = cfg["zh_team_dir"]
@@ -1379,38 +1476,54 @@ def main() -> None:
             raise SystemExit("config/site-teams.json 里有找不到的 PDF：" + "; ".join(missing))
     index = []
     errors = []
+    force_fallback = "--force-fallback" in sys.argv
     for pdf in pdfs:
         print("…", os.path.basename(pdf), flush=True)
-        try:
-            data = extract_team(pdf, cfg)
-        except SystemExit as e:
-            errors.append({"file": os.path.basename(pdf), "error": str(e)})
-            print("   !! 跳过：", e, flush=True)
-            continue
-        except Exception as e:  # 单队失败不拖垮全量
-            import traceback
-            errors.append({"file": os.path.basename(pdf), "error": repr(e),
-                           "trace": traceback.format_exc()[-1500:]})
-            print("   !! 异常：", repr(e), flush=True)
-            continue
+        if force_fallback:
+            data = fallback_team(pdf, "forced by --force-fallback")
+            errors.append({"file": os.path.basename(pdf), "error": "force-fallback（演示/测试）"})
+        else:
+            try:
+                data = extract_team(pdf, cfg)
+            except (SystemExit, Exception) as e:  # 单队失败不拖垮全量：转入按页兜底，内容不丢
+                import traceback
+                reason = str(e) if isinstance(e, SystemExit) else repr(e)
+                errors.append({"file": os.path.basename(pdf), "error": reason,
+                               "trace": traceback.format_exc()[-1500:]})
+                print("   !! 版式识别失败，转按页兜底：", reason, flush=True)
+                try:
+                    data = fallback_team(pdf, reason)
+                except Exception as e2:
+                    print("   !! 兜底也失败：", repr(e2), flush=True)
+                    continue
+        if data.get("schema") == "kt-zh-team/1":
+            data["glossary"] = fix_glossary_pages(
+                build_team_glossary(data["sections"], data["source"]["file"]), pdf)
         out_dir = os.path.join(OUT_BASE, data["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "team.json"), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         a = data["audit"]
-        secs = data["sections"]
-        print(f"   {data['slug']}: {a['text_chars']}字 {a['images_kept']}/{a['images_in_pdf']}图 "
-              f"异常页{len(a['page_char_mismatch'])} 卡{len(secs['operatives']['items'])} "
-              f"装备{len(secs['equipment']['items'])} 战略{len(secs['strategic']['items'])} "
-              f"交战{len(secs['firefight']['items'])} 记录{len(secs['record']['tables'])}表", flush=True)
+        if data.get("schema") == "kt-zh-team-fallback/1":
+            print(f"   {data['slug']}: [按页兜底] {a['text_chars']}字 {a['text_pages']}页", flush=True)
+        else:
+            secs = data["sections"]
+            print(f"   {data['slug']}: {a['text_chars']}字 {a['images_kept']}/{a['images_in_pdf']}图 "
+                  f"异常页{len(a['page_char_mismatch'])} 卡{len(secs['operatives']['items'])} "
+                  f"装备{len(secs['equipment']['items'])} 战略{len(secs['strategic']['items'])} "
+                  f"交战{len(secs['firefight']['items'])} 记录{len(secs['record']['tables'])}表", flush=True)
     # 索引永远从 data/teams/*/team.json 重建，避免单队增量抽取把索引覆盖成一支
     index = []
     for slug in sorted(os.listdir(OUT_BASE)):
+        if slug.startswith("_"):  # 演示/临时数据不进总目录
+            continue
         team_json = os.path.join(OUT_BASE, slug, "team.json")
         if not os.path.isfile(team_json):
             continue
         with open(team_json, encoding="utf-8") as f:
             d = json.load(f)
+        if d.get("schema") == "kt-zh-team-fallback/1":
+            continue
         a = d.get("audit", {})
         secs = d.get("sections", {})
         index.append({"slug": d["slug"], "name_zh": d["meta"]["name_zh"],

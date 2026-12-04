@@ -1,8 +1,15 @@
 # -*- coding: utf-8 -*-
 """kt-helper 构建脚本：把逐字抽取的 JSON 渲染成单文件离线美化阅读页。
 
-定位：只做呈现层（排版/配色/导航/搜索/打印/深浅色/编号/锚点）。
-正文、图片与标签文字来自 data/teams/<slug>/team.json，本脚本不生成、不改写任何规则文本。
+定位：presentation 层（排版/配色/导航/搜索/打印/深浅色/锚点/关键词浮层/编队交互），
+正文、图片与所有文字来自 data/teams/<slug>/ 下的逐字抽取 JSON，本脚本不生成、不改写规则文本。
+
+支持的数据（全部可选，缺了就优雅降级，不崩不空白）：
+- team.json                队伍正文（sections / overview / operatives[].art）
+- builder.json             编队数据（composition / operatives[].groups / equipment）
+- data/glossary/glossary.json  关键词词条（最长匹配 + 浮层逐字条文 + 来源）
+- team.json schema=kt-zh-team-fallback/1  版式未识别时的“按页呈现”通用页
+
 ref 块（武器规则/关键词解释）在条目末尾按「规则说明」分组完整显示，并带 data-kind="ref"
 供 tools/verify.py 统计，打印时同样保留。
 
@@ -31,17 +38,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(ROOT, "template")
 OUT_DIR = os.path.join(ROOT, "dist", "site")
 TEAMS_DIR = os.path.join(ROOT, "data", "teams")
+GLOSSARY_PATH = os.path.join(ROOT, "data", "glossary", "glossary.json")
 
-# 板块顺序固定：概览 / 阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 / 特工 / 比赛记录表
+# 板块顺序固定：概览 / 阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 / 特工 / 编队
 SECTION_ORDER = [
     ("rules", "阵营规则"),
     ("equipment", "阵营装备"),
     ("strategic", "战略计谋"),
     ("firefight", "交战计谋"),
     ("operatives", "特工"),
-    ("record", "比赛记录表"),
 ]
 REQUIRED_KEYS = [k for k, _ in SECTION_ORDER]
+BUILDER_LABEL = "编队"
+FALLBACK_SCHEMA = "kt-zh-team-fallback/1"
 
 # 图片预算 / 压缩档位（首档即满足"宽<=1100、质量<=82"；超预算时逐档降）
 TEAM_BUDGET = 2_350_000
@@ -82,6 +91,98 @@ def write_text(path: str, text: str) -> None:
 def load_json(path: str):
     with open(path, encoding="utf-8-sig") as f:
         return json.load(f)
+
+
+def _glossary_term(raw: dict, fallback_file: str = "") -> dict | None:
+    if not isinstance(raw, dict) or not raw.get("term") or not raw.get("full"):
+        return None
+    source = raw.get("source") if isinstance(raw.get("source"), dict) else {}
+    src = {"file": source.get("file") or fallback_file, "page": source.get("page")}
+    try:
+        priority = int(raw.get("priority") or 0)
+    except (TypeError, ValueError):
+        priority = 0
+    return {
+        "id": str(raw.get("id") or raw["term"]),
+        "term": str(raw["term"]),
+        "aliases": [str(a) for a in (raw.get("aliases") or []) if a],
+        "full": str(raw["full"]),
+        "source": src,
+        "group": str(raw.get("group") or ""),
+        "priority": priority,
+    }
+
+
+def load_glossary(slug: str, team: dict | None = None) -> list[dict]:
+    """合并关键词词条：data/glossary/core-terms.json（总规逐字）+ team.json 的 glossary（本队逐字）。
+
+    同名词条以本队 glossay 优先（更贴合该队 PDF 原文）。缺文件/坏文件都优雅跳过。
+    输出字段：id/term/aliases/full/source{file,page}/group/priority，供页面内浮层使用。
+    """
+    merged: dict[str, dict] = {}
+
+    def add(term: dict | None):
+        if not term:
+            return
+        merged[term["term"]] = term
+
+    def load_file(path: str):
+        if not os.path.isfile(path):
+            return
+        try:
+            data = load_json(path)
+        except Exception as exc:
+            print("    ! 关键词词条库解析失败（已忽略）：" + os.path.basename(path) + "：" + str(exc))
+            return
+        terms = data.get("terms") if isinstance(data, dict) else None
+        if not isinstance(terms, list):
+            return
+        for raw in terms:
+            term = _glossary_term(raw)
+            if not term:
+                continue
+            teams = raw.get("teams")
+            if isinstance(teams, list) and teams and "all" not in teams and slug not in teams:
+                continue
+            add(term)
+
+    load_file(GLOSSARY_PATH)                                   # 兼容旧契约 glossary.json
+    load_file(os.path.join(ROOT, "data", "glossary", "core-terms.json"))
+    if isinstance(team, dict) and isinstance(team.get("glossary"), list):
+        src_file = ((team.get("source") or {}).get("file")) or ""
+        for idx, raw in enumerate(team["glossary"]):
+            if not isinstance(raw, dict):
+                continue
+            raw = dict(raw)
+            raw.setdefault("id", slug + "-glossary-" + str(idx + 1))
+            term = _glossary_term(raw, fallback_file=src_file)
+            if term:
+                term["priority"] = int(raw.get("priority") or 0)
+                term["group"] = str(raw.get("group") or "本队规则")
+                term["source"] = {"file": src_file, "page": (raw.get("source") or {}).get("page")
+                                  if isinstance(raw.get("source"), dict) else raw.get("page")}
+                add(term)
+    return list(merged.values())
+
+
+def load_builder(team_dir: str) -> dict | None:
+    path = os.path.join(team_dir, "builder.json")
+    if not os.path.isfile(path):
+        return None
+    try:
+        data = load_json(path)
+        return data if isinstance(data, dict) else None
+    except Exception as exc:
+        print("    ! builder.json 解析失败（已忽略）：" + str(exc))
+        return None
+
+
+def is_fallback_team(team: dict) -> bool:
+    if str(team.get("schema") or "") == FALLBACK_SCHEMA:
+        return True
+    pages = team.get("pages")
+    return (not isinstance(team.get("sections"), dict) or not team.get("sections")) \
+        and isinstance(pages, list) and bool(pages)
 
 
 def js_json(obj) -> str:
@@ -278,6 +379,9 @@ class Renderer:
         self.unknown: set[str] = set()
         self.tables = 0
         self.refs = 0
+        self.glossary_entries = []      # [(label, term)]，按 label 长度降序
+        self.glossary_first = {}        # 首字 -> [(label, term)]
+        self.glossary_used = {}         # sid -> set(priority=1 term id)，每节只标第一次
 
     def bump(self, sid: str) -> str:
         n = self.seq.get(sid, 0)
@@ -294,7 +398,8 @@ class Renderer:
             self.tokens[path] = tok
         return tok
 
-    def img(self, file_name, alt: str, cls: str = "", width=None, height=None) -> str:
+    def img(self, file_name, alt: str, cls: str = "", width=None, height=None,
+            data_kind: str = "") -> str:
         path = resolve_asset_path(self.base_dir, file_name)
         if path is None:
             self.missing.append(str(file_name))
@@ -308,8 +413,129 @@ class Renderer:
             dims = ""
         cls_attr = ' class="' + esc_attr(cls) + '"' if cls else ""
         lazy_attr = ' loading="lazy"' if self.lazy else ""
+        kind_attr = ' data-kind="' + esc_attr(data_kind) + '"' if data_kind else ""
         return ('<img src="' + tok + '"' + cls_attr + ' alt="' + esc_attr(alt) + '"'
-                + dims + lazy_attr + ' decoding="async" data-zoom>')
+                + dims + kind_attr + lazy_attr + ' decoding="async" data-zoom>')
+
+    def set_glossary(self, terms) -> None:
+        """设置页面关键词词条：正文渲染时做最长匹配并输出 <span class="kw" data-term=...>。"""
+        entries = []
+        for term in terms or []:
+            if not isinstance(term, dict) or not term.get("term"):
+                continue
+            labels = [str(term["term"])]
+            for alias in term.get("aliases") or []:
+                alias = str(alias)
+                if alias and alias not in labels:
+                    labels.append(alias)
+            for label in labels:
+                if label:
+                    entries.append((label, term))
+        entries.sort(key=lambda x: len(x[0]), reverse=True)
+        self.glossary_entries = entries
+        self.glossary_first = {}
+        for label, term in entries:
+            self.glossary_first.setdefault(label[0], []).append((label, term))
+        self.glossary_used = {}
+
+    def _run_flags(self, text: str, runs):
+        n = len(text)
+        flags = None
+        for run in runs or []:
+            if not isinstance(run, (list, tuple)) or len(run) < 2:
+                continue
+            try:
+                start = int(run[0])
+                end = int(run[1])
+            except (TypeError, ValueError):
+                continue
+            bits = 0
+            for ch in str(run[2] if len(run) > 2 else ""):
+                if ch in RUN_ORDER:
+                    bits |= 1 << RUN_ORDER.index(ch)
+            if not bits:
+                continue
+            start = max(0, min(n, start))
+            end = max(0, min(n, end))
+            if end <= start:
+                continue
+            if flags is None:
+                flags = [0] * n
+            for i in range(start, end):
+                flags[i] |= bits
+        return flags
+
+    def _keyword_hits(self, text: str, sid: str):
+        """最长匹配词条库；priority=1 的词条每个板块只标第一次出现。"""
+        if not self.glossary_entries:
+            return []
+        used = self.glossary_used.setdefault(sid, set())
+        hits = []
+        i = 0
+        n = len(text)
+        while i < n:
+            found = None
+            for label, term in self.glossary_first.get(text[i], ()):
+                if i + len(label) > n or not text.startswith(label, i):
+                    continue
+                tid = str(term.get("id") or term.get("term"))
+                try:
+                    priority = int(term.get("priority") or 0)
+                except (TypeError, ValueError):
+                    priority = 0
+                if priority == 1 and tid in used:
+                    continue
+                found = (label, term, tid, priority)
+                break
+            if found:
+                label, term, tid, priority = found
+                hits.append((i, i + len(label), term, tid))
+                if priority == 1:
+                    used.add(tid)
+                i += len(label)
+            else:
+                i += 1
+        return hits
+
+    def render_text(self, text, runs, sid: str) -> str:
+        """正文文本：行内 runs 上色 + 关键词最长匹配（kw span 带 data-term）。"""
+        text = "" if text is None else str(text)
+        if not text:
+            return ""
+        n = len(text)
+        flags = self._run_flags(text, runs)
+        hits = self._keyword_hits(text, sid)
+        kw_at = {}   # char index -> (term, tid)
+        for start, end, term, tid in hits:
+            for i in range(start, end):
+                kw_at[i] = (term, tid)
+        out = []
+        i = 0
+        while i < n:
+            f = flags[i] if flags else 0
+            kw = kw_at.get(i)
+            j = i + 1
+            while j < n:
+                nf = flags[j] if flags else 0
+                if nf != f or kw_at.get(j, (None, None)) != kw:
+                    break
+                j += 1
+            seg = esc(text[i:j])
+            classes = []
+            if kw:
+                classes.append("kw")
+            if f:
+                classes.extend("r" + c for idx, c in enumerate(RUN_ORDER) if f & (1 << idx))
+            if classes:
+                attr = ' class="' + " ".join(classes) + '"'
+                if kw:
+                    term, tid = kw
+                    attr += ' data-term="' + esc_attr(term.get("term")) + '" data-kw="' + esc_attr(tid) + '"'
+                out.append("<span" + attr + ">" + seg + "</span>")
+            else:
+                out.append(seg)
+            i = j
+        return "".join(out)
 
     def render_blocks(self, blocks, sid: str) -> str:
         if not blocks:
@@ -333,7 +559,7 @@ class Renderer:
                     except (TypeError, ValueError):
                         level = 1
                     out.append('<li class="blk-li lv' + str(level) + '" id="' + bid + '" data-search>'
-                               + render_runs(li.get("text"), li.get("runs")) + "</li>")
+                               + self.render_text(li.get("text"), li.get("runs"), sid) + "</li>")
                     i += 1
                 out.append("</ul>")
                 continue
@@ -353,7 +579,7 @@ class Renderer:
                 self.refs += 1
                 ref_attr = ' data-kind="ref"'
             out.append("<" + tag + ' class="' + cls + '" id="' + bid + '" data-search'
-                       + ref_attr + ">" + render_runs(b.get("text"), b.get("runs")) + "</" + tag + ">")
+                       + ref_attr + ">" + self.render_text(b.get("text"), b.get("runs"), sid) + "</" + tag + ">")
             i += 1
         return "\n".join(out)
 
@@ -597,6 +823,14 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
         name = it.get("name") or ""
         name_html = ('<h3 id="' + oid + '-name" data-search data-kind="特工">' + esc(name) + "</h3>"
                      if name else "")
+        # 全身图（官方英文版选人页模型图，可选）：官方 app 风格的特工主视觉
+        art = it.get("art")
+        art_html = ""
+        if isinstance(art, dict) and art.get("file"):
+            art_img = r.img(art.get("file"), "官方英文选人页全身模型图", "op-art-img",
+                            art.get("w"), art.get("h"), data_kind="art")
+            art_html = ('<figure class="op-art" aria-label="特工全身模型图">'
+                        '<span class="op-art-badge">全身模型</span>' + art_img + "</figure>")
         media = []
         for card in it.get("card") or []:
             if not isinstance(card, dict):
@@ -611,7 +845,7 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
                          + "</figure>")
         blocks = it.get("blocks") or []
         body_blocks, ref_blocks = r.split_trailing_refs(blocks)
-        # 卡头 + 卡图 + 正文起始必须同页：把「卡头/卡图/开头正文块」包进 .op-start
+        # 卡头 + 卡图 + 正文起始必须同页：把「卡头/卡图/开头正文块」包进 .op-hero
         prefix = []
         rest = list(body_blocks)
         while rest and len(prefix) < 4:
@@ -633,15 +867,19 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
         if not start_body and not rest_body and ref_html:
             start_body = ref_html
             ref_html = ""
+        hero_cls = "op-hero has-art" if art_html else "op-hero"
         parts.append('<article class="op card" id="' + oid + '">')
-        parts.append('<div class="op-start">')
+        parts.append('<div class="' + hero_cls + '">')
+        if art_html:
+            parts.append(art_html)
+        parts.append('<div class="op-hero-main">')
         parts.append('<header class="op-head"><span class="op-idx">特工 ' + f"{i + 1:02d}" + "</span>"
                      + name_html + "</header>")
         if media:
             parts.append('<div class="op-media">' + "".join(media) + "</div>")
         if start_body:
             parts.append('<div class="op-body blocks op-body-start">' + start_body + "</div>")
-        parts.append("</div>")
+        parts.append("</div></div>")
         if rest_body:
             parts.append('<div class="op-body blocks">' + rest_body + "</div>")
         if ref_html:
@@ -652,82 +890,150 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
     return "\n".join(parts)
 
 
-def render_record(sec: dict, r: Renderer, slug: str) -> str:
-    """比赛记录表：可填写 + 两列排版（按行数均衡分栏，打印时整表不拆页）。
+def _choices_text(choice) -> str:
+    """把 builder.json 的一个选项（字符串/字符串数组）显示成一行名字，不改写任何文字。"""
+    if isinstance(choice, (list, tuple)):
+        return "、".join(str(x) for x in choice if str(x).strip())
+    return str(choice)
 
-    数据里 side=left/right/full 是 PDF 上的左右栏提示；网页按内容量均衡分两列，
-    side=full 的表独占一行。localStorage 的 key 仍然按原表格序号生成，不受排版影响。
+
+def render_builder(builder: dict | None, slug: str) -> tuple[str, bool]:
+    """编队工具：选 1 领袖 + N 队员、武器装备选项组、勾选装备、复制摘要、localStorage 保存。
+
+    全部名字/选项来自 builder.json（原 PDF 里的名字）；本函数不写任何规则文字。
+    返回 (html, 是否有可用编队数据)。
     """
-    tables = [(ti, t) for ti, t in enumerate(sec.get("tables") or [])
-              if isinstance(t, dict)]
-    r.tables += len(tables)
+    empty_html = (
+        '<div class="builder builder-empty"><div class="builder-empty-card">'
+        '<h3>编队</h3><p>本队暂未提供编队数据（builder.json）。</p>'
+        '<p class="builder-empty-hint">数据就绪后重新构建，这里会出现「选领袖/队员、武器装备选项、'
+        "装备勾选、复制编队摘要」的编队工具。</p></div></div>"
+    )
+    if not isinstance(builder, dict):
+        return empty_html, False
+    composition = builder.get("composition") if isinstance(builder.get("composition"), dict) else {}
+    try:
+        leaders_need = max(0, int(composition.get("leaders") or 0))
+    except (TypeError, ValueError):
+        leaders_need = 0
+    try:
+        troopers_need = max(0, int(composition.get("troopers") or 0))
+    except (TypeError, ValueError):
+        troopers_need = 0
+    note = composition.get("note") or ""
+    ops = [op for op in (builder.get("operatives") or []) if isinstance(op, dict) and op.get("name")]
+    if not ops:
+        return empty_html, False
+    leader_ops = [op for op in ops if str(op.get("role") or "") == "leader"]
+    trooper_ops = [op for op in ops if str(op.get("role") or "") != "leader"]
 
-    def render_table(ti: int, table: dict) -> str:
-        side = table.get("side")
-        if side not in ("left", "right", "full"):
-            side = "full"
-        out = ['<div class="record-table-wrap ' + side + '">']
-        out.append('<table class="record-table" aria-label="比赛记录表">')
-        out.append('<thead><tr><th scope="col">对战局数</th>'
-                   '<th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody>')
-        for ri, row in enumerate(table.get("rows") or []):
-            if not isinstance(row, dict):
-                continue
-            rk = row.get("k")
-            text = row.get("text") or ""
-            if rk == "img":
-                img = r.img(row.get("file"), "比赛记录表插图", "rec-img", row.get("w"), row.get("h"))
-                out.append('<tr class="img-row"><td colspan="4">' + img + "</td></tr>")
-                continue
-            variant = row.get("variant") or "check"
-            if rk == "group":
-                out.append('<tr class="grp"><th scope="rowgroup" colspan="4">' + esc(text) + "</th></tr>")
-                continue
-            out.append("<tr>")
-            out.append('<th class="row-label" scope="row">' + esc(text) + "</th>")
-            for col in (1, 2, 3):
-                key = slug + ":t" + str(ti + 1) + ":r" + str(ri + 1) + ":c" + str(col)
-                aria = esc_attr(text + " 第 " + str(col) + " 局")
-                if variant == "check":
-                    inp = '<input type="checkbox" data-rec="' + esc_attr(key) + '" aria-label="' + aria + '">'
-                elif variant == "score":
-                    inp = ('<input type="number" inputmode="numeric" min="0" step="1" data-rec="'
-                           + esc_attr(key) + '" aria-label="' + aria + '">')
-                else:
-                    inp = '<input type="text" data-rec="' + esc_attr(key) + '" aria-label="' + aria + '">'
-                out.append('<td class="cell">' + inp + "</td>")
-            out.append("</tr>")
-        out.append("</tbody></table></div>")
-        return "".join(out)
-
-    parts = [
-        '<div class="record-hint"><span>记录只保存在本机浏览器（localStorage），不会上传；'
-        "打印时可只勾选本板块。</span>",
-        '<span class="record-actions"><button class="btn small" id="record-clear" type="button">'
-        "清空本页记录</button></span></div>",
-        '<div class="record-flex">',
-    ]
-    full = [(ti, t) for ti, t in tables if (t.get("side") or "full") == "full"]
-    normal = [(ti, t) for ti, t in tables if (t.get("side") or "full") != "full"]
-    if full:
-        parts.append('<div class="record-col full">' + "".join(render_table(ti, t) for ti, t in full) + "</div>")
-    if normal:
-        col_a, col_b = [], []
-        h_a = h_b = 0
-        for ti, t in normal:
-            h = len([x for x in (t.get("rows") or []) if isinstance(x, dict)]) + 2
-            if h_a <= h_b:
-                col_a.append(render_table(ti, t))
-                h_a += h
+    def op_tile(op: dict, idx: int, role_label: str) -> str:
+        name = str(op.get("name") or "")
+        role = "leader" if role_label == "领袖" else "trooper"
+        groups = [g for g in (op.get("groups") or []) if isinstance(g, dict)]
+        options = []
+        for gi, group in enumerate(groups):
+            mode = str(group.get("mode") or "pick_one")
+            label = str(group.get("label") or "")
+            choices = group.get("choices") or []
+            if mode == "fixed":
+                fixed_text = "；".join(_choices_text(c) for c in choices if _choices_text(c))
+                options.append('<div class="b-fixed"><span class="b-group-label">' + esc(label)
+                               + '</span><span class="b-fixed-items">' + esc(fixed_text) + "</span></div>")
             else:
-                col_b.append(render_table(ti, t))
-                h_b += h
-        if col_a:
-            parts.append('<div class="record-col">' + "".join(col_a) + "</div>")
-        if col_b:
-            parts.append('<div class="record-col">' + "".join(col_b) + "</div>")
-    parts.append("</div>")
-    return "".join(parts)
+                choice_html = []
+                for ci, choice in enumerate(choices):
+                    choice_html.append(
+                        '<label class="b-choice"><input type="radio" class="b-pick" '
+                        'name="b-' + esc_attr(slug) + "-" + str(idx) + "-" + str(gi) + '" '
+                        'value="' + str(ci) + '" data-op="' + esc_attr(name) + '" data-group="' + str(gi) + '">'
+                        '<span>' + esc(_choices_text(choice)) + "</span></label>"
+                    )
+                options.append('<fieldset class="b-group" data-group="' + str(gi) + '"><legend>'
+                               + esc(label) + "</legend>" + "".join(choice_html) + "</fieldset>")
+        options_html = ('<div class="b-op-options">' + "".join(options) + "</div>" if options else "")
+        return (
+            '<div class="b-op" data-op-name="' + esc_attr(name) + '" data-role="' + role + '">'
+            '<label class="b-op-head"><input type="checkbox" class="b-op-check" data-role="' + role
+            + '" data-op-name="' + esc_attr(name) + '">'
+            '<span class="b-op-name">' + esc(name) + "</span>"
+            '<span class="b-op-role">' + esc(role_label) + "</span></label>"
+            + options_html + "</div>"
+        )
+
+    def eq_name(item) -> str:
+        if isinstance(item, dict):
+            return str(item.get("name") or item.get("text") or "").strip()
+        return str(item or "").strip()
+
+    def eq_chips(items, kind: str) -> str:
+        chips = []
+        for item in items or []:
+            name = eq_name(item)
+            if not name:
+                continue
+            chips.append('<label class="b-chip"><input type="checkbox" class="b-eq" data-kind="'
+                         + esc_attr(kind) + '" value="' + esc_attr(name) + '"><span>'
+                         + esc(name) + "</span></label>")
+        return "".join(chips)
+
+    equipment = builder.get("equipment") if isinstance(builder.get("equipment"), dict) else {}
+    faction_eq = equipment.get("faction") or []
+    common_eq = equipment.get("common") or []
+    groups_html = []
+    if leader_ops:
+        groups_html.append(
+            '<section class="builder-group" id="builder-leaders"><header class="builder-group-head">'
+            "<h3>领袖</h3><span class=\"builder-group-hint\">" + str(leaders_need) + ' 名，每种特工最多一次</span></header>'
+            '<div class="b-op-grid">'
+            + "".join(op_tile(op, i, "领袖") for i, op in enumerate(leader_ops)) + "</div></section>"
+        )
+    if trooper_ops:
+        groups_html.append(
+            '<section class="builder-group" id="builder-troopers"><header class="builder-group-head">'
+            "<h3>队员</h3><span class=\"builder-group-hint\">" + str(troopers_need) + ' 名，每种特工最多一次</span></header>'
+            '<div class="b-op-grid">'
+            + "".join(op_tile(op, i, "队员") for i, op in enumerate(trooper_ops)) + "</div></section>"
+        )
+    if faction_eq:
+        groups_html.append(
+            '<section class="builder-group" id="builder-eq-faction"><header class="builder-group-head">'
+            "<h3>阵营装备</h3><span class=\"builder-group-hint\">可勾选</span></header>"
+            '<div class="b-chip-grid">' + eq_chips(faction_eq, "faction") + "</div></section>"
+        )
+    if common_eq:
+        groups_html.append(
+            '<section class="builder-group" id="builder-eq-common"><header class="builder-group-head">'
+            "<h3>通用装备</h3><span class=\"builder-group-hint\">可勾选</span></header>"
+            '<div class="b-chip-grid">' + eq_chips(common_eq, "common") + "</div></section>"
+        )
+
+    note_html = ('<p class="builder-note">' + esc(note) + "</p>" if note else "")
+    html = (
+        '<div class="builder" id="builder" data-slug="' + esc_attr(slug) + '"'
+        ' data-leaders="' + str(leaders_need) + '" data-troopers="' + str(troopers_need) + '">'
+        '<div class="builder-bar">'
+        '<div class="builder-counts">'
+        '<span>领袖 <b id="b-count-leaders">0</b>/' + str(leaders_need) + "</span>"
+        '<span>队员 <b id="b-count-troopers">0</b>/' + str(troopers_need) + "</span>"
+        '<span class="builder-full" id="b-full" hidden>已满编</span>'
+        "</div>"
+        '<div class="builder-actions">'
+        '<button class="btn small accent" id="builder-copy" type="button">复制编队摘要</button>'
+        '<button class="btn small" id="builder-clear" type="button">清空</button>'
+        '<span class="builder-toast" id="builder-toast" role="status" aria-live="polite"></span>'
+        "</div></div>"
+        + note_html
+        + '<div class="builder-layout"><div class="builder-main">' + "".join(groups_html) + "</div>"
+        '<aside class="builder-side"><div class="builder-summary-card">'
+        "<h3>编队摘要</h3>"
+        '<div id="builder-summary" class="builder-summary"></div>'
+        '<p class="builder-summary-hint">选择会自动保存在本机浏览器；打印时只打印摘要，不打印勾选控件。</p>'
+        "</div>"
+        '<div id="builder-print" class="builder-print" aria-hidden="true"></div>'
+        "</aside></div></div>"
+    )
+    return html, True
 
 
 def build_team(slug: str, quiet: bool = False) -> dict:
@@ -736,9 +1042,13 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     if not os.path.isfile(team_path):
         raise BuildError("找不到 " + os.path.relpath(team_path, ROOT))
     team = load_json(team_path)
+    if is_fallback_team(team):
+        return build_fallback_team(slug, team, quiet)
     sections = team.get("sections")
     if not isinstance(sections, dict) or not sections:
-        raise SkipTeam("旧 schema（没有 sections），跳过；请先用 tools/extract_zh.py 重新抽取")
+        raise SkipTeam("旧 schema（没有 sections 也没有 pages），跳过；请先用 tools/extract_zh.py 重新抽取")
+    builder_data = load_builder(team_dir)
+    glossary_terms = load_glossary(slug, team)
     meta = team.get("meta") or {}
     source = team.get("source") or {}
     name_zh = meta.get("name_zh") or slug
@@ -748,11 +1058,12 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     src_file = source.get("file") or ""
     src_pages = source.get("pages") or ""
 
-    # 数据完整性检查（只提示，不阻断）
+    # 数据完整性检查（只提示，不阻断）；record 是旧数据保留字段，新页面不再渲染
     missing_keys = [k for k in REQUIRED_KEYS if not isinstance(sections.get(k), dict)]
-    unknown_sections = [k for k in sections if k not in REQUIRED_KEYS]
+    unknown_sections = [k for k in sections if k not in REQUIRED_KEYS and k != "record"]
 
     r = Renderer(team_dir, lazy=False)   # 队伍页图片少，全部 eager，保证打印/截图不缺图
+    r.set_glossary(glossary_terms)
     nav_items = []
     units = []
     section_html = []
@@ -783,15 +1094,21 @@ def build_team(slug: str, quiet: bool = False) -> dict:
                 chunks.append('<div class="panel blocks intro-blocks">' + r.render_blocks(intro, key) + "</div>")
             chunks.append(render_items(sec, r, key, label))
             body = "".join(chunks)
-        elif key == "operatives":
+        else:  # operatives
             body = render_operatives(sec, r, key)
-        else:
-            body = render_record(sec, r, slug)
         num = f"{len(nav_items) + 1:02d}"
         section_id = "sec-" + key
         nav_items.append((section_id, num, label))
         units.append({"id": key, "label": label, "num": num, "ids": [section_id], "empty": False})
         section_html.append(section_shell(section_id, num, title, page, body))
+
+    # 07 编队（builder.json 可选；缺数据时显示空状态并标记为空板块，打印时不输出空白页）
+    builder_html, builder_has = render_builder(builder_data, slug)
+    builder_num = f"{len(nav_items) + 1:02d}"
+    nav_items.append(("sec-builder", builder_num, BUILDER_LABEL))
+    units.append({"id": "builder", "label": BUILDER_LABEL, "num": builder_num,
+                  "ids": ["sec-builder"], "empty": not builder_has})
+    section_html.append(section_shell("sec-builder", builder_num, BUILDER_LABEL, "", builder_html))
 
     # 块数校验：渲染块数必须与 JSON 完全一致（防止丢块）
     expect = team_block_counts(team)
@@ -799,11 +1116,6 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         got = r.counts.get(sid, 0)
         if want != got:
             raise BuildError("板块 " + sid + " 块数不一致：JSON " + str(want) + " / 渲染 " + str(got))
-
-    # 记录表数量校验
-    record_tables = ((sections.get("record") or {}).get("tables") or [])
-    if len(record_tables) != r.tables:
-        raise BuildError("比赛记录表数量不一致：JSON " + str(len(record_tables)) + " / 渲染 " + str(r.tables))
 
     # ref（关键词说明）数量校验：JSON 的每一条都必须在页面里以 data-kind="ref" 完整出现
     json_refs = count_ref_blocks(team)
@@ -851,10 +1163,11 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     )
     footer = footer_html("team", extra_footer)
 
-    page_data = {"kind": "team", "slug": slug, "printUnits": units}
+    page_data = {"kind": "team", "slug": slug, "printUnits": units,
+                 "glossary": len(glossary_terms), "builder": bool(builder_has)}
     title = name_zh + (" · " + name_en if name_en else "") + "｜人工汉化规则美化阅读版"
     desc = (name_zh + "（" + name_en + "）" if name_en else name_zh) + \
-        "小队规则：概览、阵营规则、阵营装备、战略计谋、交战计谋、特工卡与比赛记录表。" \
+        "小队规则：概览、阵营规则、阵营装备、战略计谋、交战计谋、特工卡与编队工具。" \
         "正文逐字取自人工汉化 PDF，非官方阅读版。"
 
     css, js, overlays = load_css_js()
@@ -869,6 +1182,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "FOOTER": footer,
         "OVERLAYS": overlays,
         "PAGE_JSON": js_json(page_data),
+        "GLOSSARY_JSON": js_json(glossary_terms),
         "JS": js,
     })
     page, img_stats = bake_images(page, {tok: p for p, tok in r.tokens.items()}, TEAM_TIERS, TEAM_BUDGET)
@@ -877,6 +1191,11 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     write_text(out_path, page)
     size = os.path.getsize(out_path)
 
+    art_count = 0
+    for it in ((sections.get("operatives") or {}).get("items") or []):
+        if isinstance(it, dict) and isinstance(it.get("art"), dict) and it["art"].get("file"):
+            art_count += 1
+    builder_ops = len([o for o in ((builder_data or {}).get("operatives") or []) if isinstance(o, dict)])
     stats = {
         "slug": slug,
         "sections": len(nav_items),
@@ -887,8 +1206,10 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "img_stats": img_stats,
         "warnings": [],
         "unknown": sorted(r.unknown),
-        "tables": len(record_tables),
         "refs": r.refs,
+        "art": art_count,
+        "builder_ops": builder_ops,
+        "glossary": len(glossary_terms),
     }
     if missing_keys:
         stats["warnings"].append("缺板块 " + "/".join(missing_keys))
@@ -909,6 +1230,139 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     return stats
 
 
+def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
+    """版式未识别兜底页：不猜板块结构，按 PDF 页原样呈现每个 page.blocks。
+
+    顶部有可见提示；导航/打印按页；页眉页脚/工具条与普通队伍页一致。
+    绝不因为 JSON 结构不同而崩掉或输出空白页。
+    """
+    team_dir = os.path.join(TEAMS_DIR, slug)
+    meta = team.get("meta") or {}
+    source = team.get("source") or {}
+    name_zh = meta.get("name_zh") or team.get("name_zh") or slug
+    name_en = meta.get("name_en") or team.get("name_en") or ""
+    subtitle = meta.get("subtitle") or team.get("subtitle") or ""
+    version = meta.get("version") or team.get("version") or ""
+    src_file = source.get("file") or team.get("file") or ""
+    src_pages = source.get("pages") or ""
+    pages = [p for p in (team.get("pages") or []) if isinstance(p, dict)]
+    if not pages:
+        raise BuildError("fallback 数据里没有可渲染的 pages[]")
+
+    glossary_terms = load_glossary(slug, team)
+    r = Renderer(team_dir, lazy=False)
+    r.set_glossary(glossary_terms)
+    section_html = []
+    nav_items = []
+    units = []
+    for idx, page in enumerate(pages, start=1):
+        try:
+            page_no = int(page.get("page") or idx)
+        except (TypeError, ValueError):
+            page_no = idx
+        blocks = page.get("blocks") or page.get("content") or []
+        page_hint = '<span class="sec-page">PDF p.' + esc(page_no) + "</span>"
+        body = '<div class="panel blocks">' + r.render_blocks(blocks, "page-" + str(idx)) + "</div>"
+        if not blocks:
+            body = ('<div class="panel blocks fallback-empty">（本页未抽取到文字块）</div>')
+        sid = "sec-page-" + str(idx)
+        title = "第 " + str(idx) + " 页"
+        nav_items.append((sid, f"{idx:02d}", title))
+        units.append({"id": "page-" + str(idx), "label": title, "num": f"{idx:02d}",
+                      "ids": [sid], "empty": not blocks})
+        section_html.append(section_shell(sid, f"{idx:02d}", title, page_hint, body))
+
+    notice = (
+        '<div class="fallback-notice" role="status">'
+        '<b>该 PDF 的版式未被抽取器识别，已按页原样呈现。</b>'
+        "<span>请更新抽取规则（tools/extract_zh.py）后重新生成；当前页面不保证板块分类。</span>"
+        "</div>"
+    )
+    nav_html = "".join(
+        '<a href="#' + sid + '" data-target="' + sid + '"><span class="n">' + esc(num) + "</span>"
+        + esc(label) + "</a>" for sid, num, label in nav_items
+    )
+    en_html = '<span class="team-en">' + esc(name_en) + "</span>" if name_en else ""
+    chips = []
+    if version:
+        chips.append('<span class="chip ver">' + esc(version) + "</span>")
+    if src_file:
+        src_text = "来源：人工汉化《" + src_file + "》"
+        if src_pages:
+            src_text += " · " + str(src_pages) + " 页"
+        chips.append('<span class="chip src"><b>' + esc(src_text) + "</b></span>")
+    chips.append('<span class="chip warn-chip">版式未识别 · 按页阅读</span>')
+    header = hero_header(
+        "人工汉化小队规则 · 版式兜底",
+        '<h1 class="team-name">' + esc(name_zh) + en_html + "</h1>",
+        subtitle,
+        chips,
+        tools_html(True, True),
+    ) + (
+        '<nav class="nav" id="nav" aria-label="按页导航"><div class="wrap nav-in">' + nav_html + "</div></nav>"
+    )
+    print_head = (
+        '<div id="print-head" aria-hidden="true">'
+        '<p class="ph-title">' + esc(name_zh)
+        + ('<span class="ph-en">' + esc(name_en) + "</span>" if name_en else "") + "</p>"
+        '<p class="ph-meta">' + esc(version) + " · 来源：人工汉化《" + esc(src_file) + "》"
+        + (" · " + str(src_pages) + " 页" if src_pages else "")
+        + " · 版式未识别，按页呈现 · 打印板块：<span id=\"ph-scope\">全部</span>"
+        + " · <span id=\"ph-orient\">A4 纵向</span></p>"
+        '<p class="ph-legal">非官方阅读版 · 内容逐字取自人工汉化 PDF · 版权归 Games Workshop · 正式比赛以官方规则为准</p>'
+        "</div>"
+    )
+    extra_footer = (
+        "<p>本页是《" + esc(src_file or name_zh) + "》的兜底阅读页：正文与图片逐字/原样取自该 PDF 的"
+        "结构化抽取结果，未作改写、解释、翻译或补写。"
+        '<a href="./index.html">返回总目录</a>。</p>'
+    )
+    footer = footer_html("team", extra_footer)
+    page_data = {"kind": "fallback", "slug": slug, "printUnits": units,
+                 "glossary": len(glossary_terms), "builder": False}
+    title = name_zh + (" · " + name_en if name_en else "") + "｜人工汉化规则美化阅读版（按页兜底）"
+    desc = (name_zh + "（" + name_en + "）" if name_en else name_zh) + \
+        "小队规则（PDF 版式未识别，按页原样呈现）。正文逐字取自人工汉化 PDF，非官方阅读版。"
+    css, js, overlays = load_css_js()
+    tpl = read_text(os.path.join(TEMPLATE_DIR, "team.html.tpl"))
+    page = fill_template(tpl, {
+        "TITLE": esc(title),
+        "DESC": esc_attr(desc),
+        "CSS": css,
+        "HEADER": header,
+        "PRINT_HEAD": print_head,
+        "MAIN": notice + "\n" + "\n".join(section_html),
+        "FOOTER": footer,
+        "OVERLAYS": overlays,
+        "PAGE_JSON": js_json(page_data),
+        "GLOSSARY_JSON": js_json(glossary_terms),
+        "JS": js,
+    })
+    page, img_stats = bake_images(page, {tok: p for p, tok in r.tokens.items()}, TEAM_TIERS, TEAM_BUDGET)
+    out_path = os.path.join(OUT_DIR, slug + ".html")
+    write_text(out_path, page)
+    size = os.path.getsize(out_path)
+    stats = {
+        "slug": slug, "sections": len(section_html), "blocks": r.total,
+        "images": len(r.tokens), "missing": r.missing, "size": size,
+        "img_stats": img_stats, "warnings": [], "unknown": sorted(r.unknown),
+        "refs": r.refs, "art": 0, "builder_ops": 0, "glossary": len(glossary_terms),
+        "fallback": True,
+    }
+    if r.missing:
+        stats["warnings"].append("缺图 " + str(len(r.missing)) + " 个")
+    if img_stats.get("failed"):
+        stats["warnings"].append("图片读取失败 " + str(len(img_stats["failed"])) + " 个（已用透明占位）")
+    if size > 2_500_000:
+        stats["warnings"].append("单页超过 2.5MB")
+    if not quiet:
+        print("  [fallback] " + slug + "：按页呈现 " + str(len(section_html)) + " 页 · "
+              + str(r.total) + " 块 · " + str(len(r.tokens)) + " 图 · " + fmt_kb(size))
+        for w in stats["warnings"]:
+            print("    ! " + w)
+    return stats
+
+
 def has_content(sec: dict) -> bool:
     if sec.get("blocks") or sec.get("intro") or sec.get("items") or sec.get("tables"):
         return True
@@ -918,8 +1372,9 @@ def has_content(sec: dict) -> bool:
 def print_team_stats(st: dict) -> None:
     im = st["img_stats"]
     line = ("  " + st["slug"] + "：" + str(st["sections"]) + " 板块 · " + str(st["blocks"]) + " 块"
-            + "（ref 说明 " + str(st.get("refs", 0)) + " 条） · " + str(st["images"]) + " 图 · 记录表 "
-            + str(st["tables"]) + " 张 · " + fmt_kb(st["size"]))
+            + "（ref " + str(st.get("refs", 0)) + " 条） · " + str(st["images"]) + " 图"
+            + "（全身图 " + str(st.get("art", 0)) + "） · 编队 " + str(st.get("builder_ops", 0)) + " 项"
+            + " · 词条 " + str(st.get("glossary", 0)) + " · " + fmt_kb(st["size"]))
     if st["images"]:
         line += ("（图片 " + fmt_kb(im["bytes"]) + "，WebP 宽≤" + str(im["width"])
                  + " 质量" + str(im["quality"]) + "）")
@@ -937,6 +1392,9 @@ def scan_teams() -> tuple[list[dict], list[str]]:
     if not os.path.isdir(TEAMS_DIR):
         return teams, skipped
     for entry in sorted(os.listdir(TEAMS_DIR)):
+        if entry.startswith("_"):
+            # 下划线目录 = 演示/夹具页，只能按 slug 显式构建，不进入 --all / 总目录
+            continue
         team_dir = os.path.join(TEAMS_DIR, entry)
         team_path = os.path.join(team_dir, "team.json")
         if not os.path.isfile(team_path):
@@ -946,23 +1404,25 @@ def scan_teams() -> tuple[list[dict], list[str]]:
         except Exception as exc:
             skipped.append(entry + "（JSON 解析失败：" + str(exc) + "）")
             continue
-        if not isinstance(team.get("sections"), dict) or not team.get("sections"):
-            skipped.append(entry + "（旧 schema，无 sections）")
+        fallback = is_fallback_team(team)
+        if not fallback and (not isinstance(team.get("sections"), dict) or not team.get("sections")):
+            skipped.append(entry + "（旧 schema，无 sections/pages）")
             continue
         meta = team.get("meta") or {}
         source = team.get("source") or {}
         teams.append({
             "slug": str(team.get("slug") or entry),
             "dir": entry,
-            "name_zh": meta.get("name_zh") or entry,
-            "name_en": meta.get("name_en") or "",
-            "subtitle": meta.get("subtitle") or "",
-            "version": meta.get("version") or "",
-            "pages": source.get("pages") or "",
-            "file": source.get("file") or "",
+            "name_zh": meta.get("name_zh") or team.get("name_zh") or entry,
+            "name_en": meta.get("name_en") or team.get("name_en") or "",
+            "subtitle": meta.get("subtitle") or team.get("subtitle") or "",
+            "version": meta.get("version") or team.get("version") or "",
+            "pages": source.get("pages") or (len(team.get("pages") or []) if fallback else ""),
+            "file": source.get("file") or team.get("file") or "",
             "operatives": len(((team.get("sections") or {}).get("operatives") or {}).get("items") or []),
             "ploys": len(((team.get("sections") or {}).get("strategic") or {}).get("items") or [])
             + len(((team.get("sections") or {}).get("firefight") or {}).get("items") or []),
+            "fallback": fallback,
         })
     return teams, skipped
 
@@ -998,6 +1458,8 @@ def build_index() -> dict:
             meta_bits.append("特工 <b>" + str(t["operatives"]) + "</b>")
         if t["ploys"]:
             meta_bits.append("计谋 <b>" + str(t["ploys"]) + "</b>")
+        if t.get("fallback"):
+            meta_bits.append("按页兜底阅读")
         text_attr = " ".join([t["name_zh"], t["name_en"], t["subtitle"]])
         en_html = '<span class="tc-en">' + esc(t["name_en"]) + "</span>" if t["name_en"] else ""
         ver_html = '<span class="tc-ver">' + esc(t["version"]) + "</span>" if t["version"] else ""
@@ -1030,7 +1492,7 @@ def build_index() -> dict:
         '<div class="idx-hero"><p class="en">KILL TEAM · 第三版 · 人工汉化</p>'
         "<h1>杀戮小队 人工汉化规则大全</h1>"
         "<p>《人工汉化小队规则大全》人工汉化 PDF 的美化阅读版："
-        "正文逐字取自 PDF，仅做排版、导航、搜索、打印与记录表。当前维护 "
+        "正文逐字取自 PDF，配关键词悬浮查询、全身模型图、编队工具与 A4 打印。当前维护 "
         + str(n_teams) + " 支样例队伍。</p>"
         '<div class="idx-toolbar"><label class="idx-filter" for="idx-filter">'
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>'
@@ -1044,7 +1506,8 @@ def build_index() -> dict:
         "<p>本站是《人工汉化小队规则大全》（当前收录 " + str(n_teams) + " 支样例队伍）的美化阅读版："
         "所有规则正文、卡图与插图均逐字/原样取自对应 PDF 的结构化抽取结果，"
         "未作改写、解释、翻译或补写。</p>"
-        "<p>每支队伍页都是单文件，可离线打开或直接分享；页脚注明非官方与版权归属。</p>"
+        "<p>每支队伍页都是单文件，可离线打开或直接分享；关键词浮层、编队选择与打印排版均为本地功能，"
+        "不联网、不上传。页脚注明非官方与版权归属。</p>"
     )
     footer = footer_html("index", extra)
     page_data = {"kind": "index", "slug": "site", "printUnits": []}

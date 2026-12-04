@@ -23,7 +23,7 @@ DIST = os.path.join(ROOT, "dist", "site")
 
 BANNED = ["新手人话", "中译中", "以英文版为准", "英文优先", "GW 英文优先"]
 SECTION_KEYS = ["rules", "equipment", "strategic", "firefight", "operatives"]
-SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交战计谋", "特工", "比赛记录表"]
+SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交战计谋", "特工", "编队"]
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -125,6 +125,49 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
             missing += 1
     if missing:
         errors.append(f"[{slug}] 有 {missing} 个引用图片不存在（先跑 extract_zh.py）")
+    # 全身模型图（抽不到不算致命，但要在警告里看到）
+    art_missing = 0
+    for op in ops:
+        art = op.get("art")
+        if not art:
+            art_missing += 1
+            continue
+        if not os.path.exists(os.path.join(assets_dir, art["file"])):
+            art_missing += 1
+    if art_missing:
+        warnings.append(f"[{slug}] 有 {art_missing}/{len(ops)} 张特工缺全身图（跑 extract_art.py）")
+    # 编队数据
+    builder_path = os.path.join(TEAMS, slug, "builder.json")
+    if not os.path.exists(builder_path):
+        errors.append(f"[{slug}] 缺少 builder.json（编队数据）")
+    else:
+        try:
+            b = json.load(open(builder_path, encoding="utf-8"))
+            allowed = set()
+            for b2 in iter_blocks(team):
+                if b2.get("text"):
+                    allowed.add(norm(b2["text"]))
+            rec_text = norm("".join(r.get("text", "") for t in team["sections"].get("record", {}).get("tables", []) for r in t["rows"]))
+            op_names = {o["name"] for o in ops}
+            for o in b.get("operatives", []):
+                if o["name"] not in op_names:
+                    errors.append(f"[{slug}] builder 特工名不在特工列表：{o['name']}")
+                for g in o.get("groups", []):
+                    for ch in g.get("choices", []):
+                        for n in ch:
+                            if norm(n) not in rec_text and norm(n) not in allowed:
+                                warnings.append(f"[{slug}] builder 选项名未在队 PDF 文字中找到：{n}")
+            for e in b.get("equipment", {}).get("faction", []):
+                if norm(e["name"]) not in rec_text and norm(e["name"]) not in allowed:
+                    warnings.append(f"[{slug}] builder 装备名未在队 PDF 文字中找到：{e['name']}")
+            if not b.get("operatives"):
+                errors.append(f"[{slug}] builder.json 没有特工")
+        except Exception as e:
+            errors.append(f"[{slug}] builder.json 解析失败：{e}")
+    # 关键词词库（本队规则说明）
+    gl = team.get("glossary") or []
+    if len(gl) < 3:
+        warnings.append(f"[{slug}] 本队关键词词条过少：{len(gl)}")
     # 审计
     audit = team.get("audit", {})
     bad_pages = audit.get("page_char_mismatch") or []
@@ -187,6 +230,14 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
                         errors.append(f"[{slug}] 块不在 p{page} 原文中：{b['text'][:40]}")
             if bad > 3:
                 errors.append(f"[{slug}] 共 {bad} 个文字块与所在页原文不匹配")
+            # 关键词词条必须是 PDF 原文（词条 full 含于其标注页）
+            bad_gl = 0
+            for g in team.get("glossary") or []:
+                pg = (g.get("source") or {}).get("page")
+                if not pg or pg not in pdf_pages or norm(g.get("full", "")) not in pdf_pages[pg]:
+                    bad_gl += 1
+            if bad_gl:
+                errors.append(f"[{slug}] 有 {bad_gl} 条关键词词条不是所在页 PDF 原文")
 
 
 def html_text(path: str) -> tuple[str, str]:
@@ -257,6 +308,46 @@ def verify_site() -> None:
                 warnings.append(f"[站点] {slug}: 模板没有 data-kind=ref 标记，无法自动核对 ref 数量")
         except Exception as e:
             warnings.append(f"[站点] {slug}: ref 检查跳过（{e}）")
+        # 编队板块必须存在；比赛记录表必须已移除
+        if "编队" not in text:
+            errors.append(f"[站点] {slug}.html 缺少「编队」板块")
+        if "比赛记录表" in text:
+            errors.append(f"[站点] {slug}.html 仍出现「比赛记录表」（用户要求移除）")
+        # 全身图 / 悬浮词条标记（模板约定 data-art / data-term；没有标记时只警告）
+        try:
+            team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
+            ops = team["sections"]["operatives"]["items"]
+            art_n = len(re.findall(r'data-kind="art"', html))
+            if art_n:
+                if art_n < len([o for o in ops if o.get("art")]):
+                    warnings.append(f"[站点] {slug}: data-kind=art {art_n} 个，少于全身图 {len([o for o in ops if o.get('art')])} 张")
+            else:
+                warnings.append(f"[站点] {slug}: 未发现 data-kind=art 标记，无法自动核对全身图")
+            # 悬浮词条：页面注入 window.KT_GLOSSARY（客户端做最长匹配高亮）
+            m = re.search(r"window\.KT_GLOSSARY\s*=\s*(\[.*?\]);", html, re.S)
+            if not m:
+                warnings.append(f"[站点] {slug}: 未找到 window.KT_GLOSSARY，悬浮词条可能没注入")
+            else:
+                try:
+                    gl = json.loads(m.group(1))
+                    if len(gl) < 20:
+                        warnings.append(f"[站点] {slug}: glossary 词条过少（{len(gl)}）")
+                    team_terms = {g.get("term") for g in (team.get("glossary") or [])}
+                    page_terms = {g.get("term") for g in gl}
+                    miss_terms = sorted(team_terms - page_terms)
+                    if miss_terms:
+                        warnings.append(f"[站点] {slug}: 本队词条未注入 {len(miss_terms)} 个：{miss_terms[:5]}")
+                    # 词条 full 必须与数据同文（取本队第一条核对）
+                    data_full = {g.get("term"): g.get("full") for g in (team.get("glossary") or [])}
+                    for g in gl:
+                        if g.get("term") in data_full and data_full[g["term"]]:
+                            if norm(data_full[g["term"]]) not in norm(g.get("full", "")):
+                                warnings.append(f"[站点] {slug}: 词条「{g['term']}」与数据原文不一致")
+                                break
+                except Exception as e:
+                    warnings.append(f"[站点] {slug}: KT_GLOSSARY 解析失败（{e}）")
+        except Exception as e:
+            warnings.append(f"[站点] {slug}: 全身图/词条检查跳过（{e}）")
         # 抽查：瘟疫战士致命毒素原文必须完整出现
         if slug == "plague-marines":
             team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
@@ -267,9 +358,7 @@ def verify_site() -> None:
                             if norm(b["text"]) not in text:
                                 errors.append("[站点] 瘟疫战士「致命毒素」正文未逐字出现在页面")
                     break
-    core = os.path.join(DIST, "core-rules.html")
-    if os.path.exists(os.path.join(ROOT, "data", "core", "core-rules.json")) and not os.path.exists(core):
-        warnings.append("core-rules.json 已存在但没构建 core-rules.html")
+
 
 
 def main() -> None:

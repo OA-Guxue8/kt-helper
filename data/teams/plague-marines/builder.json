@@ -1,0 +1,85 @@
+{
+ "schema": "kt-zh-builder/1",
+ "composition": {
+  "leaders": 1,
+  "troopers": 5,
+  "note": "1 名瘟疫战士·勇士 + 5 名从下方列表中选择的瘟疫战士·特工（每种最多一次）"
+ },
+ "operatives": [
+  {
+   "name": "瘟疫战士勇士",
+   "role": "leader",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "恶瘟投放者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "瘟疫战士掷弹兵",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "瘟疫战士斗士",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "瘟疫战士重炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "瘟疫战士持徽手",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "瘟疫战士士兵",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  }
+ ],
+ "equipment": {
+  "faction": [
+   {
+    "name": "瘟疫之钟"
+   },
+   {
+    "name": "疫病手雷"
+   },
+   {
+    "name": "瘟疫弹药"
+   },
+   {
+    "name": "排毒口"
+   }
+  ],
+  "common": [
+   "1X 弹药储备",
+   "1X 铁丝网",
+   "1X 通讯装置",
+   "1X 地雷",
+   "2X 轻型掩体",
+   "1X 重型掩体",
+   "2X 爬梯",
+   "1X 可移动掩体",
+   "功能型手雷-2 枚烟雾手雷",
+   "功能型手雷-2 枚震荡手雷",
+   "功能型手雷-1 枚烟雾和1 枚震荡手雷",
+   "爆破型手雷-2 枚破片手雷",
+   "爆破型手雷-2 枚穿甲手雷",
+   "爆破型手雷-1 枚爆破和1 枚穿甲手雷",
+   "破拆炸药"
+  ]
+ }
+}

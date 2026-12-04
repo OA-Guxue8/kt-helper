@@ -1,0 +1,206 @@
+{
+ "schema": "kt-zh-builder/1",
+ "composition": {
+  "leaders": 1,
+  "troopers": 5,
+  "note": "1 名领袖（星际战士连长 / 突击仲裁者军士 / 仲裁者军士 三选一）+ 5 名从下方列表中选择的死亡天使特工"
+ },
+ "operatives": [
+  {
+   "name": "星际战士连长",
+   "role": "leader",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "突击仲裁者军士",
+   "role": "leader",
+   "unique": true,
+   "groups": [
+    {
+     "label": "选项1",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "喷火手枪"
+      ],
+      [
+       "重型爆矢手枪"
+      ]
+     ]
+    },
+    {
+     "label": "选项2",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "链锯剑"
+      ],
+      [
+       "动力拳套"
+      ],
+      [
+       "动力武器"
+      ],
+      [
+       "雷霆锤"
+      ]
+     ]
+    },
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "突击仲裁者军士，等离子手枪+链锯剑"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "仲裁者军士",
+   "role": "leader",
+   "unique": true,
+   "groups": [
+    {
+     "label": "选项1",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "自动爆矢步枪"
+      ],
+      [
+       "爆矢步枪"
+      ],
+      [
+       "追猎者爆矢步枪"
+      ]
+     ]
+    },
+    {
+     "label": "选项2",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "链锯剑"
+      ],
+      [
+       "双拳"
+      ],
+      [
+       "动力拳套"
+      ],
+      [
+       "动力武器"
+      ],
+      [
+       "雷霆锤"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "突击仲裁者掷弹兵",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "突击仲裁者战士",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "歼灭者狙击手",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "重装仲裁者炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "仲裁者炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "仲裁者炮手，附加榴弹发射器+自动爆矢步枪+双拳"
+      ],
+      [
+       "仲裁者炮手，附加榴弹发射器+爆矢步枪+双拳"
+      ],
+      [
+       "仲裁者炮手，附加榴弹发射器+追猎者爆矢步枪+双拳"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "仲裁者战士",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "仲裁者战士，自动爆矢步枪+双拳"
+      ],
+      [
+       "仲裁者战士，爆矢步枪+双拳"
+      ],
+      [
+       "仲裁者战士，追猎者爆矢步枪+双拳"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "equipment": {
+  "faction": [
+   {
+    "name": "纯洁印章"
+   },
+   {
+    "name": "战团圣物"
+   },
+   {
+    "name": "偏移肩盾"
+   },
+   {
+    "name": "占卜仪"
+   }
+  ],
+  "common": [
+   "1X 弹药储备",
+   "1X 铁丝网",
+   "1X 通讯装置",
+   "1X 地雷",
+   "2X 轻型掩体",
+   "1X 重型掩体",
+   "2X 爬梯",
+   "1X 可移动掩体",
+   "功能型手雷-2 枚烟雾手雷",
+   "功能型手雷-2 枚震荡手雷",
+   "功能型手雷-1 枚烟雾和1 枚震荡手雷",
+   "爆破型手雷-2 枚破片手雷",
+   "爆破型手雷-2 枚穿甲手雷",
+   "爆破型手雷-1 枚爆破和1 枚穿甲手雷",
+   "破拆炸药"
+  ]
+ }
+}

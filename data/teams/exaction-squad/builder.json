@@ -1,0 +1,144 @@
+{
+ "schema": "kt-zh-builder/1",
+ "composition": {
+  "leaders": 1,
+  "troopers": 10,
+  "note": "1 名强征小队·督法者特工（两种武装任选其一）+ 10 名强征小队·特工（从列表中选择）。除炮手、冲覆者、警戒者外每名特工只能编入一次；炮手最多 2 名（每名装备选项必须不同），冲覆者最多 4 名。"
+ },
+ "operatives": [
+  {
+   "name": "裁决官督法者",
+   "role": "leader",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "裁决官督法者，装备战斗霰弹枪；镇压短棍"
+      ],
+      [
+       "裁决官督法者，装备霰弹手枪；统御棰与突击盾"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "裁决官惩戒者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官外科医生",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官炮手",
+   "role": "trooper",
+   "unique": true,
+   "groups": [
+    {
+     "label": "替代配置",
+     "mode": "pick_one",
+     "choices": [
+      [
+       "裁决官炮手，装备榴弹发射器；镇压短棍"
+      ],
+      [
+       "裁决官炮手，装备重机枪；镇压短棍"
+      ],
+      [
+       "裁决官炮手，装备捕网枪；镇压短棍"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "裁决官束犬大师",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "R-VR 赛博獒犬",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官定迹者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官神枪手",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官启示者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官冲覆者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官警戒者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  },
+  {
+   "name": "裁决官辨音者",
+   "role": "trooper",
+   "unique": true,
+   "groups": []
+  }
+ ],
+ "equipment": {
+  "faction": [
+   {
+    "name": "镣铐"
+   },
+   {
+    "name": "频闪磷光灯"
+   },
+   {
+    "name": "特殊弹药"
+   },
+   {
+    "name": "加固目镜"
+   }
+  ],
+  "common": [
+   "1X 弹药储备",
+   "1X 铁丝网",
+   "1X 通讯装置",
+   "1X 地雷",
+   "2X 轻型掩体",
+   "1X 重型掩体",
+   "2X 爬梯",
+   "1X 可移动掩体",
+   "功能型手雷-2 枚烟雾手雷",
+   "功能型手雷-2 枚震荡手雷",
+   "功能型手雷-1 枚烟雾和1 枚震荡手雷",
+   "爆破型手雷-2 枚破片手雷",
+   "爆破型手雷-2 枚穿甲手雷",
+   "爆破型手雷-1 枚爆破和1 枚穿甲手雷",
+   "破拆炸药"
+  ]
+ }
+}

@@ -2,5 +2,6 @@
     "_comment": "复制本文件为 paths.local.json，改成你本机的绝对路径。paths.local.json 不会入库。",
     "zh_team_dir": "G:/文档/ai/202610/KT/人工汉化小队规则大全",
     "site_dir": "G:/文档/ai/202610/KT/kt-helper-site",
-    "python": "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe"
+    "python": "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe",
+    "en_team_dir": "G:/文档/ai/202610/KT/kt-assistant-build/official-team-pdfs"
 }
