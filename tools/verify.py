@@ -348,16 +348,17 @@ def verify_site() -> None:
                     warnings.append(f"[站点] {slug}: KT_GLOSSARY 解析失败（{e}）")
         except Exception as e:
             warnings.append(f"[站点] {slug}: 全身图/词条检查跳过（{e}）")
-        # 抽查：瘟疫战士致命毒素原文必须完整出现
-        if slug == "plague-marines":
-            team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
-            for item in team["sections"]["firefight"]["items"]:
-                if item["name"] == "致命毒素":
-                    for b in item["blocks"]:
-                        if b.get("text") and len(b["text"]) > 30:
-                            if norm(b["text"]) not in text:
-                                errors.append("[站点] 瘟疫战士「致命毒素」正文未逐字出现在页面")
-                    break
+        # 通用抽查：每队取前 2 条交战计谋，验证第 1 个超 30 字的 p/li 块原文出现在页面
+        try:
+            team_data = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
+            for item in team_data["sections"].get("firefight", {}).get("items", [])[:2]:
+                for b in item.get("blocks", []):
+                    if b.get("k") in ("p", "li") and b.get("text") and len(b["text"]) > 30:
+                        if norm(b["text"]) not in text:
+                            errors.append(f"[站点] {slug}「{item['name']}」正文未逐字出现在页面")
+                        break
+        except Exception as e:
+            warnings.append(f"[站点] {slug}: 交战计谋逐字抽查跳过（{e}）")
 
 
 

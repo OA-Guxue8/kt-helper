@@ -30,14 +30,16 @@ CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 OUT_BASE = os.path.join(ROOT, "data", "teams")
 OCR_TMP = os.path.join(ROOT, "data", "_ocr_tmp")
 
-SLUG_OVERRIDES = {
-    "瘟疫战士 官中修订版 v11.5.pdf": "plague-marines",
-    "死亡天使 官中修订版 v11.2.pdf": "angels-of-death",
-    "军团 官中修订版 v11.1.pdf": "legionaries",
-    "强征小队 官中修订版 v11.0 .pdf": "exaction-squad",
-    "蛇虫 官中修订版 v11.2.pdf": "raveners",
-    "复仇之爪 官中修订版 v11.1.pdf": "nemesis-claw",
-}
+def _load_slug_map() -> dict[str, str]:
+    """从 config/site-teams.json 加载 PDF 文件名 → slug 映射，不 hardcode 任何队伍。"""
+    cfg_path = os.path.join(ROOT, "config", "site-teams.json")
+    try:
+        d = json.load(open(cfg_path, encoding="utf-8-sig"))
+        return {t["pdf"]: t["slug"] for t in d.get("teams", []) if t.get("pdf") and t.get("slug")}
+    except Exception:
+        return {}
+
+SLUG_OVERRIDES = _load_slug_map()
 
 BULLET_GLYPHS = set("\uf0b7\uf0a7\uf0d8\uf0fc\u2022")
 SPACE_LIKE = set("\u00a0\u3000\u2028\u2029")

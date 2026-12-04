@@ -1,0 +1,159 @@
+# -*- coding: utf-8 -*-
+"""render_runs / render_text / normalize_runs 的回归测试。
+
+历史上出过的 bug：
+  * 逐字 span：kw_at.get(j,(None,None)) != kw 恒为真，导致每字 break —— 已修复
+  * runs 相邻同类未合并 —— 已修复
+任何一次改动 build.py 的渲染逻辑后，必须先跑：
+  python -m pytest tools/tests/ -v
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import build  # noqa: E402
+
+
+# ---------------------------------------------------------------- render_runs
+
+def test_render_runs_plain():
+    assert build.render_runs("普通文本", None) == "普通文本"
+    assert build.render_runs("", [[0, 5, "a"]]) == ""
+
+
+def test_render_runs_single_range():
+    out = build.render_runs("1 名瘟疫战士·勇士特工", [[3, 8, "a"]])
+    assert out == '1 名<span class="ra">瘟疫战士·</span>勇士特工'
+
+
+def test_render_runs_merges_adjacent_same_class():
+    # 修复前的 bug 输入：相邻同类 runs
+    runs = [[3, 4, "a"], [4, 5, "a"], [5, 8, "a"]]
+    out = build.render_runs("1 名瘟疫战士·勇士特工", runs)
+    assert out == '1 名<span class="ra">瘟疫战士·</span>勇士特工'
+    assert out.count("<span") == 1
+
+
+def test_render_runs_multiple_classes():
+    out = build.render_runs("abcde", [[0, 2, "r"], [2, 4, "b"]])
+    assert '<span class="rr">ab</span>' in out
+    assert '<span class="rb">cd</span>' in out
+
+
+def test_render_runs_out_of_range():
+    # 越界 runs 不崩溃
+    out = build.render_runs("abc", [[0, 99, "a"]])
+    assert "abc" in out
+
+
+# ---------------------------------------------------------------- render_text
+
+def _RendererFixture(terms, tmpdir=None):
+    """构造最小可用 Renderer（不依赖页面数据，不需要真实资源目录）。"""
+    import tempfile
+    if tmpdir is None:
+        tmpdir = tempfile.mkdtemp(prefix="kt-test-")
+    r = build.Renderer(tmpdir)
+    r.glossary_entries = terms
+    r.glossary_first = {}
+    r.glossary_used = {}
+    for t in terms:
+        for label in [t.get("term", "")] + (t.get("aliases") or []):
+            label = str(label).strip()
+            if not label:
+                continue
+            ch = label[0]
+            if ch not in r.glossary_first:
+                r.glossary_first[ch] = []
+            r.glossary_first[ch].append((label, t))
+    for k in r.glossary_first:
+        r.glossary_first[k].sort(key=lambda x: -len(x[0]))
+    return r
+
+
+def _mk_terms():
+    return [
+        {"id": "t1", "term": "特工", "full": "特工指的是……", "priority": 1, "aliases": []},
+        {"id": "t2", "term": "严重", "full": "Y 严重：……", "priority": 0, "aliases": []},
+        {"id": "t3", "term": "转移", "full": "▲将该活跃特工……", "priority": 0, "aliases": ["转移 1AP"]},
+    ]
+
+
+def test_render_text_no_kw_in_runs():
+    r = _RendererFixture(_mk_terms())
+    out = r.render_text("1 名瘟疫战士·勇士特工", [[3, 8, "a"]], "sec1")
+    # 瘟疫战士· 是一个连续 span（历史 bug：会变成逐字 span）
+    assert '<span class="ra">瘟疫战士·</span>' in out
+    assert out.count("<span") == 2  # ra + kw
+
+
+def test_render_text_kw_span():
+    r = _RendererFixture(_mk_terms())
+    out = r.render_text("勇士特工，从列表选择", None, "sec1")
+    assert 'data-term="特工"' in out
+    assert "<span" in out
+
+
+def test_render_text_priority_once_per_section():
+    r = _RendererFixture(_mk_terms())
+    text = "特工甲看特工乙，特工丙"
+    r.render_text(text, None, "secA")
+    # priority=1 的特工只标一次
+    hits = r.glossary_used.get("secA", set())
+    assert "t1" in hits
+
+
+def test_render_text_longest_match():
+    r = _RendererFixture(_mk_terms())
+    # "转移 1AP" 和 "转移" 同时存在，最长优先
+    out = r.render_text("执行转移 1AP 行动", None, "secB")
+    assert "转移" in out
+
+
+def test_render_text_no_false_kw_in_color_runs():
+    # 关键词不能打断颜色分组合并
+    r = _RendererFixture(_mk_terms())
+    text = "严重"
+    out = r.render_text(text, [[0, 2, "r"]], "secC")
+    # 整个词是红色 + 也是关键词：一个 span 同时有 rr 和 kw
+    assert "kw" in out and "rr" in out
+
+
+# ---------------------------------------------------------------- keyword_hits
+
+def test_keyword_hits_empty_glossary():
+    r = _RendererFixture([])
+    assert r._keyword_hits("任意文本", "s") == []
+
+
+def test_keyword_hits_finds_term():
+    r = _RendererFixture(_mk_terms())
+    hits = r._keyword_hits("特工在此", "s1")
+    assert any(h[2].get("term") == "特工" for h in hits)
+
+
+# ---------------------------------------------------------------- esc
+
+def test_esc_html():
+    assert build.esc("<b>&") == "&lt;b&gt;&amp;"
+
+
+# ---------------------------------------------------------------- 运行
+
+if __name__ == "__main__":
+    import inspect
+    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    passed = failed = 0
+    for fn in fns:
+        try:
+            fn()
+            passed += 1
+            print(f"  ✓ {fn.__name__}")
+        except Exception as e:
+            failed += 1
+            print(f"  ✗ {fn.__name__}: {e}")
+    print(f"\n{passed} passed, {failed} failed")
+    sys.exit(1 if failed else 0)

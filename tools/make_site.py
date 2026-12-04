@@ -44,19 +44,22 @@ def main() -> None:
             continue
         i += 1
 
+    run("① 工具链单元测试（渲染 + 数据契约）",
+        [PY, os.path.join(ROOT, "tools", "tests", "run_all.py")])
+
     if not skip_extract:
         args = [PY, os.path.join(ROOT, "tools", "extract_zh.py")] + teams
-        run("① PDF -> 逐字数据（含逐页文本审计）", args)
+        run("② PDF -> 逐字数据（含逐页文本审计）", args)
 
-    run("② 全身模型图（官方英文 PDF 只取美术素材）",
+    run("③ 全身模型图（官方英文 PDF 只取美术素材）",
         [PY, os.path.join(ROOT, "tools", "extract_art.py")])
-    run("③ 数据自检（与 PDF 全文逐字核对 + 结构 + 素材）",
+    run("④ 数据自检（与 PDF 全文逐字核对 + 结构 + 素材）",
         [PY, os.path.join(ROOT, "tools", "verify.py")])
-    run("④ 构建网页（单文件离线 + 总目录）",
+    run("⑤ 构建网页（单文件离线 + 总目录）",
         [PY, os.path.join(ROOT, "tools", "build.py"), "--all"])
 
     if push:
-        run("⑤ 发布到站点仓库", [PY, os.path.join(ROOT, "tools", "publish_site.py"), "--push", "--skip-build"])
+        run("⑥ 发布到站点仓库", [PY, os.path.join(ROOT, "tools", "publish_site.py"), "--push", "--skip-build"])
 
     print("\n✓ 完成。产物在 dist/site/；线上发布用 --push。")
     print("  新增队伍：把 PDF 放进资料目录，在 config/site-teams.json 加一行，再跑本命令。")

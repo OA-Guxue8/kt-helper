@@ -28,20 +28,21 @@ $py = "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe"
 ## 2. 主流程
 
 ```powershell
-& $py tools/make_site.py              # ①抽取 ②全身图 ③自检 ④构建（--push 发布 / --skip-extract 只重建）
+& $py tools/make_site.py              # ①单测 ②抽取 ③全身图 ④自检 ⑤构建（--push 发布 / --skip-extract 跳过抽取）
 ```
 
 单独跑：
 
 ```powershell
-& $py tools/extract_zh.py             # PDF -> team.json（含审计 + 本队词条）
-& $py tools/extract_art.py            # 英文 PDF -> assets/art-NN.png，写 operatives[].art
-& $py tools/verify.py                 # 逐字核对 + 结构 + 新功能 + 站点
-& $py tools/build.py --all            # -> dist/site
+& $py tools/tests/run_all.py          # 渲染 + 数据契约测试（改 build.py / 数据后必跑）
+& $py tools/extract_zh.py            # PDF -> team.json（含审计 + 本队词条）
+& $py tools/extract_art.py           # 英文 PDF -> assets/art-NN.png，写 operatives[].art
+& $py tools/verify.py                # 逐字核对 + 结构 + 新功能 + 站点
+& $py tools/build.py --all           # -> dist/site
 & $py tools/extract_zh.py --force-fallback   # 测试版式兜底（写入 fallback 数据）
 ```
 
-**任何一步失败就停下修，不带错误继续。**
+**任何一步失败就停下修，不带错误继续。改了 build.py 的渲染逻辑，先跑 ① 单测再继续。**
 
 ---
 
