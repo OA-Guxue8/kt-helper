@@ -1,0 +1,277 @@
+# -*- coding: utf-8 -*-
+"""整站/整库自检：逐页文本完整性、结构完整、素材存在、站点产物、禁用话术。
+
+用法：
+  python tools/verify.py            # 全量
+  python tools/verify.py --quick    # 跳过与 PDF 的逐页重比对（只查 JSON 与站点）
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import unicodedata
+from collections import Counter
+
+import pymupdf as fitz
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.path.join(ROOT, "config", "paths.local.json")
+TEAMS = os.path.join(ROOT, "data", "teams")
+DIST = os.path.join(ROOT, "dist", "site")
+
+BANNED = ["新手人话", "中译中", "以英文版为准", "英文优先", "GW 英文优先"]
+SECTION_KEYS = ["rules", "equipment", "strategic", "firefight", "operatives"]
+SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交战计谋", "特工", "比赛记录表"]
+
+errors: list[str] = []
+warnings: list[str] = []
+
+
+def load_config() -> dict:
+    with open(CONFIG, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def norm(text: str) -> str:
+    for g in "\uf0b7\uf0a7\uf0d8\uf0fc\u2022\u2028\u2029":
+        text = text.replace(g, "")
+    text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
+    return re.sub(r"\s+", "", text)
+
+
+def iter_blocks(team: dict):
+    for b in team["overview"]["cover"]:
+        yield b
+    for b in team["overview"]["roster"]["blocks"]:
+        yield b
+    for b in team["overview"]["prototypes"]["blocks"]:
+        yield b
+    sec = team["sections"]
+    for b in sec["rules"]["blocks"]:
+        yield b
+    for key in ("equipment", "strategic", "firefight"):
+        for b in sec[key].get("intro", []):
+            yield b
+        for item in sec[key]["items"]:
+            for b in item["blocks"]:
+                yield b
+    for b in sec["operatives"].get("intro", []):
+        yield b
+    for item in sec["operatives"]["items"]:
+        for b in item["blocks"]:
+            yield b
+    for table in sec["record"].get("tables", []):
+        for row in table["rows"]:
+            if row.get("k") == "img":
+                yield row
+
+
+def verify_team(slug: str, cfg: dict, quick: bool) -> None:
+    path = os.path.join(TEAMS, slug, "team.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            team = json.load(f)
+    except Exception as e:
+        errors.append(f"[{slug}] team.json 解析失败：{e}")
+        return
+    meta = team.get("meta", {})
+    for key in ("name_zh", "name_en", "version"):
+        if not meta.get(key):
+            errors.append(f"[{slug}] meta.{key} 缺失")
+    if not meta.get("name_zh"):
+        return
+    sec = team.get("sections", {})
+    for key in SECTION_KEYS:
+        if key not in sec:
+            errors.append(f"[{slug}] 缺少 sections.{key}")
+    if sec.get("rules", {}).get("blocks") is None or not sec.get("rules", {}).get("blocks"):
+        errors.append(f"[{slug}] 阵营规则为空")
+    for key, label in (("equipment", "阵营装备"), ("strategic", "战略计谋"), ("firefight", "交战计谋")):
+        items = sec.get(key, {}).get("items", [])
+        if not items:
+            errors.append(f"[{slug}] {label}为空")
+        elif len(items) not in (3, 4, 5, 6):
+            warnings.append(f"[{slug}] {label}条目数异常：{len(items)}")
+        for item in items:
+            if not item.get("name"):
+                errors.append(f"[{slug}] {label}有条目缺名字")
+            if not item.get("blocks"):
+                warnings.append(f"[{slug}] {label}「{item.get('name')}」正文为空")
+    ops = sec.get("operatives", {}).get("items", [])
+    if not ops:
+        errors.append(f"[{slug}] 特工卡为空")
+    for i, op in enumerate(ops):
+        if not op.get("name"):
+            warnings.append(f"[{slug}] 第 {i + 1} 张卡没有名字")
+        if not op.get("card"):
+            errors.append(f"[{slug}] 特工卡 {op.get('name')} 缺卡图")
+        if not op.get("blocks"):
+            warnings.append(f"[{slug}] 特工卡 {op.get('name')} 没有能力文字")
+    # 素材存在性
+    assets_dir = os.path.join(TEAMS, slug, "assets")
+    missing = 0
+    for b in iter_blocks(team):
+        if b.get("k") == "img":
+            if not os.path.exists(os.path.join(assets_dir, b["file"])):
+                missing += 1
+    for op in ops:
+        for card in op.get("card", []):
+            if not os.path.exists(os.path.join(assets_dir, card["file"])):
+                missing += 1
+        kw = op.get("keywords_img")
+        if kw and not os.path.exists(os.path.join(assets_dir, kw["file"])):
+            missing += 1
+    if missing:
+        errors.append(f"[{slug}] 有 {missing} 个引用图片不存在（先跑 extract_zh.py）")
+    # 审计
+    audit = team.get("audit", {})
+    bad_pages = audit.get("page_char_mismatch") or []
+    if bad_pages:
+        errors.append(f"[{slug}] 抽取审计有 {len(bad_pages)} 页文本不一致：{[p.get('page') for p in bad_pages[:6]]}")
+    # 禁用话术
+    for b in iter_blocks(team):
+        text = b.get("text", "") or ""
+        for word in BANNED:
+            if word in text:
+                errors.append(f"[{slug}] 正文出现禁用话术「{word}」：{text[:40]}")
+    # 与 PDF 独立比对（--quick 跳过）
+    #   A) 全文字符完整性：PDF 全文 == JSON 所有文字块 + 被结构化掉的板块标题（Counter 相等）
+    #   B) 每个文字块必须是其标记页 PDF 原文的子串（逐字/页码双重保证）
+    if not quick:
+        pdf_name = team.get("source", {}).get("file")
+        pdf_path = os.path.join(cfg.get("zh_team_dir", ""), pdf_name) if pdf_name else ""
+        if not pdf_path or not os.path.exists(pdf_path):
+            warnings.append(f"[{slug}] 找不到源 PDF，跳过与 PDF 的重比对：{pdf_name}")
+        else:
+            doc = fitz.open(pdf_path)
+            pdf_pages = {i + 1: norm(page.get_text("text")) for i, page in enumerate(doc)}
+            pdf_all = "".join(pdf_pages[p] for p in sorted(pdf_pages))
+            json_parts: list[str] = []
+            for b in iter_blocks(team):
+                if b.get("k") != "img":
+                    json_parts.append(norm(b.get("text", "")))
+            for key in ("equipment", "strategic", "firefight"):
+                for item in team["sections"][key].get("items", []):
+                    json_parts.append(norm(item.get("name", "")))
+            for table in team["sections"]["record"].get("tables", []):
+                for row in table["rows"]:
+                    if row.get("k") in ("group", "row"):
+                        json_parts.append(norm(row.get("text", "")))
+            # 记录表每张表都有一行"对战局数 / 1 / 2 / 3"表头，抽取时按结构消费掉
+            for _ in range(pdf_all.count("对战局数")):
+                json_parts.append("对战局数123")
+            def drop_title(sec: dict, default: str = "") -> str:
+                return sec.get("title_original") or sec.get("title") or default
+
+            dropped = [drop_title(team["overview"]["roster"]), drop_title(team["overview"]["prototypes"]),
+                       drop_title(team["sections"]["rules"]), drop_title(team["sections"]["equipment"]),
+                       drop_title(team["sections"]["strategic"]), drop_title(team["sections"]["firefight"]),
+                       team["sections"]["record"].get("title", "")]
+            json_all = "".join(json_parts) + "".join(norm(t) for t in dropped)
+            if Counter(pdf_all) != Counter(json_all):
+                diff = (Counter(pdf_all) - Counter(json_all)) + (Counter(json_all) - Counter(pdf_all))
+                errors.append(f"[{slug}] 全文与 PDF 字符不守恒：{dict(list(diff.items())[:10])}")
+            bad = 0
+            for b in iter_blocks(team):
+                if b.get("k") == "img" or not b.get("text"):
+                    continue
+                page = b.get("page")
+                if not page or page not in pdf_pages:
+                    bad += 1
+                    continue
+                if norm(b["text"]) not in pdf_pages[page]:
+                    bad += 1
+                    if bad <= 3:
+                        errors.append(f"[{slug}] 块不在 p{page} 原文中：{b['text'][:40]}")
+            if bad > 3:
+                errors.append(f"[{slug}] 共 {bad} 个文字块与所在页原文不匹配")
+
+
+def html_text(path: str) -> tuple[str, str]:
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+    text = re.sub(r"<script.*?</script>", " ", html, flags=re.S)
+    text = re.sub(r"<style.*?</style>", " ", text, flags=re.S)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("&quot;", '"').replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+    return html, norm(text)
+
+
+def verify_site() -> None:
+    if not os.path.isdir(DIST):
+        warnings.append("dist/site 不存在（还没构建）")
+        return
+    index = os.path.join(DIST, "index.html")
+    if not os.path.exists(index):
+        errors.append("缺少 dist/site/index.html")
+    with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
+        team_index = json.load(f)
+    for row in team_index:
+        slug = row["slug"]
+        path = os.path.join(DIST, f"{slug}.html")
+        if not os.path.exists(path):
+            errors.append(f"[站点] 缺少 {slug}.html")
+            continue
+        size = os.path.getsize(path)
+        if size > 3.0 * 1024 * 1024:
+            errors.append(f"[站点] {slug}.html 过大：{size / 1024 / 1024:.1f}MB")
+        elif size > 2.5 * 1024 * 1024:
+            warnings.append(f"[站点] {slug}.html 偏大：{size / 1024 / 1024:.1f}MB")
+        html, text = html_text(path)
+        for title in SECTION_TITLES:
+            if title not in text:
+                errors.append(f"[站点] {slug}.html 缺少板块文字「{title}」")
+        for word in BANNED:
+            if word in text:
+                errors.append(f"[站点] {slug}.html 出现禁用话术「{word}」")
+        if "Games Workshop" not in html and "GW" not in html:
+            warnings.append(f"[站点] {slug}.html 页脚缺少版权说明")
+        # 战略/交战必须是独立板块（出现次数 >=2：导航 + 标题）
+        for label in ("战略计谋", "交战计谋"):
+            if text.count(label) < 2:
+                errors.append(f"[站点] {slug}.html 「{label}」不像独立板块（出现 {text.count(label)} 次）")
+        # 抽查：瘟疫战士致命毒素原文必须完整出现
+        if slug == "plague-marines":
+            team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
+            for item in team["sections"]["firefight"]["items"]:
+                if item["name"] == "致命毒素":
+                    for b in item["blocks"]:
+                        if b.get("text") and len(b["text"]) > 30:
+                            if norm(b["text"]) not in text:
+                                errors.append("[站点] 瘟疫战士「致命毒素」正文未逐字出现在页面")
+                    break
+    core = os.path.join(DIST, "core-rules.html")
+    if os.path.exists(os.path.join(ROOT, "data", "core", "core-rules.json")) and not os.path.exists(core):
+        warnings.append("core-rules.json 已存在但没构建 core-rules.html")
+
+
+def main() -> None:
+    quick = "--quick" in sys.argv
+    cfg = load_config()
+    with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
+        index = json.load(f)
+    print(f"检查 {len(index)} 支队伍…")
+    for row in index:
+        verify_team(row["slug"], cfg, quick)
+    verify_site()
+    print()
+    if warnings:
+        print(f"⚠ 警告 {len(warnings)} 条：")
+        for w in warnings[:80]:
+            print("  -", w)
+        if len(warnings) > 80:
+            print(f"  … 其余 {len(warnings) - 80} 条省略")
+    if errors:
+        print(f"\n✗ 错误 {len(errors)} 条：")
+        for e in errors[:120]:
+            print("  -", e)
+        if len(errors) > 120:
+            print(f"  … 其余 {len(errors) - 120} 条省略")
+        raise SystemExit(1)
+    print(f"\n✓ 全部通过（{len(index)} 队；警告 {len(warnings)} 条）")
+
+
+if __name__ == "__main__":
+    main()

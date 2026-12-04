@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="auto" data-font="md">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="{{DESC}}">
+<meta name="generator" content="kt-helper v2（非官方阅读版）">
+<title>{{TITLE}}</title>
+<script>try{var t=localStorage.getItem("kt2:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("kt2:font");if(f==="sm"||f==="lg")document.documentElement.setAttribute("data-font",f);}catch(e){}</script>
+<style>
+{{CSS}}
+</style>
+</head>
+<body data-page="core">
+<a class="skip" href="#main">跳到正文</a>
+{{HEADER}}
+{{PRINT_HEAD}}
+<main id="main" class="wrap">
+{{MAIN}}
+</main>
+{{FOOTER}}
+{{OVERLAYS}}
+<script>window.PAGE = {{PAGE_JSON}};</script>
+<script>
+{{JS}}
+</script>
+</body>
+</html>

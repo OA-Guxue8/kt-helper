@@ -1,0 +1,1352 @@
+# -*- coding: utf-8 -*-
+"""从《人工汉化小队规则》PDF 逐字抽取为结构化 JSON。
+
+红线（见 docs/00-定位与红线.md）：
+  * 只做版式重排。正文逐字来自 PDF 文本层；插图/卡图直接取自 PDF。
+  * 不翻译、不改写、不解释、不总结、不补写、不删减正文。
+  * 颜色、粗体、列表、段落顺序尽量按原文件保留。
+  * 每页做文本完整性比对；异常写入 audit，绝不静默丢弃。
+
+用法：
+  python tools/extract_zh.py --all
+  python tools/extract_zh.py plague-marines
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import re
+import sys
+import unicodedata
+from collections import Counter
+
+import pymupdf as fitz
+from PIL import Image, ImageOps
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.path.join(ROOT, "config", "paths.local.json")
+OUT_BASE = os.path.join(ROOT, "data", "teams")
+OCR_TMP = os.path.join(ROOT, "data", "_ocr_tmp")
+
+SLUG_OVERRIDES = {
+    "瘟疫战士 官中修订版 v11.5.pdf": "plague-marines",
+    "死亡天使 官中修订版 v11.2.pdf": "angels-of-death",
+    "军团 官中修订版 v11.1.pdf": "legionaries",
+    "强征小队 官中修订版 v11.0 .pdf": "exaction-squad",
+    "蛇虫 官中修订版 v11.2.pdf": "raveners",
+}
+
+BULLET_GLYPHS = set("\uf0b7\uf0a7\uf0d8\uf0fc\u2022")
+SPACE_LIKE = set("\u00a0\u3000\u2028\u2029")
+SECTION_LABELS = ["阵营规则", "阵营装备", "战略计谋", "交战计谋"]
+# 个别队伍 PDF 用了同义/错字标题（如"交战计划"），按原意归入对应板块
+SECTION_ALIASES = {
+    "阵营规则": ["阵营规则"],
+    "阵营装备": ["阵营装备"],
+    "战略计谋": ["战略计谋", "战略计划"],
+    "交战计谋": ["交战计谋", "交战计划"],
+}
+TABLE_WORDS = ["名称", "攻击", "命中", "伤害", "武器规则", "APL", "移动", "豁免", "耐伤", "范围", "攻击骰"]
+
+# 总规 v12.0 p91-96「武器规则」词条（逐字取自 PDF 的行首条目名）
+CORE_RULE_LABELS = [
+    "精准", "平衡", "爆炸", "残暴", "无休", "毁灭", "重型", "过热", "致命", "有限", "穿刺", "重击",
+    "范围", "毫不留情", "撕裂", "集中", "追踪", "严重", "震荡", "安静", "晕眩", "洪流",
+]
+RULE_REF_RE = re.compile(r"^(?:\*|[A-Z]\s+)\s*([\u4e00-\u9fff]{1,8})(?:x|\+)?\s*[：:]")
+LABEL_REF_RE = re.compile(r"^([\u4e00-\u9fff]{1,8})(?:x|\+)?\s*[：:]")
+
+
+# ───────────────────────── 基础 ─────────────────────────
+
+def load_config() -> dict:
+    with open(CONFIG, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "").lower()
+    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+    return text or "team"
+
+
+def color_class(color: int) -> str:
+    if color in (0, 0xFFFFFF):
+        return ""
+    r = (color >> 16) & 0xFF
+    g = (color >> 8) & 0xFF
+    b = color & 0xFF
+    if g > 90 and g > r + 20 and g > b + 10:
+        return "n"
+    if b > 110 and 50 < r < 190 and b > g + 40:
+        return "u"
+    if r > 150 and 60 <= g < 175 and b < 110:
+        return "a"
+    if r > 150 and g < 100 and b < 120:
+        return "r"
+    return ""
+
+
+def font_class(font: str, flags: int) -> str:
+    cls = ""
+    f = (font or "").lower()
+    if "bold" in f or "heavy" in f or (flags & 16):
+        cls += "b"
+    if "italic" in f or (flags & 2):
+        cls += "i"
+    return cls
+
+
+def block_chars(block) -> tuple[list[str], list[str]]:
+    chars: list[str] = []
+    classes: list[str] = []
+    for line in block.get("lines", []):
+        for span in line.get("spans", []):
+            t = span.get("text", "")
+            if not t:
+                continue
+            cls = color_class(span.get("color", 0)) + font_class(span.get("font", ""), span.get("flags", 0))
+            chars.extend(t)
+            classes.extend([cls] * len(t))
+    out_chars: list[str] = []
+    out_cls: list[str] = []
+    for ch, cls in zip(chars, classes):
+        if ch in BULLET_GLYPHS:
+            ch = "\u2022"
+        elif ch in SPACE_LIKE:
+            ch = " "
+        elif unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cs"):
+            continue
+        out_chars.append(ch)
+        out_cls.append(cls)
+    while out_chars and out_chars[0].isspace():
+        out_chars.pop(0)
+        out_cls.pop(0)
+    while out_chars and out_chars[-1].isspace():
+        out_chars.pop()
+        out_cls.pop()
+    final_chars, final_cls = [], []
+    for ch, cls in zip(out_chars, out_cls):
+        if ch == " " and final_chars and final_chars[-1] == " ":
+            continue
+        final_chars.append(ch)
+        final_cls.append(cls)
+    return final_chars, final_cls
+
+
+def chars_to_text_runs(chars: list[str], classes: list[str]) -> tuple[str, list[list]]:
+    runs: list[list] = []
+    for i, cls in enumerate(classes):
+        if not runs or runs[-1][2] != cls:
+            runs.append([i, i + 1, cls])
+        else:
+            runs[-1][1] = i + 1
+    return "".join(chars), runs
+
+
+def normalize_for_audit(text: str) -> str:
+    for g in BULLET_GLYPHS:
+        text = text.replace(g, "")
+    text = text.replace("\u2022", "").replace("\u2028", "").replace("\u2029", "")
+    text = "".join(ch for ch in text if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs"))
+    return re.sub(r"\s+", "", text)
+
+
+# ───────────────────────── 版面流 ─────────────────────────
+
+def extract_items(doc) -> list[dict]:
+    items: list[dict] = []
+    for pno, page in enumerate(doc):
+        page_items: list[dict] = []
+        for b in page.get_text("dict")["blocks"]:
+            if b.get("type") != 0:
+                continue
+            chars, classes = block_chars(b)
+            if not chars:
+                continue
+            text, runs = chars_to_text_runs(chars, classes)
+            page_items.append({
+                "type": "text", "page": pno + 1,
+                "bbox": [round(v, 1) for v in b["bbox"]],
+                "text": text, "runs": runs,
+                "size": round(max(s["size"] for l in b["lines"] for s in l["spans"]), 1),
+                "line_count": len(b["lines"]),
+                "full": b["bbox"][2] >= page.rect.width - 50,
+                "short": (b["bbox"][2] - b["bbox"][0]) < 260,
+            })
+        seen: set = set()
+        for info in page.get_image_info(xrefs=True):
+            x0, y0, x1, y1 = [round(v, 1) for v in info["bbox"]]
+            w, h = round(x1 - x0, 1), round(y1 - y0, 1)
+            if w < 36 or h < 8:
+                continue
+            key = (info["xref"], x0, y0, x1, y1)
+            if key in seen:
+                continue
+            seen.add(key)
+            page_items.append({
+                "type": "img", "page": pno + 1, "bbox": [x0, y0, x1, y1],
+                "xref": info["xref"], "w": w, "h": h,
+                "px_w": info["width"], "px_h": info["height"],
+            })
+        page_items.sort(key=lambda it: (it["bbox"][1], it["bbox"][0]))
+        items.extend(merge_page_items(page_items, page))
+    return items
+
+
+MARKER_STARTS = "▲◆●▶•"
+LINE_START_NEW_PARA = re.compile(r"^(?:[A-Z]\s|\*|\d+\.)")
+
+
+def dominant_color(item: dict) -> str:
+    cnt: Counter = Counter()
+    for r in item.get("runs", []):
+        c = "".join(ch for ch in r[2] if ch in "nrua")
+        cnt[c] += r[1] - r[0]
+    return cnt.most_common(1)[0][0] if cnt else ""
+
+
+def merge_page_items(page_items: list[dict], page) -> list[dict]:
+    """PDF 里每行常是独立文本块：按"上一行是否顶满右边距"判断段落是否继续。"""
+    right = page.rect.width - 34
+    out: list[dict] = []
+    para: dict | None = None
+
+    def flush():
+        nonlocal para
+        if para is not None:
+            out.append(para)
+            para = None
+
+    for it in page_items:
+        if it["type"] == "img":
+            flush()
+            out.append(it)
+            continue
+        new_item = dict(it)
+        new_item["runs"] = [list(r) for r in it["runs"]]
+        new_item["line_count"] = 1
+        if para is not None:
+            gap = new_item["bbox"][1] - para["bbox"][3]
+            prev_full = para.get("full", False)
+            same_size = abs(new_item["size"] - para["size"]) < 0.3
+            next_dom = dominant_color(new_item)
+            same_color = next_dom == dominant_color(para)
+            last_color = "".join(ch for ch in para["runs"][-1][2] if ch in "nrua") if para["runs"] else ""
+            color_continues = bool(last_color) and last_color == next_dom
+            same_x = abs(new_item["bbox"][0] - para["bbox"][0]) <= 8
+            text = new_item["text"]
+            clean_start = bool(text) and text[0] not in MARKER_STARTS and not LINE_START_NEW_PARA.match(text)
+            label_break = bool(re.match(r"^(?:\d+(?:\.\d+)?|V\d+(?:\.\d+)?|WCW|26\.\d+|校对|翻译|编制|版本|下方是)", text))
+            short_label = bool(re.match(r"^[\u4e00-\u9fff]{1,6}[：:]", text)) and para["text"][-1:] in "。！？）)】”"
+            if (-2 <= gap <= 9 and prev_full and same_size and same_x and clean_start
+                    and not label_break and not short_label and (same_color or color_continues)):
+                last = para["text"][-1] if para["text"] else ""
+                first = text[0] if text else ""
+                sep = " " if (last.isascii() and last.isalnum() and first.isascii() and first.isalnum()) else ""
+                off = len(para["text"]) + len(sep)
+                para["text"] = para["text"] + sep + text
+                for s, e, c in new_item["runs"]:
+                    s += off
+                    e += off
+                    if para["runs"] and para["runs"][-1][2] == c:
+                        para["runs"][-1][1] = e
+                    else:
+                        para["runs"].append([s, e, c])
+                para["bbox"][2] = max(para["bbox"][2], new_item["bbox"][2])
+                para["bbox"][3] = new_item["bbox"][3]
+                para["line_count"] += 1
+                continue
+        flush()
+        para = new_item
+    flush()
+    return out
+
+
+def body_size(items: list[dict]) -> float:
+    c: Counter = Counter()
+    for it in items:
+        if it["type"] == "text":
+            c[it["size"]] += len(it["text"])
+    return c.most_common(1)[0][0] if c else 10.0
+
+
+def find_headings(items: list[dict], body: float) -> dict:
+    thr = body + 2.5
+    found: dict[str, int] = {}
+    for i, it in enumerate(items):
+        if it["type"] != "text":
+            continue
+        t = it["text"].strip()
+        if "比赛记录表" in t and "record" not in found:
+            found["record"] = i
+            continue
+        if it["size"] < thr:
+            continue
+        for label in SECTION_LABELS:
+            if t in SECTION_ALIASES[label] and label not in found:
+                found[label] = i
+        if t == "特工" and "roster" not in found:
+            found["roster"] = i
+        if t == "原型" and "prototypes" not in found:
+            found["prototypes"] = i
+    return found
+
+
+def is_annotation(block: dict) -> bool:
+    colors = set()
+    for r in block.get("runs", []):
+        c = "".join(ch for ch in r[2] if ch in "nrua")
+        colors.add(c)
+    return len(colors) == 1 and next(iter(colors)) in ("n", "r", "u")
+
+
+def annotation_kind(block: dict) -> str:
+    s = set()
+    for r in block.get("runs", []):
+        s.update(r[2])
+    text = block.get("text", "")
+    if "n" in s:
+        return "note"
+    if "u" in s:
+        return "update"
+    if "更新" in text:
+        return "update"
+    if any(k in text for k in ("勘误", "FAQ", "问：", "答：", "错译")):
+        return "faq"
+    return "warn"
+
+
+def make_text_block(it: dict, prev_bottom: float | None, body: float, pending_bullet: bool) -> dict:
+    text = it["text"]
+    runs = it["runs"]
+    x0 = it["bbox"][0]
+    gap = (it["bbox"][1] - prev_bottom) if prev_bottom is not None else 0.0
+    kind = "p"
+    level = 0
+    if pending_bullet or text.startswith("\u2022"):
+        kind = "li"
+        if text.startswith("\u2022"):
+            text = text[1:].strip()
+            runs = [[max(0, r[0] - 1), max(0, r[1] - 1), r[2]] for r in runs]
+        level = 1 if x0 < 60 else 2
+    elif it["size"] >= body + 4:
+        kind = "h2"
+    elif it["size"] >= body + 2:
+        kind = "h3"
+    base = {"k": kind, "text": text, "runs": runs, "page": it["page"],
+            "full": it.get("full", False), "short": it.get("short", False)}
+    if level:
+        base["level"] = level
+    title_like = (len(text) <= 30 and it["line_count"] == 1 and it.get("short", False)
+                  and text[-1] not in "。；：，" and not text.startswith(("▲", "◆", "•", "●")))
+    if kind == "p" and is_annotation(it):
+        ann = annotation_kind(it)
+        if gap > 12 and title_like and not re.match(
+                r"^(?:[（(]?校注|(?:V?\d+(?:\.\d+)?|WCW|26\.\d+)?\s*(?:更新|勘误)|更新|勘误|问[:：]|答[:：]|FAQ)",
+                text):
+            base["k"] = "h3"
+            base.pop("full", None)
+            return base
+        return {"k": ann, "text": text, "runs": runs, "page": it["page"]}
+    if kind == "p" and gap > 12 and title_like:
+        base["k"] = "h3"
+        base.pop("full", None)
+    return base
+
+
+class AssetSink:
+    def __init__(self, doc, out_dir: str):
+        self.doc = doc
+        self.out_dir = out_dir
+        self.counter = 0
+        self.by_xref: dict[tuple, str] = {}
+
+    def save(self, item: dict, prefix: str) -> str:
+        key = (item["xref"], prefix)
+        if key in self.by_xref:
+            return self.by_xref[key]
+        self.counter += 1
+        data = self.doc.extract_image(item["xref"])
+        ext = data.get("ext", "png")
+        fn = f"{prefix}-{self.counter:03d}.{ext}"
+        with open(os.path.join(self.out_dir, fn), "wb") as f:
+            f.write(data["image"])
+        self.by_xref[key] = fn
+        return fn
+
+
+def is_rule_ref(text: str) -> bool:
+    """行首是字母前缀/* 加词条名，或词条名来自总规武器规则表 → 属"武器规则速查"块。"""
+    if RULE_REF_RE.match(text):
+        return True
+    m = LABEL_REF_RE.match(text)
+    return bool(m) and m.group(1) in CORE_RULE_LABELS
+
+
+def blockify(items: list[dict], body: float, sink: AssetSink) -> list[dict]:
+    blocks: list[dict] = []
+    prev_bottom = None
+    pending_bullet = False
+    for it in items:
+        if it["type"] == "img":
+            role = "figure"
+            if it["h"] < 45 and it["w"] > 250:
+                role = "keybar"
+            fn = sink.save(it, "fig")
+            blocks.append({"k": "img", "role": role, "file": fn, "page": it["page"],
+                           "w": it["px_w"], "h": it["px_h"]})
+            prev_bottom = it["bbox"][3]
+            continue
+        if it["text"].replace("\u2022", "").strip() == "":
+            pending_bullet = True
+            prev_bottom = it["bbox"][3]
+            continue
+        b = make_text_block(it, prev_bottom, body, pending_bullet)
+        pending_bullet = False
+        if b["k"] in ("p", "warn", "update") and is_rule_ref(b["text"]):
+            b["k"] = "ref"
+        blocks.append(b)
+        prev_bottom = it["bbox"][3]
+    return blocks
+
+
+TITLE_KINDS = ("p", "warn", "update")
+
+
+def split_titled(blocks: list[dict]) -> tuple[list[dict], list[dict]]:
+    """把"标题 + 正文"型板块（计谋/装备）切成条目；标题判定尽量跟 PDF 版式走。"""
+    intro: list[dict] = []
+    items: list[dict] = []
+    cur = None
+    prev = None
+    for b in blocks:
+        text = b.get("text", "")
+        is_title = b["k"] == "h3"
+        if not is_title and b["k"] in TITLE_KINDS and b.get("line_count", 1) == 1 \
+                and len(text) <= 30 and b.get("short", False) and text[-1:] not in "。；：，":
+            if cur is None:
+                is_title = True                      # 板块正文开始前的第一行短句
+            elif prev is not None and b["page"] != prev["page"]:
+                is_title = True                      # 新页开头的短句（跨页后重新判定标题）
+        if is_title:
+            if cur:
+                items.append(cur)
+            cur = {"name": text, "page": b["page"], "blocks": []}
+            prev = b
+            continue
+        if b["k"] in ("h2", "p", "li", "note", "warn", "update", "faq", "ref", "img"):
+            if cur is None:
+                intro.append(b)
+            else:
+                cur["blocks"].append(b)
+        prev = b
+    if cur:
+        items.append(cur)
+    return intro, items
+
+
+def promote_titles(blocks: list[dict]) -> list[dict]:
+    for b in blocks:
+        if b.get("k") != "p":
+            continue
+        txt = b.get("text", "")
+        if not txt or len(txt) > 30 or b.get("line_count", 1) != 1:
+            continue
+        if txt[-1] in "。；：，" or txt.startswith(("▲", "◆", "•", "●")):
+            continue
+        b["k"] = "h3"
+    return blocks
+
+
+def pages_of(items: list[dict]) -> list[int]:
+    seen: list[int] = []
+    for it in items:
+        if it["page"] not in seen:
+            seen.append(it["page"])
+    return seen
+
+
+# ───────────────────────── OCR ─────────────────────────
+
+OCR_ENGINE = None
+OCR_CACHE_PATH = os.path.join(ROOT, "data", "ocr-cache.json")
+_OCR_CACHE: dict | None = None
+
+
+def ocr_cache() -> dict:
+    global _OCR_CACHE
+    if _OCR_CACHE is None:
+        try:
+            with open(OCR_CACHE_PATH, encoding="utf-8") as f:
+                _OCR_CACHE = json.load(f)
+        except Exception:
+            _OCR_CACHE = {}
+    return _OCR_CACHE
+
+
+def ocr_cache_save() -> None:
+    if _OCR_CACHE is not None:
+        with open(OCR_CACHE_PATH, "w", encoding="utf-8") as f:
+            json.dump(_OCR_CACHE, f, ensure_ascii=False)
+
+
+def file_sha1(path: str) -> str:
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        h.update(f.read())
+    return h.hexdigest()
+
+
+def ocr_engine():
+    global OCR_ENGINE
+    if OCR_ENGINE is None:
+        from winrt.windows.media.ocr import OcrEngine
+        OCR_ENGINE = OcrEngine.try_create_from_user_profile_languages()
+    return OCR_ENGINE
+
+
+def ocr_image(path: str) -> str:
+    from winrt.windows.graphics.imaging import BitmapDecoder
+    from winrt.windows.storage import FileAccessMode, StorageFile
+
+    async def run():
+        engine = ocr_engine()
+        if engine is None:
+            return ""
+        f = await StorageFile.get_file_from_path_async(os.path.normpath(path))
+        stream = await f.open_async(FileAccessMode.READ)
+        decoder = await BitmapDecoder.create_async(stream)
+        bmp = await decoder.get_software_bitmap_async()
+        res = await engine.recognize_async(bmp)
+        return res.text or ""
+
+    try:
+        return asyncio.run(run())
+    except Exception:
+        return ""
+
+
+def _cjk_keep(text: str) -> str:
+    text = re.sub(r"\s+", "", text)
+    keep = []
+    for ch in text:
+        if "\u4e00" <= ch <= "\u9fff" or ch in "·0123456789XVXIvx-SC":
+            keep.append(ch)
+    return "".join(keep)
+
+
+def _name_candidates(raw: str) -> list[str]:
+    out = []
+    for line in raw.splitlines():
+        cand = _cjk_keep(line)
+        if 2 <= len(cand) <= 20 and any("\u4e00" <= ch <= "\u9fff" for ch in cand) \
+                and not any(tw in cand for tw in TABLE_WORDS):
+            out.append(cand)
+    return out
+
+
+def ocr_card_name(path: str) -> str:
+    """卡面名字：白字压暗底，二值化后 OCR；多区域/多阈值投票。"""
+    sha = file_sha1(path)
+    cache = ocr_cache()
+    hit = cache.get(sha, {}).get("card")
+    if hit is not None:
+        hit = re.sub(r"^[0-9\s]+", "", hit)
+        return re.sub(r"[0-9\s]+$", "", hit) if re.search(r"[\u4e00-\u9fff]", hit) else hit
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    os.makedirs(OCR_TMP, exist_ok=True)
+    region1 = (0.0, 0.0, 0.72, 0.42)
+    region2 = (0.0, 0.02, 0.62, 0.34)
+    plan = [(region1, 4, 180), (region1, 4, 210), (region1, 3, 190), (region1, 3, 220),
+            (region2, 4, 180), (region2, 4, 210)]
+    votes: Counter = Counter()
+    for idx, ((rx0, ry0, rx1, ry1), scale, thr) in enumerate(plan):
+        crop = im.crop((int(rx0 * w), int(ry0 * h), int(rx1 * w), int(ry1 * h)))
+        gray = ImageOps.grayscale(crop)
+        tmp = os.path.join(OCR_TMP, f"card-{os.getpid()}-{idx}.png")
+        bw = gray.point(lambda p, t=thr: 255 if p > t else 0)
+        bw.resize((bw.width * scale, bw.height * scale), Image.LANCZOS).save(tmp)
+        raw = ocr_image(tmp)
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        for cand in _name_candidates(raw):
+            votes[cand] += 1
+    name = max(votes.items(), key=lambda kv: (kv[1], len(kv[0])))[0] if votes else ""
+    name = re.sub(r"^[0-9\s]+", "", name)
+    if re.search(r"[\u4e00-\u9fff]", name):
+        name = re.sub(r"[0-9\s]+$", "", name)
+    cache.setdefault(sha, {})["card"] = name
+    ocr_cache_save()
+    return name
+
+
+def ocr_keywords(path: str) -> str:
+    sha = file_sha1(path)
+    cache = ocr_cache()
+    hit = cache.get(sha, {}).get("kw")
+    if hit is not None:
+        return hit
+    im = Image.open(path).convert("RGB")
+    gray = ImageOps.grayscale(im)
+    os.makedirs(OCR_TMP, exist_ok=True)
+    tmp = os.path.join(OCR_TMP, f"kw-{os.getpid()}.png")
+    gray.resize((gray.width * 2, gray.height * 2), Image.LANCZOS).save(tmp)
+    text = re.sub(r"\s+", "", ocr_image(tmp) or "")
+    try:
+        os.remove(tmp)
+    except OSError:
+        pass
+    cache.setdefault(sha, {})["kw"] = text
+    ocr_cache_save()
+    return text
+
+
+# ───────────────────────── 记录表 ─────────────────────────
+
+GROUP_KEYS = ("请勾选", "请填写", "计分表", "阵营规则-")
+
+
+def classify_record_group(text: str) -> str:
+    if "计分" in text:
+        return "score"
+    if "请勾选" in text or "特工：" in text or "请填写特工" in text:
+        return "check"
+    if "请填写" in text:
+        return "text"
+    return "check"
+
+
+def build_record(items: list[dict], body: float, sink: AssetSink) -> dict:
+    if not items:
+        return {"title": "", "tables": []}
+    title = ""
+    rest: list[dict] = []
+    started = False
+    for it in items:
+        if it["type"] == "text" and "比赛记录表" in it["text"] and not started:
+            title = it["text"].strip()
+            started = True
+            continue
+        if started:
+            rest.append(it)
+    tables: list[dict] = []
+    per_side_last: dict[tuple, dict] = {}
+    texts_by_page: dict[int, list[dict]] = {}
+    for it in rest:
+        texts_by_page.setdefault(it["page"], []).append(it)
+    for page in sorted(texts_by_page):
+        page_items = sorted(texts_by_page[page], key=lambda it: (it["bbox"][1], it["bbox"][0]))
+        prev_bottom = None
+        pending_bullet = False
+        for it in page_items:
+            if it["type"] == "img":
+                fn = sink.save(it, "fig")
+                tables.append({"page": page, "side": "full", "rows": [
+                    {"k": "img", "file": fn, "w": it["px_w"], "h": it["px_h"]}]})
+                prev_bottom = it["bbox"][3]
+                continue
+            t = it["text"].strip()
+            if t in ("1", "2", "3", "123", "1 2 3") or t.startswith("对战局数"):
+                continue
+            b = make_text_block(it, prev_bottom, body, pending_bullet)
+            pending_bullet = False
+            prev_bottom = it["bbox"][3]
+            side = "left" if it["bbox"][0] < 285 else "right"
+            key = (page, side)
+            if any(k in t for k in GROUP_KEYS):
+                tables.append({"page": page, "side": side,
+                               "rows": [{"k": "group", "text": b["text"], "variant": classify_record_group(b["text"])}]})
+                per_side_last[key] = tables[-1]
+                continue
+            cur = per_side_last.get(key)
+            if cur is None:
+                cur = {"page": page, "side": side, "rows": []}
+                tables.append(cur)
+                per_side_last[key] = cur
+            last_group = None
+            for row in reversed(cur["rows"]):
+                if row["k"] == "group":
+                    last_group = row
+                    break
+            variant = last_group["variant"] if last_group else "check"
+            cur["rows"].append({"k": "row", "text": b["text"], "variant": variant})
+    return {"title": title, "tables": tables}
+
+
+# ───────────────────────── 队伍抽取 ─────────────────────────
+
+def guess_meta(items: list[dict], body: float) -> dict:
+    meta = {"name_zh": "", "name_en": "", "subtitle": "", "version": ""}
+    big = [it for it in items if it["type"] == "text" and it["size"] >= 17]
+    if big:
+        meta["name_zh"] = big[0]["text"].strip()
+    seen_title = False
+    for it in items[:60]:
+        if it["type"] != "text":
+            continue
+        t = it["text"].strip()
+        if t == meta["name_zh"]:
+            seen_title = True
+            continue
+        if not seen_title:
+            continue
+        if not meta["name_en"] and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9\-\'\. ]{2,}", t) and re.search(r"[A-Za-z]{3,}", t):
+            meta["name_en"] = t
+            continue
+        if meta["name_en"] and not meta["subtitle"] and len(t) <= 22 and not t.startswith(("版本", "翻译", "校对", "编制")):
+            meta["subtitle"] = t
+            continue
+        if t.startswith("版本") and not meta["version"]:
+            m = re.search(r"[vV]\s*(\d+(?:\.\d+)?)", t)
+            if m:
+                meta["version"] = "v" + m.group(1)
+    return meta
+
+
+
+# ───────────────────── 特工卡（普通版式 / 重叠大卡版式） ─────────────────────
+
+def _bbox_overlap(a, b) -> float:
+    x0 = max(a[0], b[0]); y0 = max(a[1], b[1])
+    x1 = min(a[2], b[2]); y1 = min(a[3], b[3])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+    inter = (x1 - x0) * (y1 - y0)
+    area_a = max((a[2] - a[0]) * (a[3] - a[1]), 1e-6)
+    area_b = max((b[2] - b[0]) * (b[3] - b[1]), 1e-6)
+    return inter / min(area_a, area_b)
+
+
+def _union_bbox(boxes: list[list[float]]) -> list[float]:
+    return [min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes)]
+
+
+class PageRaster:
+    """按页缓存 200dpi 位图，用于特殊版式卡的裁图。"""
+
+    ZOOM = 200 / 72
+
+    def __init__(self, doc, out_dir: str):
+        self.doc = doc
+        self.out_dir = out_dir
+        self.cache: dict[int, Image.Image] = {}
+        self.idx = 0
+
+    def image(self, page_no: int) -> Image.Image:
+        if page_no not in self.cache:
+            page = self.doc[page_no - 1]
+            pix = page.get_pixmap(matrix=fitz.Matrix(self.ZOOM, self.ZOOM))
+            self.cache[page_no] = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+        return self.cache[page_no]
+
+    def save_crop(self, page_no: int, rect_pt: tuple[float, float, float, float], prefix: str) -> dict:
+        im = self.image(page_no)
+        z = self.ZOOM
+        x0, y0, x1, y1 = [int(round(v * z)) for v in rect_pt]
+        x0 = max(0, x0); y0 = max(0, y0)
+        x1 = min(im.width, x1); y1 = min(im.height, y1)
+        crop = im.crop((x0, y0, x1, y1))
+        self.idx += 1
+        fn = f"{prefix}-{self.idx:03d}.png"
+        crop.save(os.path.join(self.out_dir, fn), optimize=True)
+        return {"file": fn, "page": page_no, "w": crop.width, "h": crop.height}
+
+    def dark_frac(self, im: Image.Image, y: int, x0: int, x1: int) -> float:
+        if y < 0 or y >= im.height:
+            return 0.0
+        px = im.load()
+        n = max(1, x1 - x0)
+        dark = 0
+        for x in range(x0, x1, 3):
+            r, g, b = px[x, y]
+            if r < 90 and g < 90 and b < 90:
+                dark += 1
+        return dark / max(1, len(range(x0, x1, 3)))
+
+
+def _find_header_top(raster: PageRaster, page_no: int, ability_top: float, floor_pt: float) -> float:
+    im = raster.image(page_no)
+    z = raster.ZOOM
+    y_start = max(int(floor_pt * z), 0)
+    y_end = min(int(ability_top * z), im.height - 1)
+    x0, x1 = int(40 * z), int(300 * z)
+    for y in range(y_start, y_end):
+        if raster.dark_frac(im, y, x0, x1) > 0.35:
+            return y / z
+    return max(floor_pt, 30.0)
+
+
+def _find_keyword_band(raster: PageRaster, page_no: int, top: float, bottom: float) -> tuple[float, float] | None:
+    im = raster.image(page_no)
+    z = raster.ZOOM
+    x0, x1 = int(40 * z), int(556 * z)
+    y = max(int(top * z), 0)
+    y_end = min(int(bottom * z), im.height)
+    band_start = None
+    while y < y_end:
+        dark = raster.dark_frac(im, y, x0, x1) > 0.6
+        if dark and band_start is None:
+            band_start = y
+        elif not dark and band_start is not None:
+            height_pt = (y - band_start) / z
+            if 10 <= height_pt <= 60:
+                return band_start / z, y / z
+            band_start = None
+        y += 1
+    if band_start is not None:
+        height_pt = (y_end - band_start) / z
+        if 10 <= height_pt <= 60:
+            return band_start / z, y_end / z
+    return None
+
+
+
+def _detect_header_tops(raster: "PageRaster", page_no: int, page_height: float) -> list[float]:
+    im = raster.image(page_no)
+    z = raster.ZOOM
+    x0, x1 = int(40 * z), int(300 * z)
+    y, end = int(30 * z), int((page_height - 45) * z)
+    tops: list[float] = []
+    while y < end:
+        if raster.dark_frac(im, y, x0, x1) > 0.35:
+            start = y
+            while y < end and raster.dark_frac(im, y, x0, x1) > 0.2:
+                y += 1
+            if (y - start) / z >= 38:
+                tops.append(start / z)
+        y += 1
+    return tops
+
+
+def build_operatives_special(op_items: list[dict], doc, assets_dir: str, body: float):
+    """大卡版式（官方整卡图被裁片使用）：按页面渲染定位每张卡的卡头，裁出卡头与关键词条。"""
+    raster = PageRaster(doc, assets_dir)
+    pages = pages_of(op_items)
+    operatives: list[dict] = []
+    stray: list[dict] = []
+    for page_no in pages:
+        page = doc[page_no - 1]
+        page_items = [it for it in op_items if it["page"] == page_no]
+        text_items = [it for it in page_items if it["type"] == "text"
+                      and it["text"].replace("•", "").strip() != ""]
+        if not text_items:
+            continue
+        tops = _detect_header_tops(raster, page_no, page.rect.height)
+        if not tops:
+            tops = [max(30.0, min(it["bbox"][1] for it in text_items) - 180)]
+        tops = sorted(tops)
+        # 页顶、第一张卡头之前的文字（通常是上一张卡的后续更新/校注）不能丢：接到上一张卡末尾
+        leading = [it for it in text_items if it["bbox"][1] < tops[0] - 2]
+        if leading:
+            lead_blocks: list[dict] = []
+            pb = None
+            for it in leading:
+                b = make_text_block(it, pb, body, False)
+                lead_blocks.append(b)
+                pb = it["bbox"][3]
+            if operatives:
+                operatives[-1]["blocks"].extend(lead_blocks)
+            else:
+                stray.extend(lead_blocks)
+        bounds = tops + [page.rect.height - 36]
+        for i, top in enumerate(tops):
+            bottom = bounds[i + 1]
+            region = [it for it in text_items if top - 2 <= it["bbox"][1] < bottom - 2]
+            region.sort(key=lambda it: (it["bbox"][1], it["bbox"][0]))
+            if not region:
+                continue
+            first_text_top = region[0]["bbox"][1]
+            header_bottom = max(top + 40, first_text_top - 0.5)
+            header = raster.save_crop(page_no, (36, top, 559, header_bottom), "card")
+            entry = {"card": [header], "keywords_img": None, "blocks": []}
+            # 关键词条：卡头之后、页底之前的深色横条
+            scan_top = max(it["bbox"][3] for it in region) + 1
+            band = _find_keyword_band(raster, page_no, scan_top, bottom - 2)
+            if band is None:
+                # 关键词条也可能在能力文字之前（个别排版），再扫卡头到页底
+                band = _find_keyword_band(raster, page_no, header_bottom + 2, bottom - 2)
+            if band:
+                entry["keywords_img"] = raster.save_crop(page_no, (36, band[0], 559, band[1]), "kw")
+            blocks: list[dict] = []
+            prev_bottom = None
+            pending = False
+            for it in region:
+                if it["text"].replace("•", "").strip() == "":
+                    pending = True
+                    prev_bottom = it["bbox"][3]
+                    continue
+                b = make_text_block(it, prev_bottom, body, pending)
+                pending = False
+                blocks.append(b)
+                prev_bottom = it["bbox"][3]
+            promote_titles(blocks)
+            for b in blocks:
+                if b["k"] in ("p", "warn", "update") and is_rule_ref(b["text"]):
+                    b["k"] = "ref"
+            entry["blocks"] = blocks
+            name = ocr_card_name(os.path.join(assets_dir, header["file"]))
+            entry["name"] = name
+            entry["name_source"] = "ocr_card" if name else "none"
+            if not name:
+                entry["name"] = f"特工卡 {len(operatives) + 1}"
+            operatives.append(entry)
+    return operatives, stray
+
+
+def build_operatives(op_items: list[dict], doc, assets_dir: str, sink: AssetSink, body: float):
+    """把特工区切成卡片；自动处理"同一张卡由多张切片图组成"的两类版式。"""
+    imgs = [it for it in op_items if it["type"] == "img"]
+    special = any(it["px_h"] > 500 and (it["px_w"] / max(it["px_h"], 1)) < 2.0 for it in imgs)
+    if special:
+        return build_operatives_special(op_items, doc, assets_dir, body)
+    cards: list[dict] = []
+    cur: dict | None = None
+    prev_bottom = None
+    pending_bullet = False
+    stray: list[dict] = []
+
+    def new_card():
+        return {"imgs": [], "items": [], "kw_img": None, "special": False}
+
+    def group_match(img, card) -> bool:
+        if not card["imgs"]:
+            return False
+        if img["page"] != card["imgs"][0]["page"]:
+            return False
+        if any(x["xref"] == img["xref"] for x in card["imgs"]):
+            return True
+        union = _union_bbox([x["bbox"] for x in card["imgs"]])
+        return _bbox_overlap(img["bbox"], union) > 0.35
+
+    def flush():
+        nonlocal cur
+        if cur is not None:
+            cards.append(cur)
+            cur = None
+
+    for it in op_items:
+        if it["type"] == "img":
+            w, h = it["w"], it["h"]
+            if h < 45 and w > 250:
+                if cur is None:
+                    cur = new_card()
+                cur["kw_img"] = it
+                prev_bottom = it["bbox"][3]
+                continue
+            is_full = it["px_h"] > 500 and (it["px_w"] / max(it["px_h"], 1)) < 2.0
+            if cur is not None and group_match(it, cur):
+                cur["imgs"].append(it)
+            else:
+                flush()
+                cur = new_card()
+                cur["imgs"].append(it)
+            if is_full:
+                cur["special"] = True
+            prev_bottom = it["bbox"][3]
+            continue
+        if it["text"].replace("•", "").strip() == "":
+            pending_bullet = True
+            prev_bottom = it["bbox"][3]
+            continue
+        b = make_text_block(it, prev_bottom, body, pending_bullet)
+        pending_bullet = False
+        if cur is None:
+            stray.append(b)
+        else:
+            cur["items"].append((it, b))
+        prev_bottom = it["bbox"][3]
+    flush()
+
+    special_team = any(c["special"] for c in cards)
+    raster = PageRaster(doc, assets_dir) if special_team else None
+
+    operatives: list[dict] = []
+    for idx, card in enumerate(cards):
+        blocks = [b for _, b in card["items"]]
+        promote_titles(blocks)
+        for b in blocks:
+            if b["k"] in ("p", "warn", "update") and is_rule_ref(b["text"]):
+                b["k"] = "ref"
+        entry = {"card": [], "keywords_img": None, "blocks": blocks}
+        if special_team and raster is not None:
+            page_no = card["imgs"][0]["page"] if card["imgs"] else (blocks[0]["page"] if blocks else 1)
+            text_tops = [it["bbox"][1] for it, _ in card["items"]]
+            ability_top = min(text_tops) if text_tops else None
+            if ability_top is None:
+                # 没有可定位文字：退化为整张卡图
+                img = max(card["imgs"], key=lambda x: x["px_w"] * x["px_h"])
+                fn = sink.save(img, "card")
+                entry["card"].append({"file": fn, "page": img["page"], "w": img["px_w"], "h": img["px_h"]})
+            else:
+                group_top = min(x["bbox"][1] for x in card["imgs"])
+                header_top = _find_header_top(raster, page_no, ability_top, max(30.0, group_top - 6))
+                if ability_top - header_top < 12:
+                    img = max(card["imgs"], key=lambda x: x["px_w"] * x["px_h"])
+                    fn = sink.save(img, "card")
+                    entry["card"].append({"file": fn, "page": img["page"], "w": img["px_w"], "h": img["px_h"]})
+                else:
+                    header = raster.save_crop(page_no, (36, header_top, 559, ability_top - 0.5), "card")
+                    entry["card"].append(header)
+                # 关键词条：在能力文字之后、下一张卡之前找深色横条
+                page_obj = doc[page_no - 1]
+                page_bottom = page_obj.rect.height - 36
+                if idx + 1 < len(cards):
+                    nxt = cards[idx + 1]
+                    next_top = min((x["bbox"][1] for x in nxt["imgs"]), default=page_bottom)
+                    if nxt["imgs"] and nxt["imgs"][0]["page"] == page_no:
+                        band_bottom = max(ability_top + 20, next_top - 4)
+                    else:
+                        band_bottom = page_bottom
+                else:
+                    band_bottom = page_bottom
+                all_bottoms = [it["bbox"][3] for it, _ in card["items"]]
+                scan_top = max(all_bottoms) + 2 if all_bottoms else ability_top + 100
+                band = _find_keyword_band(raster, page_no, scan_top, band_bottom)
+                if band:
+                    entry["keywords_img"] = raster.save_crop(page_no, (36, band[0], 559, band[1]), "kw")
+        else:
+            imgs = card["imgs"]
+            headers = [x for x in imgs if x["h"] < 280]
+            chosen = headers[0] if headers else (max(imgs, key=lambda x: x["px_w"] * x["px_h"]) if imgs else None)
+            if chosen is not None:
+                fn = sink.save(chosen, "card")
+                entry["card"].append({"file": fn, "page": chosen["page"], "w": chosen["px_w"], "h": chosen["px_h"]})
+            kw = card["kw_img"]
+            if kw is not None:
+                fn = sink.save(kw, "kw")
+                entry["keywords_img"] = {"file": fn, "page": kw["page"], "w": kw["px_w"], "h": kw["px_h"]}
+        name = ""
+        if entry["card"]:
+            name = ocr_card_name(os.path.join(assets_dir, entry["card"][0]["file"]))
+        entry["name"] = name
+        entry["name_source"] = "ocr_card" if name else "keyword"
+        if not name:
+            entry["name"] = f"特工卡 {idx + 1}"
+        operatives.append(entry)
+    return operatives, stray
+
+
+def _norm_name(s: str) -> str:
+    return re.sub(r"[\s·•,，、；;:：]", "", s or "")
+
+
+def collect_record_names(record: dict) -> list[str]:
+    names: list[str] = []
+    for table in record.get("tables", []):
+        for row in table["rows"]:
+            if row.get("k") == "row" and row.get("text"):
+                names.append(row["text"])
+    out: list[str] = []
+    seen: set[str] = set()
+    for n in names:
+        norm = _norm_name(n)
+        if len(norm) < 2 or norm in seen:
+            continue
+        if re.search(r"[0-9]X|手雷|掩体|爬梯|破拆|通信|通讯装置|弹药|铁丝网|地雷|烟雾|震荡|破片|穿甲", norm):
+            continue
+        seen.add(norm)
+        out.append(n)
+    return out
+
+
+def _trim_record_name(text: str) -> str:
+    t = (text or "").strip()
+    for sep in ("，装备", ",装备", "；装备", "，携带", "，以及", "，附带", "，", ",", "；", ";"):
+        if sep in t:
+            head = t.split(sep)[0].strip()
+            if len(head) >= 2:
+                t = head
+            break
+    return re.sub(r"[；;，,：:\s]+$", "", t).strip()
+
+
+def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str) -> None:
+    """名字定位：优先用 PDF 关键词条的结尾关键词去记录表里对出原文名；卡名 OCR 只作兜底。"""
+    cands: list[str] = []
+    seen: set[str] = set()
+    for table in record.get("tables", []):
+        for row in table["rows"]:
+            if row.get("k") != "row" or not row.get("text"):
+                continue
+            t = _trim_record_name(row["text"])
+            n = _norm_name(t)
+            if len(n) < 2 or n in seen:
+                continue
+            if re.search(r"[0-9]X|手雷|掩体|爬梯|破拆|通信装置|通讯装置|弹药|铁丝网|地雷|烟雾|震荡|破片|穿甲|选项", n):
+                continue
+            seen.add(n)
+            cands.append(t)
+    for idx, op in enumerate(operatives):
+        name = ""
+        source = ""
+        kw = ""
+        kw_img = op.get("keywords_img")
+        if kw_img:
+            p = os.path.join(assets_dir, kw_img["file"])
+            if os.path.exists(p):
+                kw = ocr_keywords(p)
+        parts = [p.strip() for p in re.split(r"[、,，]", kw) if p.strip()]
+        # 关键词条 = PDF 原文；从最长的尾部组合开始，去记录表里对原文名字（越长越准）
+        for k in range(min(len(parts), 5), 0, -1):
+            suffix = "".join(parts[-k:])
+            sn = _norm_name(suffix)
+            if len(sn) < 2:
+                continue
+            exact = [c for c in cands if _norm_name(c) == sn]
+            if exact:
+                name, source = exact[0], "keyword"
+                break
+            ends = [c for c in cands if _norm_name(c).endswith(sn)]
+            if ends:
+                ends.sort(key=lambda c: (len(_norm_name(c)), c))
+                name, source = ends[0], "keyword"
+                break
+            inside = [c for c in cands if sn in _norm_name(c)]
+            if inside:
+                inside.sort(key=lambda c: (len(_norm_name(c)), c))
+                name, source = inside[0], "keyword"
+                break
+        if not name:
+            card_n = _norm_name(op.get("name", ""))
+            if card_n and not str(op.get("name", "")).startswith("特工卡"):
+                hits = [c for c in cands if _norm_name(c) == card_n] \
+                    or [c for c in cands if card_n in _norm_name(c)]
+                if hits:
+                    name, source = min(hits, key=len), "record"
+                else:
+                    name, source = op["name"], "ocr_card"
+        if not name:
+            name = parts[-1] if parts else f"特工卡 {idx + 1}"
+            source = source or ("keyword" if parts else "none")
+        # 兜底：把 OCR 残留（如"…老兵短炸才"）收敛到记录表里的原文名
+        n = _norm_name(name)
+        best = None
+        best_score = 0.0
+        for c in cands:
+            cn = _norm_name(c)
+            if not cn:
+                continue
+            if n == cn:
+                best, best_score = c, 1.0
+                break
+            if n.startswith(cn) and len(cn) >= max(3, len(n) * 0.6):
+                score = len(cn) / max(len(n), 1)
+                if score > best_score:
+                    best, best_score = c, score
+            elif cn.startswith(n) and len(n) >= 3:
+                score = len(n) / max(len(cn), 1)
+                if score > best_score:
+                    best, best_score = c, score
+        if best is None and len(n) >= 3:
+            import difflib
+            for c in cands:
+                r = difflib.SequenceMatcher(None, n, _norm_name(c)).ratio()
+                if r > best_score:
+                    best, best_score = c, r
+            if best is not None and best_score < 0.74:
+                best = None
+        if best is not None and _norm_name(best) != n:
+            name = best
+        op["name"] = name
+        op["name_source"] = source
+
+
+def extract_team(pdf_path: str, cfg: dict) -> dict:
+    fn = os.path.basename(pdf_path)
+    doc = fitz.open(pdf_path)
+    items = extract_items(doc)
+    body = body_size(items)
+    head = find_headings(items, body)
+    missing = [k for k in SECTION_LABELS + ["record"] if k not in head]
+    if missing:
+        raise SystemExit(f"{fn}: 缺少板块 {missing}")
+    meta = guess_meta(items, body)
+    slug = SLUG_OVERRIDES.get(fn) or slugify(meta["name_en"] or meta["name_zh"])
+    out_dir = os.path.join(OUT_BASE, slug)
+    assets_dir = os.path.join(out_dir, "assets")
+    os.makedirs(out_dir, exist_ok=True)
+    if os.path.isdir(assets_dir):
+        for old in os.listdir(assets_dir):
+            p = os.path.join(assets_dir, old)
+            try:
+                os.remove(p)
+            except OSError:
+                pass
+    else:
+        os.makedirs(assets_dir)
+    sink = AssetSink(doc, assets_dir)
+
+    roster_idx = head.get("roster", head["阵营规则"])
+    proto_idx = head.get("prototypes", head["阵营规则"])
+    cover_items = items[:roster_idx]
+    roster_items = items[roster_idx + 1:proto_idx] if "roster" in head and "prototypes" in head else []
+    proto_items = items[proto_idx + 1:head["阵营规则"]] if "prototypes" in head else []
+    rules_items = items[head["阵营规则"] + 1:head["阵营装备"]]
+    equip_items = items[head["阵营装备"] + 1:head["战略计谋"]]
+    strat_items = items[head["战略计谋"] + 1:head["交战计谋"]]
+    record_idx = head["record"]
+    op_start = None
+    for i in range(head["交战计谋"] + 1, record_idx):
+        it = items[i]
+        if it["type"] == "img" and it["w"] >= 250 and it["h"] >= 45:
+            op_start = i
+            break
+    if op_start is None:
+        op_start = record_idx
+    fire_items = items[head["交战计谋"] + 1:op_start]
+    op_items = items[op_start:record_idx]
+    record_items = items[record_idx:]
+
+    cover_blocks = blockify(cover_items, body, sink)
+    roster_blocks = blockify(roster_items, body, sink)
+    proto_blocks = blockify(proto_items, body, sink)
+    rules_blocks = promote_titles(blockify(rules_items, body, sink))
+    equip_blocks = blockify(equip_items, body, sink)
+    strat_blocks = blockify(strat_items, body, sink)
+    fire_blocks = blockify(fire_items, body, sink)
+
+    operatives, stray = build_operatives(op_items, doc, assets_dir, sink, body)
+
+    record = build_record(record_items, body, sink)
+    refine_operative_names(operatives, record, assets_dir)
+
+    eq_intro, eq_items_split = split_titled(equip_blocks)
+    st_intro, st_items_split = split_titled(strat_blocks)
+    ff_intro, ff_items_split = split_titled(fire_blocks)
+
+    def sec_info(idx: int, fallback: str) -> dict:
+        it = items[idx]
+        original = it["text"].strip() if it["type"] == "text" else fallback
+        info = {"title": fallback}
+        if original != fallback:
+            info["title_original"] = original
+        return info
+
+    data = {
+        "schema": "kt-zh-team/1",
+        "slug": slug,
+        "meta": {
+            "name_zh": meta["name_zh"],
+            "name_en": meta["name_en"],
+            "subtitle": meta["subtitle"],
+            "version": meta["version"],
+        },
+        "source": {
+            "kind": "人工汉化小队规则",
+            "file": fn,
+            "sha256": file_sha256(pdf_path),
+            "pages": len(doc),
+        },
+        "overview": {
+            "cover": cover_blocks,
+            "roster": {**(sec_info(head["roster"], "特工") if "roster" in head else {"title": "特工"}),
+                       "blocks": roster_blocks},
+            "prototypes": {**(sec_info(head["prototypes"], "原型") if "prototypes" in head else {"title": "原型"}),
+                           "blocks": proto_blocks},
+        },
+        "sections": {
+            "rules": {**sec_info(head["阵营规则"], "阵营规则"),
+                      "pages": pages_of(rules_items), "blocks": rules_blocks},
+            "equipment": {**sec_info(head["阵营装备"], "阵营装备"),
+                          "pages": pages_of(equip_items), "intro": eq_intro, "items": eq_items_split},
+            "strategic": {**sec_info(head["战略计谋"], "战略计谋"),
+                          "pages": pages_of(strat_items), "intro": st_intro, "items": st_items_split},
+            "firefight": {**sec_info(head["交战计谋"], "交战计谋"),
+                          "pages": pages_of(fire_items), "intro": ff_intro, "items": ff_items_split},
+            "operatives": {"title": "特工", "pages": pages_of(op_items),
+                           "intro": stray, "items": operatives},
+            "record": record,
+        },
+        "audit": build_audit(doc, items),
+    }
+    return data
+
+
+def build_audit(doc, items: list[dict]) -> dict:
+    by_page: dict[int, list[str]] = {}
+    for it in items:
+        if it["type"] == "text":
+            by_page.setdefault(it["page"], []).append(normalize_for_audit(it["text"]))
+    problems = []
+    total = 0
+    for pno, page in enumerate(doc):
+        p = pno + 1
+        original = normalize_for_audit(page.get_text("text"))
+        extracted = "".join(by_page.get(p, []))
+        total += len(extracted)
+        if Counter(original) != Counter(extracted):
+            diff = (Counter(original) - Counter(extracted)) + (Counter(extracted) - Counter(original))
+            problems.append({
+                "page": p, "pdf_chars": len(original), "extracted_chars": len(extracted),
+                "char_diff": {ch: n for ch, n in list(diff.items())[:12]},
+            })
+    images_total = sum(len(page.get_images(full=True)) for page in doc)
+    images_kept = sum(1 for it in items if it["type"] == "img")
+    return {"text_pages": len(doc), "text_chars": total,
+            "page_char_mismatch": problems,
+            "images_in_pdf": images_total, "images_kept": images_kept}
+
+
+def main() -> None:
+    cfg = load_config()
+    zh_dir = cfg["zh_team_dir"]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    pdfs = [os.path.join(zh_dir, f) for f in sorted(os.listdir(zh_dir)) if f.lower().endswith(".pdf")]
+    if "--all" not in sys.argv and args:
+        pdfs = [p for p in pdfs if any(a in os.path.basename(p) for a in args)]
+    index = []
+    errors = []
+    for pdf in pdfs:
+        print("…", os.path.basename(pdf), flush=True)
+        try:
+            data = extract_team(pdf, cfg)
+        except SystemExit as e:
+            errors.append({"file": os.path.basename(pdf), "error": str(e)})
+            print("   !! 跳过：", e, flush=True)
+            continue
+        except Exception as e:  # 单队失败不拖垮全量
+            import traceback
+            errors.append({"file": os.path.basename(pdf), "error": repr(e),
+                           "trace": traceback.format_exc()[-1500:]})
+            print("   !! 异常：", repr(e), flush=True)
+            continue
+        out_dir = os.path.join(OUT_BASE, data["slug"])
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "team.json"), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        a = data["audit"]
+        secs = data["sections"]
+        print(f"   {data['slug']}: {a['text_chars']}字 {a['images_kept']}/{a['images_in_pdf']}图 "
+              f"异常页{len(a['page_char_mismatch'])} 卡{len(secs['operatives']['items'])} "
+              f"装备{len(secs['equipment']['items'])} 战略{len(secs['strategic']['items'])} "
+              f"交战{len(secs['firefight']['items'])} 记录{len(secs['record']['tables'])}表", flush=True)
+        index.append({"slug": data["slug"], "name_zh": data["meta"]["name_zh"],
+                      "name_en": data["meta"]["name_en"], "version": data["meta"]["version"],
+                      "subtitle": data["meta"]["subtitle"], "file": data["source"]["file"],
+                      "pages": data["source"]["pages"], "chars": a["text_chars"],
+                      "cards": len(secs["operatives"]["items"])})
+    with open(os.path.join(OUT_BASE, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, indent=1)
+    if errors:
+        with open(os.path.join(ROOT, "data", "extract-errors.json"), "w", encoding="utf-8") as f:
+            json.dump(errors, f, ensure_ascii=False, indent=1)
+        print("!! 有失败队伍：", len(errors))
+
+
+if __name__ == "__main__":
+    main()

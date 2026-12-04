@@ -37,3 +37,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+# ── v2 抽取缓存与中间产物 ─────────────────────────────
+data/ocr-cache.json
+data/_ocr_tmp/
+data/extract-errors.json
