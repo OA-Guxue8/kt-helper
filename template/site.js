@@ -528,6 +528,8 @@
         if (t && t.priority === 1) used[t.id || t.term] = true;
       });
       markRoot(section, null, used);
+      // 保底：某个板块一个词都没标出来时（词条都命中了 priority 已用集合），放开限制再标一次
+      if (!section.querySelector(".kw")) markRoot(section, null, {});
     });
 
     var stack = [];

@@ -438,9 +438,11 @@ class Renderer:
             self.glossary_first.setdefault(label[0], []).append((label, term))
         self.glossary_used = {}
 
-    def _run_flags(self, text: str, runs):
-        n = len(text)
-        flags = None
+    @staticmethod
+    def _normalize_runs(runs):
+        """把相邻且 class 相同的 runs 合并（如 [[3,4,'a'],[4,5,'a'],[5,6,'a']] -> [3,6,'a']），
+        避免逐字符 span 让中文被拆成一字一行。返回 [(start, end, bits)]。"""
+        merged = []
         for run in runs or []:
             if not isinstance(run, (list, tuple)) or len(run) < 2:
                 continue
@@ -455,14 +457,30 @@ class Renderer:
                     bits |= 1 << RUN_ORDER.index(ch)
             if not bits:
                 continue
-            start = max(0, min(n, start))
-            end = max(0, min(n, end))
+            if start >= end:
+                continue
+            if merged and merged[-1][2] == bits and start <= merged[-1][1]:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], end), bits)
+            else:
+                merged.append((start, end, bits))
+        return merged
+
+    def _run_flags(self, text: str, runs):
+        n = len(text)
+        flags = None
+        for start, end, bits in self._normalize_runs(runs):
+            if start >= n:
+                continue
+            start = max(0, start)
+            end = max(start, min(n, end))
             if end <= start:
                 continue
             if flags is None:
                 flags = [0] * n
             for i in range(start, end):
                 flags[i] |= bits
+        if flags is not None and not any(flags):
+            return None
         return flags
 
     def _keyword_hits(self, text: str, sid: str):
@@ -517,7 +535,7 @@ class Renderer:
             j = i + 1
             while j < n:
                 nf = flags[j] if flags else 0
-                if nf != f or kw_at.get(j, (None, None)) != kw:
+                if nf != f or kw_at.get(j) != kw:
                     break
                 j += 1
             seg = esc(text[i:j])

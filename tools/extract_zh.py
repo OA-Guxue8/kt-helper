@@ -36,6 +36,7 @@ SLUG_OVERRIDES = {
     "军团 官中修订版 v11.1.pdf": "legionaries",
     "强征小队 官中修订版 v11.0 .pdf": "exaction-squad",
     "蛇虫 官中修订版 v11.2.pdf": "raveners",
+    "复仇之爪 官中修订版 v11.1.pdf": "nemesis-claw",
 }
 
 BULLET_GLYPHS = set("\uf0b7\uf0a7\uf0d8\uf0fc\u2022")
@@ -145,6 +146,7 @@ def block_chars(block) -> tuple[list[str], list[str]]:
 
 
 def chars_to_text_runs(chars: list[str], classes: list[str]) -> tuple[str, list[list]]:
+    # 相邻同 class 合并成单个区间，避免逐字 span
     runs: list[list] = []
     for i, cls in enumerate(classes):
         if not runs or runs[-1][2] != cls:
@@ -152,6 +154,26 @@ def chars_to_text_runs(chars: list[str], classes: list[str]) -> tuple[str, list[
         else:
             runs[-1][1] = i + 1
     return "".join(chars), runs
+
+
+def normalize_runs(runs: list[list]) -> list[list]:
+    """把 runs 规范化：按 start 排序、相邻重叠去重、相同 class 的相邻区间合并。"""
+    if not runs:
+        return []
+    out: list[list] = []
+    for r in sorted(runs, key=lambda x: (x[0], x[1])):
+        s, e, cls = int(r[0]), int(r[1]), str(r[2] or "")
+        if e <= s:
+            continue
+        if out and out[-1][2] == cls and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        elif out and s < out[-1][1]:
+            # 重叠但 class 不同：截断前一个
+            out[-1][1] = s
+            out.append([s, e, cls])
+        else:
+            out.append([s, e, cls])
+    return [r for r in out if r[1] > r[0]]
 
 
 def normalize_for_audit(text: str) -> str:

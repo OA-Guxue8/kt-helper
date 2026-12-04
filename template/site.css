@@ -110,6 +110,8 @@
 
 /* 字号三档（缩放 rem，整体略缩放） */
 html{font-size:16px}
+body{word-break:normal;line-break:normal;overflow-wrap:break-word}
+main{overflow-wrap:break-word}
 html[data-font="sm"]{font-size:14.8px}
 html[data-font="lg"]{font-size:17.4px}
 
@@ -216,15 +218,15 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 /* ---------- 正文块 ---------- */
 .blocks>*:first-child{margin-top:0}
 .blocks>*:last-child{margin-bottom:0}
-.blk-p{margin:.58em 0;line-height:1.88;color:var(--ink);overflow-wrap:anywhere}
+.blk-p{margin:.58em 0;line-height:1.88;color:var(--ink);overflow-wrap:break-word;word-break:normal;line-break:normal;hyphens:none}
 .blk-h2{margin:1.35em 0 .5em;font-size:1.12rem;font-weight:800;color:var(--ink);letter-spacing:.01em;padding-left:.62rem;border-left:3px solid var(--accent);line-height:1.45}
 .blk-h2:first-child{margin-top:0}
 .blk-h3{margin:1.25em 0 .45em;font-size:1rem;font-weight:800;color:var(--ink);letter-spacing:.01em}
 .blk-h3:first-child{margin-top:0}
 .blk-ul{margin:.5em 0 .7em;padding-left:1.35em}
-.blk-li{margin:.22em 0;line-height:1.8;overflow-wrap:anywhere}
+.blk-li{margin:.22em 0;line-height:1.8;overflow-wrap:break-word;word-break:normal;line-break:normal;hyphens:none}
 .blk-li.lv2{margin-left:1.15em;list-style:circle;color:var(--ink-2)}
-.blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref{border-radius:10px;padding:.62rem .82rem;margin:.7em 0;overflow-wrap:anywhere;position:relative}
+.blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref{border-radius:10px;padding:.62rem .82rem;margin:.7em 0;overflow-wrap:break-word;word-break:normal;line-break:normal;position:relative}
 .blk-note{background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 26%,transparent);border-left:4px solid var(--ok);font-size:.94rem;line-height:1.78}
 .blk-faq{background:var(--red-bg);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 26%,transparent);border-left:4px solid var(--red);font-size:.94rem;line-height:1.78}
 .blk-update{background:var(--purple-bg);color:var(--purple);border:1px solid color-mix(in srgb,var(--purple) 26%,transparent);border-left:4px solid var(--purple);font-size:.92rem;line-height:1.75}
@@ -262,7 +264,8 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .op-list{display:flex;flex-direction:column;gap:1.15rem}
 .op{overflow:hidden;scroll-margin-top:88px}
 .op-hero{display:block}
-.op-hero.has-art{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr);align-items:stretch}
+.op-hero.has-art{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);align-items:stretch}
+@media (min-width:821px) and (max-width:1020px){.op-hero.has-art{grid-template-columns:minmax(150px,190px) minmax(0,1fr)}}
 .op-art{margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
   background:radial-gradient(120% 90% at 25% 10%,color-mix(in srgb,var(--accent) 24%,#17140f),#0b0a08 72%)}
 .op-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.5));pointer-events:none}
@@ -320,7 +323,7 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .b-op.is-selected{border-color:color-mix(in srgb,var(--accent) 65%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--card));box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 16%,transparent)}
 .b-op-head{display:flex;align-items:center;gap:.45rem;cursor:pointer;min-width:0}
 .b-op-head input{width:1rem;height:1rem;accent-color:var(--accent);flex:0 0 auto;cursor:pointer}
-.b-op-name{font-size:.9rem;font-weight:700;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.b-op-name{font-size:.9rem;font-weight:700;color:var(--ink);line-height:1.45;overflow-wrap:break-word}
 .b-op-role{margin-left:auto;flex:0 0 auto;font-size:.6rem;letter-spacing:.1em;color:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;padding:.02rem .4rem}
 .b-op.is-selected .b-op-role{color:var(--accent-2);border-color:color-mix(in srgb,var(--accent) 50%,var(--line-2))}
 .b-op-options{display:none;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--line-2)}
@@ -373,9 +376,11 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
   background:var(--head);color:var(--head-ink);border-radius:999px;padding:.4rem .9rem;font-size:.76rem;box-shadow:var(--shadow)}
 @media print{.copy-fallback-text,.copy-fallback-tip{display:none !important}}
 /* ---------- 关键词浮层（glossary） ---------- */
-.kw{color:inherit;background:transparent;border:none;border-bottom:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);
-  padding:0;font:inherit;cursor:help;text-align:inherit;border-radius:2px}
+.kw{color:inherit;background:transparent;border:none;border-bottom:1.5px dashed var(--accent-2);
+  padding:0 0 1px;font:inherit;cursor:help;text-align:inherit;border-radius:2px;touch-action:manipulation;text-decoration:none;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .kw:hover,.kw:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent);border-bottom-style:solid;outline:none}
+.kw:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .kw-pop{position:fixed;z-index:140;width:min(92vw,470px);max-height:70vh;overflow:auto;background:var(--card);color:var(--ink);
   border:1px solid var(--line-2);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.45);padding:1rem 1.1rem;font-size:.9rem}
 .kw-pop[hidden]{display:none}
@@ -446,7 +451,7 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .sr-meta{display:flex;gap:.5rem;align-items:baseline;font-size:.64rem;color:var(--ink-3);letter-spacing:.04em;margin-bottom:.15rem}
 .sr-kind{color:var(--accent-2);font-weight:700;letter-spacing:.06em}
 .sr-title{font-weight:700;color:var(--ink);font-size:.9rem;margin-bottom:.1rem;display:block;line-height:1.5}
-.sr-text{color:var(--ink-2);line-height:1.6;font-size:.82rem;overflow-wrap:anywhere}
+.sr-text{color:var(--ink-2);line-height:1.6;font-size:.82rem;overflow-wrap:break-word}
 .sr-text mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--ink);border-radius:3px;padding:0 .12em}
 .sr-empty{color:var(--ink-3);font-size:.84rem;padding:1.1rem;text-align:center}
 .search-tip{font-size:.68rem;color:var(--ink-3);padding:.5rem 1.1rem;border-top:1px solid var(--line);letter-spacing:.02em}
@@ -484,7 +489,8 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
 
 /* ---------- 打印 ---------- */
 #print-head{display:none}
-/* A4 纵向/横向由打印菜单选择；JS 会在 <head> 注入 @page 覆盖（默认纵向） */
+/* A4 默认值直接写在 CSS 里（不依赖 JS/打印菜单）；横向时 JS 注入 @page 覆盖 */
+@page{size:A4 portrait;margin:12mm}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   /* 打印永远用浅色（用户可能在深色主题下打印；变量必须覆盖 data-theme） */
@@ -500,7 +506,13 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
     --orange:#8a4a12 !important;--ref-red:#b42318 !important;--ref-line:#b42318 !important;
     --shadow:none !important;--shadow-sm:none !important;color-scheme:light !important;
   }
-  html{font-size:9.2pt}
+  html{font-size:9.8pt}
+  .blk-p{font-size:10.2pt;line-height:1.62;margin:.4em 0}
+  .blk-li{font-size:9.8pt;line-height:1.6;margin:.18em 0}
+  .blk-h2{font-size:13pt;margin:.9em 0 .35em}
+  .blk-h3{font-size:11.2pt;margin:.75em 0 .28em}
+  .blk-note,.blk-faq,.blk-update,.blk-warn{font-size:9.6pt;line-height:1.58;padding:.45rem .7rem;margin:.5em 0}
+  .blk-ref{font-size:9.6pt;line-height:1.58;padding:.45rem .7rem}
   body{background:#fff !important;color:#111 !important;line-height:1.5}
   /* 打印前强制还原一切动效/透明度/变换，避免“发虚/半透明”页 */
   *,*::before,*::after{animation:none !important;transition:none !important;transform:none !important;
@@ -537,6 +549,7 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   .op-media{padding:1.8mm 3mm 0}
   .op-body{padding:1.6mm 3mm 2.2mm}
   .op .blk-p{font-size:8.7pt;line-height:1.5;margin:.22em 0}
+  .op .blk-ref{font-size:8.7pt;line-height:1.48;padding:.2rem .45rem;margin:.3em 0}
   .op .blk-li{font-size:8.7pt;line-height:1.5;margin:.12em 0}
   .op .blk-h2{font-size:9.6pt;margin:.5em 0 .2em}
   .op .blk-h3{font-size:9.2pt;margin:.45em 0 .18em}
