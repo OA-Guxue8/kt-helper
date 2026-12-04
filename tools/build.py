@@ -28,6 +28,7 @@ import html as html_lib
 import io
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -49,6 +50,16 @@ SECTION_ORDER = [
     ("operatives", "特工"),
 ]
 REQUIRED_KEYS = [k for k, _ in SECTION_ORDER]
+# 板块英文副标（与旧版设计一致，纯展示层，不涉及规则文字）
+SECTION_EN = {
+    "rules": "FACTION RULES",
+    "equipment": "FACTION EQUIPMENT",
+    "strategic": "STRATEGIC PLOYS",
+    "firefight": "FIREFIGHT PLOYS",
+    "operatives": "OPERATIVES",
+    "builder": "KILL TEAM",
+    "overview": "OVERVIEW",
+}
 BUILDER_LABEL = "编队"
 FALLBACK_SCHEMA = "kt-zh-team-fallback/1"
 
@@ -596,8 +607,19 @@ class Renderer:
                 # verify.py 通过 data-kind="ref" 统计“关键词说明”是否完整呈现（含打印）
                 self.refs += 1
                 ref_attr = ' data-kind="ref"'
+            text = b.get("text") or ""
+            # 原文能力名常和说明共用一个段落。按字符边界切分并保留两侧的颜色区间。
+            label = re.match(r"^[\u4e00-\u9fff]{2,10}[：:]", text) if sid == "operatives" and kind == "p" else None
+            if label:
+                cut = label.end()
+                runs = b.get("runs") or []
+                heading = self.render_text(text[:cut], runs, sid)
+                tail = [[max(0, s-cut), e-cut, c] for s, e, c in runs if e > cut]
+                content = '<strong class="op-ability">' + heading + '</strong>' + self.render_text(text[cut:], tail, sid)
+            else:
+                content = self.render_text(text, b.get("runs"), sid)
             out.append("<" + tag + ' class="' + cls + '" id="' + bid + '" data-search'
-                       + ref_attr + ">" + self.render_text(b.get("text"), b.get("runs"), sid) + "</" + tag + ">")
+                       + ref_attr + ">" + content + "</" + tag + ">")
             i += 1
         return "\n".join(out)
 
@@ -762,13 +784,16 @@ def count_ref_blocks(team: dict) -> int:
     return n
 
 
-def section_shell(sid: str, num: str, title: str, page: str, body: str) -> str:
+def section_shell(sid: str, num: str, title: str, page: str, body: str,
+                  en: str = "", count: str = "") -> str:
     num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
+    en_html = '<span class="sec-en">' + esc(en) + "</span>" if en else ""
+    count_html = '<span class="sec-count">' + esc(count) + "</span>" if count else ""
     return (
         '<section class="sec" id="' + sid + '" data-sec="' + sid + '" data-title="' + esc_attr(title) + '">'
         '<div class="sec-head">' + num_html
-        + '<h2 id="hd-' + sid + '" data-search data-kind="板块">' + esc(title) + "</h2>"
-        + page
+        + '<h2 id="hd-' + sid + '" data-search data-kind="板块">' + esc(title) + en_html + "</h2>"
+        + count_html + page
         + "</div>"
         + '<div class="sec-body">' + body + "</div></section>"
     )
@@ -829,13 +854,16 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
     return '<div class="item-list">' + "\n".join(parts) + "</div>"
 
 
-def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
+def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = None) -> str:
     parts = []
     intro = sec.get("intro") or []
     if intro:
         parts.append('<div class="panel blocks intro-blocks">' + r.render_blocks(intro, sid) + "</div>")
     items = sec.get("items") or []
     if items:
+        links = [f'<a href="#op-{i}">{esc(op["name"])}</a>' for i, op in enumerate(items, 1)
+                 if isinstance(op, dict) and op.get("name")]
+        parts.append('<nav class="op-jumps" aria-label="跳到特工">' + ''.join(links) + '</nav>')
         parts.append('<div class="op-list">')
     for i, it in enumerate(items):
         if not isinstance(it, dict):
@@ -856,9 +884,9 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
         for card in it.get("card") or []:
             if not isinstance(card, dict):
                 continue
-            media.append('<figure class="op-card">'
+            media.append('<figure class="op-card"><div class="op-card-scroll" tabindex="0" aria-label="特工数据卡">'
                          + r.img(card.get("file"), "官方中文特工卡图", "op-img", card.get("w"), card.get("h"))
-                         + "</figure>")
+                         + "</div></figure>")
         kw = it.get("keywords_img")
         if isinstance(kw, dict) and kw.get("file"):
             media.append('<figure class="op-kw">'
@@ -866,46 +894,18 @@ def render_operatives(sec: dict, r: Renderer, sid: str) -> str:
                          + "</figure>")
         blocks = it.get("blocks") or []
         body_blocks, ref_blocks = r.split_trailing_refs(blocks)
-        # 卡头 + 卡图 + 正文起始必须同页：把「卡头/卡图/开头正文块」包进 .op-hero
-        prefix = []
-        rest = list(body_blocks)
-        while rest and len(prefix) < 4:
-            b = rest[0]
-            if not isinstance(b, dict):
-                break
-            prefix.append(rest.pop(0))
-            kind = b.get("k")
-            if kind in ("h2", "h3"):
-                continue
-            # 开头的 ref（关键词解释）继续并进首屏，直到遇到第一段正文
-            if kind == "ref" and not any(
-                    isinstance(x, dict) and x.get("k") not in ("h2", "h3", "ref") for x in prefix):
-                continue
-            break
-        start_body = r.render_blocks(prefix, sid) if prefix else ""
-        rest_body = r.render_blocks(rest, sid) if rest else ""
-        ref_html = r.render_ref_group(ref_blocks, sid)
-        if not start_body and not rest_body and ref_html:
-            start_body = ref_html
-            ref_html = ""
-        hero_cls = "op-hero has-art" if art_html else "op-hero"
-        parts.append('<article class="op card" id="' + oid + '">')
-        parts.append('<div class="' + hero_cls + '">')
-        if art_html:
-            parts.append(art_html)
-        parts.append('<div class="op-hero-main">')
-        parts.append('<header class="op-head"><span class="op-idx">特工 ' + f"{i + 1:02d}" + "</span>"
-                     + name_html + "</header>")
-        if media:
-            parts.append('<div class="op-media">' + "".join(media) + "</div>")
-        if start_body:
-            parts.append('<div class="op-body blocks op-body-start">' + start_body + "</div>")
-        parts.append("</div></div>")
-        if rest_body:
-            parts.append('<div class="op-body blocks">' + rest_body + "</div>")
-        if ref_html:
-            parts.append('<div class="op-body blocks op-body-refs">' + ref_html + "</div>")
-        parts.append("</article>")
+        role = (roles or {}).get(name)
+        badge = {"leader": "领袖", "trooper": "队员"}.get(role, "")
+        parts.append('<article class="op card" id="' + oid + '"><header class="op-head">')
+        if badge:
+            parts.append('<span class="op-role">' + badge + '</span>')
+        parts.append(name_html)
+        if it.get("name_en"):
+            parts.append('<span class="op-en" lang="en">' + esc(it["name_en"]) + '</span>')
+        parts.append('</header><div class="op-main' + (' has-art' if art_html else '') + '">')
+        parts.append('<div class="op-content"><div class="op-media">' + ''.join(media) + '</div>')
+        parts.append('<div class="op-body blocks">' + r.render_blocks(body_blocks, sid) + '</div></div>')
+        parts.append(art_html + '</div>' + r.render_ref_group(ref_blocks, sid) + '</article>')
     if items:
         parts.append("</div>")
     return "\n".join(parts)
@@ -1116,12 +1116,14 @@ def build_team(slug: str, quiet: bool = False) -> dict:
             chunks.append(render_items(sec, r, key, label))
             body = "".join(chunks)
         else:  # operatives
-            body = render_operatives(sec, r, key)
+            roles = {op["name"]: op.get("role") for op in (builder_data or {}).get("operatives", []) if op.get("name")}
+            body = render_operatives(sec, r, key, roles)
         num = f"{len(nav_items) + 1:02d}"
         section_id = "sec-" + key
         nav_items.append((section_id, num, label))
         units.append({"id": key, "label": label, "num": num, "ids": [section_id], "empty": False})
-        section_html.append(section_shell(section_id, num, title, page, body))
+        section_html.append(section_shell(section_id, num, title, page, body, SECTION_EN[key],
+                                          str(len(sec["items"])) + " 名" if key == "operatives" else ""))
 
     # 07 编队（builder.json 可选；缺数据时显示空状态并标记为空板块，打印时不输出空白页）
     builder_html, builder_has = render_builder(builder_data, slug)

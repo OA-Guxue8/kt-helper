@@ -297,6 +297,26 @@ def main() -> None:
             img_info["image"].save(os.path.join(assets, fn))
             op["art"] = {"file": fn, "page": img_info["page"],
                          "w": img_info["image"].width, "h": img_info["image"].height}
+            # 官方英文选人页上的特工名（仅作显示副标题；规则文字仍全部来自中文 PDF）
+            en_name = str(img_info.get("name") or "").strip()
+            if en_name:
+                op["name_en"] = en_name
+        # 同名英文校正：同队里两名特工拿到相同英文名，说明选人页配对串了。
+        # 只保留「英文名的词全部落在 art-map 目标 slug 里」的那一个，其余丢掉（宁缺勿错）。
+        import re as _re2
+        from collections import Counter as _Counter
+        ops_list = team["sections"]["operatives"]["items"]
+        en_cnt = _Counter(op.get("name_en") for op in ops_list if op.get("name_en"))
+        for op in ops_list:
+            en = op.get("name_en")
+            if not en or en_cnt[en] <= 1:
+                continue
+            target = (entry.get("operatives") or {}).get(op.get("name") or "") or ""
+            tt = {t for t in _re2.split(r"[^a-z0-9]+", target.lower()) if t and t not in ("fullbody", "raw", "png")}
+            nt = {t for t in _re2.split(r"[^a-z0-9]+", en.lower()) if t}
+            if not (nt and nt <= tt):
+                op.pop("name_en", None)
+
         with open(team_json, "w", encoding="utf-8") as f:
             json.dump(team, f, ensure_ascii=False, separators=(",", ":"))
         got = sum(1 for op in team["sections"]["operatives"]["items"] if op.get("art"))
