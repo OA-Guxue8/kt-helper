@@ -1,0 +1,50 @@
+{
+  "午夜领主卓见者": {
+    "Bolt pistol": "爆矢手枪",
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Nostraman chainblade": "诺斯特拉莫链锯刃",
+    "Power fist": "动力拳",
+    "Power maul": "动力槌",
+    "Power weapon": "动力武器"
+  },
+  "午夜领主布恐者": {
+    "Scoped bolt pistol (short range)": "带瞄准镜的爆矢手枪（近距离）",
+    "Scoped bolt pistol (long range)": "带瞄准镜的爆矢手枪（远距离）",
+    "Terrorchem vial": "恐惧试剂瓶",
+    "Tainted blade": "淬秽匕首"
+  },
+  "午夜领主炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Flamer": "火焰喷射器",
+    "Meltagun": "热熔枪",
+    "Plasma gun (standard)": "等离子枪（标准）",
+    "Plasma gun (supercharge)": "等离子枪（过载）",
+    "Fists": "双拳"
+  },
+  "午夜领主重炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Heavy bolter (focused)": "重型爆矢枪（集中）",
+    "Heavy bolter (sweeping)": "重型爆矢枪（扫射）",
+    "Missile launcher (frag)": "导弹发射器（破片）",
+    "Missile launcher (krak)": "导弹发射器（穿甲）",
+    "Fists": "双拳"
+  },
+  "午夜领主啸叫者": {
+    "Lightning claws": "闪电爪"
+  },
+  "午夜领主窃皮者": {
+    "Bolt pistol": "爆矢手枪",
+    "Nostraman chainglaive": "诺斯特拉莫链锯长刀"
+  },
+  "午夜领主腹语师": {
+    "Bolt pistol": "爆矢手枪",
+    "Chainsword": "链锯剑"
+  },
+  "午夜领主战士": {
+    "Bolt pistol": "爆矢手枪",
+    "Boltgun": "爆矢枪",
+    "Chainsword": "链锯剑",
+    "Fists": "双拳"
+  }
+}

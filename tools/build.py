@@ -862,24 +862,23 @@ def render_weapon_card(r: Renderer, card: dict, profile: dict, source: str, labe
     if not profile.get("rows"):
         return original
     weapons = []
-    names = {key.casefold(): value for key, value in labels.get("names", {}).items()}
-    rules = {key.casefold(): value for key, value in labels.get("rules", {}).items()}
     for row in profile["rows"]:
         name = row["name"]
-        base = name.partition(" (")[0]
-        zh = names.get(name.casefold()) or names.get(base.casefold())
-        title = (esc(zh) + ' · ' if zh else '') + esc(name)
-        rule_text = str(row["rules"])
-        hints = [value for key, value in rules.items() if re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", rule_text.casefold())]
+        rule_text = row["rules"]
+        try:
+            title = esc(labels["names"][name])
+            rule_zh = labels["rules"][rule_text]
+        except KeyError as exc:
+            raise BuildError(f"中文卡面未校对：{r.base_dir} / {name} / {exc}") from exc
         cells = ''.join('<div><dt>' + label + '</dt><dd>' + esc(row[key]) + '</dd></div>'
                         for key, label in (("atk", "攻击"), ("hit", "命中"), ("dmg", "伤害")))
-        cells += '<div><dt>武器规则</dt><dd>' + esc(rule_text) + (' · ' + esc('、'.join(dict.fromkeys(hints))) if hints else '') + '</dd></div>'
+        cells += '<div><dt>武器规则</dt><dd>' + esc(rule_zh) + '</dd></div>'
         weapons.append('<li><strong>' + title + '</strong><dl>' + cells + '</dl></li>')
     page = int(profile["page"])
     credit = "GW 英文队规 · 第 " + str(page) + " 页"
     if source:
         credit = '<a href="' + esc_attr(source) + '#page=' + str(page) + '">' + credit + '</a>'
-    return ('<div class="weapon-view"><details><summary>武器文字版</summary><p>' + credit + '</p><ul>'
+    return ('<div class="weapon-view"><details><summary>武器文字版</summary><p>名称与规则取自中文卡面 · 数值对照：' + credit + '</p><ul>'
             + ''.join(weapons) + '</ul></details>' + original + '</div>')
 
 
@@ -943,7 +942,11 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
     def optional_config(name):
         path = os.path.join(cfg, name)
         return load_json(path) if os.path.isfile(path) else {}
-    labels = optional_config("weapon-labels.json")
+    def card_labels(filename):
+        path = os.path.join(r.base_dir, filename)
+        return load_json(path) if os.path.isfile(path) else {}
+    names_zh = card_labels("weapon-names-zh.json")
+    rules_zh = card_labels("weapon-rules-zh.json")
     manifest = optional_config("gw-sources.json").get(os.path.basename(r.base_dir), {})
     if profiles and manifest and manifest.get("sha256") != profiles.get("sha256"):
         raise BuildError("GW 武器表与已核对的官方 PDF 版本不一致，请更新来源记录。")
@@ -967,6 +970,7 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
         for card in it.get("card") or []:
             if not isinstance(card, dict):
                 continue
+            labels = {"names": names_zh.get(name, {}), "rules": rules_zh}
             media.append(render_weapon_card(r, card, profile, source, labels))
         kw = it.get("keywords_img")
         if isinstance(kw, dict) and kw.get("file"):

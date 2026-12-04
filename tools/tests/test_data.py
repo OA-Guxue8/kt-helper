@@ -102,6 +102,26 @@ def test_glossary_core():
         check(t.get("source", {}).get("page"), f"词条 {t.get('term')} 缺页码")
 
 
+def test_weapon_text_chinese_coverage():
+    """Every source profile has the complete Chinese card labels for this operative."""
+    from pathlib import Path
+    import re
+    for path in Path(TEAMS).glob('*/gw-weapons.json'):
+        if path.parent.name.startswith('_'):
+            continue
+        def load(filename):
+            return json.loads((path.parent / filename).read_text(encoding='utf-8'))
+        names = load('weapon-names-zh.json')
+        rules = load('weapon-rules-zh.json')
+        for op, data in load(path.name)['operatives'].items():
+            for row in data['rows']:
+                label = names.get(op, {}).get(row['name'], '')
+                rule = rules.get(row['rules'], '')
+                location = f"{path.parent.name}/{op}/{row['name']}"
+                check(re.search(r'[一-龥]', label), f"{location} 缺中文武器名")
+                check(rule and (re.search(r'[一-龥]', rule) or rule.strip() in ('-', '—', '–')), f"{location} 缺中文武器规则")
+
+
 def test_index_consistency():
     idx_path = os.path.join(TEAMS, "index.json")
     idx = json.load(open(idx_path, encoding="utf-8"))

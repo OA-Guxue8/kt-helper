@@ -149,8 +149,17 @@ def test_original_card_and_official_profile():
         r = build.Renderer(tmp)
         card = {"file": "sample.png"}
         row = dict(name="Weapon <example>", atk="4", hit="3+", dmg="3/5", rules="Piercing 1")
-        html = build.render_weapon_card(r, card, {"page": 3, "rows": [row]}, "https://example.org/pdf", {})
-        assert "Weapon &lt;example&gt;" in html and "#page=3" in html and "3/5" in html
+        labels = {"names": {row["name"]: "等离子手枪（标准）"}, "rules": {row["rules"]: "穿刺1"}}
+        profile = {"page": 3, "rows": [row]}
+        html = build.render_weapon_card(r, card, profile, "https://example.org/pdf", labels)
+        assert "等离子手枪（标准）" in html and "穿刺1" in html and "#page=3" in html and "3/5" in html
+        assert "Weapon" not in html and "Piercing" not in html
+        try:
+            build.render_weapon_card(r, card, profile, "", {})
+        except build.BuildError:
+            pass
+        else:
+            raise AssertionError("缺失中文对照时应报告待校对条目")
         assert "<details open" not in html and html.count("<img ") == 1
         assert "武器文字版" not in build.render_weapon_card(r, card, {}, "", {})
 

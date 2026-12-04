@@ -1,0 +1,65 @@
+{
+  "星际战士连长": {
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Power fist": "动力拳套"
+  },
+  "突击仲裁者军士": {
+    "Hand flamer": "喷火手枪",
+    "Heavy bolt pistol": "重型爆矢手枪",
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Chainsword": "链锯剑",
+    "Power fist": "动力拳套",
+    "Power weapon": "动力武器",
+    "Thunder hammer": "雷霆锤"
+  },
+  "仲裁者军士": {
+    "Auto bolt rifle": "自动爆矢步枪",
+    "Bolt rifle": "爆矢步枪",
+    "Stalker bolt rifle (heavy)": "追猎者爆矢步枪（重型）",
+    "Stalker bolt rifle (mobile)": "追猎者爆矢步枪（机动）",
+    "Chainsword": "链锯剑",
+    "Fists": "双拳",
+    "Power fist": "动力拳套",
+    "Power weapon": "动力武器",
+    "Thunder hammer": "雷霆锤"
+  },
+  "突击仲裁者掷弹兵": {
+    "Heavy bolt pistol": "重型爆矢手枪",
+    "Chainsword": "链锯剑"
+  },
+  "突击仲裁者战士": {
+    "Heavy bolt pistol": "重型爆矢手枪",
+    "Chainsword": "链锯剑"
+  },
+  "歼灭者狙击手": {
+    "Bolt pistol": "爆矢手枪",
+    "Bolt sniper rifle (executioner)": "爆矢狙击步枪（处刑者）",
+    "Bolt sniper rifle (hyperfrag)": "爆矢狙击步枪（超级破片）",
+    "Bolt sniper rifle (mortis)": "爆矢狙击步枪（致死）",
+    "Fists": "双拳"
+  },
+  "重装仲裁者炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Heavy bolter (focused)": "重型爆矢枪（集中）",
+    "Heavy bolter (sweeping)": "重型爆矢枪（扫射）",
+    "Fists": "双拳"
+  },
+  "仲裁者炮手": {
+    "Auto bolt rifle": "自动爆矢步枪",
+    "Auxiliary grenade launcher (frag)": "附加榴弹发射器（破片）",
+    "Auxiliary grenade launcher (krak)": "附加榴弹发射器（穿甲）",
+    "Bolt rifle": "爆矢步枪",
+    "Stalker bolt rifle (heavy)": "追猎者爆矢步枪（重型）",
+    "Stalker bolt rifle (mobile)": "追猎者爆矢步枪（机动）",
+    "Fists": "双拳"
+  },
+  "仲裁者战士": {
+    "Auto bolt rifle": "自动爆矢步枪",
+    "Bolt rifle": "爆矢步枪",
+    "Stalker bolt rifle (heavy)": "追猎者爆矢步枪（重型）",
+    "Stalker bolt rifle (mobile)": "追猎者爆矢步枪（机动）",
+    "Fists": "双拳"
+  }
+}

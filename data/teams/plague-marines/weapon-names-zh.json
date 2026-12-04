@@ -1,0 +1,33 @@
+{
+  "瘟疫战士勇士": {
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Plague sword": "瘟疫之剑"
+  },
+  "恶瘟投放者": {
+    "Entropy": "衰败术",
+    "Plague wind": "瘟疫之风",
+    "Corrupted staff": "腐化法杖"
+  },
+  "瘟疫战士掷弹兵": {
+    "Boltgun": "爆矢枪",
+    "Fists": "双拳"
+  },
+  "瘟疫战士斗士": {
+    "Bolt pistol": "爆矢手枪",
+    "Flail of Corruption": "腐蚀连枷"
+  },
+  "瘟疫战士重炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Plague spewer": "瘟疫喷吐炮",
+    "Fists": "双拳"
+  },
+  "瘟疫战士持徽手": {
+    "Bolt pistol": "爆矢手枪",
+    "Plague knife": "瘟疫匕首"
+  },
+  "瘟疫战士士兵": {
+    "Boltgun": "爆矢枪",
+    "Plague knife": "瘟疫匕首"
+  }
+}

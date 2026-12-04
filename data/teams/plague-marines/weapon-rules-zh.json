@@ -1,0 +1,14 @@
+{
+  "Range 8\", Piercing 1": "范围8\"、穿刺1",
+  "Range 8\", Hot, Lethal 5+, Piercing 1": "范围8\"、过热、致命5+、穿刺1",
+  "Severe,  Poison*, Toxic*": "严重、毒素*、剧毒*",
+  "PSYCHIC, Range 7\", Saturate, Severe, Poison*": "灵能、范围7\"、集中、严重、毒素*",
+  "PSYCHIC, Saturate, Severe, Torrent 1\", Poison*": "灵能、集中、严重、洪流1\"、毒素*",
+  "PSYCHIC, Severe, Shock, Stun, Poison*": "灵能、严重、震荡、眩晕、毒素*",
+  "-": "-",
+  "Range 8\"": "范围8\"",
+  "Brutal, Severe, Shock, Poison*": "残暴、严重、震荡、毒素*",
+  "Range 7\", Saturate, Severe, Torrent 2\", Poison*": "范围7\"、集中、严重、洪流2\"、毒素*",
+  "Severe, Poison*": "严重、毒素*",
+  "Toxic*": "剧毒*"
+}

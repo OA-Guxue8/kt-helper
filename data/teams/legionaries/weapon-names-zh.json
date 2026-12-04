@@ -1,0 +1,65 @@
+{
+  "军团野心勇士": {
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Tainted bolt pistol": "腐化爆矢手枪",
+    "Power fist": "动力拳套",
+    "Power maul": "动力槌",
+    "Power weapon": "动力武器",
+    "Tainted chainsword": "腐化链锯剑"
+  },
+  "军团神选者": {
+    "Plasma pistol (standard)": "等离子手枪（标准）",
+    "Plasma pistol (supercharge)": "等离子手枪（过载）",
+    "Tainted bolt pistol": "腐化爆矢手枪",
+    "Daemon blade": "恶魔之刃"
+  },
+  "军团受选者": {
+    "Bolt pistol": "爆矢手枪",
+    "Daemonic claw": "恶魔之爪"
+  },
+  "军团邪火使徒": {
+    "Bolt pistol": "爆矢手枪",
+    "Fireblast": "火焰冲击",
+    "Life siphon": "灵魂虹吸",
+    "Fell dagger": "邪恶匕首"
+  },
+  "军团屠夫": {
+    "Bolt pistol": "爆矢手枪",
+    "Double-handed chainaxe": "双手链锯斧"
+  },
+  "军团炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Flamer": "火焰喷射器",
+    "Meltagun": "热熔枪",
+    "Plasma gun (standard)": "等离子枪（标准）",
+    "Plasma gun (supercharge)": "等离子枪（过载）",
+    "Fists": "双拳"
+  },
+  "军团重炮手": {
+    "Bolt pistol": "爆矢手枪",
+    "Heavy bolter (focused)": "重型爆矢枪（集中）",
+    "Heavy bolter (sweeping)": "重型爆矢枪（扫射）",
+    "Missile launcher (frag)": "导弹发射器（破片）",
+    "Missile launcher (krak)": "导弹发射器（穿甲）",
+    "Reaper chaincannon (focused)": "收割者机炮（集中）",
+    "Reaper chaincannon (sweeping)": "收割者机炮（扫射）",
+    "Fists": "双拳"
+  },
+  "军团持徽手": {
+    "Bolt pistol": "爆矢手枪",
+    "Boltgun": "爆矢枪",
+    "Chainsword": "链锯剑",
+    "Fists": "双拳"
+  },
+  "军团赦罪之爪": {
+    "Bolt pistol": "爆矢手枪",
+    "Flensing blades": "剥皮刀"
+  },
+  "军团战士": {
+    "Bolt pistol": "爆矢手枪",
+    "Boltgun": "爆矢枪",
+    "Chainsword": "链锯剑",
+    "Fists": "双拳"
+  }
+}
