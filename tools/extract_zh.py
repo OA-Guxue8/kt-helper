@@ -766,6 +766,28 @@ class PageRaster:
         crop.save(os.path.join(self.out_dir, fn), optimize=True)
         return {"file": fn, "page": page_no, "w": crop.width, "h": crop.height}
 
+    def find_table_bottom(self, page_no: int, top: float, ability_top: float) -> float:
+        """从能力文字上方往上找第一条整行纯白（页面底色）——那就是武器表下边界的空隙。"""
+        im = self.image(page_no)
+        z = self.ZOOM
+        px = im.load()
+        x0, x1 = int(38 * z), int(556 * z)
+        y = max(int((ability_top - 1) * z), int(top * z))
+        y_min = int(top * z) + int(60 * z) // 240
+        step = 4
+        while y > y_min:
+            total = 0
+            white = 0
+            for x in range(x0, x1, step):
+                r, g, b = px[x, y]
+                total += 1
+                if r >= 250 and g >= 250 and b >= 250:
+                    white += 1
+            if total and white / total >= 0.985:
+                return y / z
+            y -= 1
+        return max(top + 20, ability_top - 0.5)
+
     def dark_frac(self, im: Image.Image, y: int, x0: int, x1: int) -> float:
         if y < 0 or y >= im.height:
             return 0.0
@@ -817,18 +839,25 @@ def _find_keyword_band(raster: PageRaster, page_no: int, top: float, bottom: flo
 
 
 def _detect_header_tops(raster: "PageRaster", page_no: int, page_height: float) -> list[float]:
+    """找卡头（深色姓名条）顶端：左侧深、右侧不深（关键词条是整行深色，会被排除）。"""
     im = raster.image(page_no)
     z = raster.ZOOM
-    x0, x1 = int(40 * z), int(300 * z)
-    y, end = int(30 * z), int((page_height - 45) * z)
+    zz = raster.ZOOM
+    left0, left1 = int(40 * z), int(300 * z)
+    right0, right1 = int(340 * z), int(520 * z)
+    y, end = int(30 * zz), int((page_height - 45) * zz)
     tops: list[float] = []
     while y < end:
-        if raster.dark_frac(im, y, x0, x1) > 0.35:
+        def lf(yy):
+            return raster.dark_frac(im, yy, left0, left1)
+        def rf(yy):
+            return raster.dark_frac(im, yy, right0, right1)
+        if lf(y) > 0.35:
             start = y
-            while y < end and raster.dark_frac(im, y, x0, x1) > 0.2:
+            while y < end and lf(y) > 0.2:
                 y += 1
-            if (y - start) / z >= 38:
-                tops.append(start / z)
+            if (y - start) / zz >= 28:
+                tops.append(start / zz)
         y += 1
     return tops
 
@@ -871,7 +900,7 @@ def build_operatives_special(op_items: list[dict], doc, assets_dir: str, body: f
             if not region:
                 continue
             first_text_top = region[0]["bbox"][1]
-            header_bottom = max(top + 40, first_text_top - 0.5)
+            header_bottom = min(first_text_top + 12.0, top + 300.0)
             header = raster.save_crop(page_no, (36, top, 559, header_bottom), "card")
             entry = {"card": [header], "keywords_img": None, "blocks": []}
             # 关键词条：卡头之后、页底之前的深色横条
@@ -995,12 +1024,13 @@ def build_operatives(op_items: list[dict], doc, assets_dir: str, sink: AssetSink
             else:
                 group_top = min(x["bbox"][1] for x in card["imgs"])
                 header_top = _find_header_top(raster, page_no, ability_top, max(30.0, group_top - 6))
-                if ability_top - header_top < 12:
+                header_bottom = min(ability_top + 12.0, (header_top + 260.0))
+                if header_bottom - header_top < 12:
                     img = max(card["imgs"], key=lambda x: x["px_w"] * x["px_h"])
                     fn = sink.save(img, "card")
                     entry["card"].append({"file": fn, "page": img["page"], "w": img["px_w"], "h": img["px_h"]})
                 else:
-                    header = raster.save_crop(page_no, (36, header_top, 559, ability_top - 0.5), "card")
+                    header = raster.save_crop(page_no, (36, header_top, 559, header_bottom), "card")
                     entry["card"].append(header)
                 # 关键词条：在能力文字之后、下一张卡之前找深色横条
                 page_obj = doc[page_no - 1]
