@@ -638,9 +638,12 @@ THEME_BTN = (
     '<span class="tb-label">跟随系统</span></button>'
 )
 FONT_BTN = (
-    '<button class="tool-btn" id="font-btn" type="button" title="字号" aria-label="切换字号">'
+    '<label class="font-slider-wrap" title="字号（拖动调节）" aria-label="字号调节">'
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 10 4h2l6 16"/><path d="M6.5 14h9"/></svg>'
-    '<span class="tb-label">标准</span></button>'
+    '<input id="font-slider" class="font-slider" type="range" min="12" max="22" step="0.5" value="16"'
+    ' style="--pct:45%" aria-label="字号大小">'
+    '<span id="font-sz-label" class="font-sz-label">16px</span>'
+    '</label>'
 )
 SEARCH_BTN = (
     '<button class="tool-btn" id="search-btn" type="button" title="搜索（/）" aria-label="站内搜索">'

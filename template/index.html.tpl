@@ -7,7 +7,7 @@
 <meta name="description" content="{{DESC}}">
 <meta name="generator" content="kt-helper v2（非官方阅读版）">
 <title>{{TITLE}}</title>
-<script>try{var t=localStorage.getItem("kt2:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var f=localStorage.getItem("kt2:font");if(f==="sm"||f==="lg")document.documentElement.setAttribute("data-font",f);}catch(e){}</script>
+<script>try{var t=localStorage.getItem("kt2:theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var fs=parseFloat(localStorage.getItem("kt2:font-size"));if(fs>=12&&fs<=22)document.documentElement.style.setProperty("--ts",fs+"px");}catch(e){}</script>
 <style>
 {{CSS}}
 </style>

@@ -38,7 +38,7 @@
   --shadow-sm:0 2px 10px rgba(64,48,20,.07);
   --radius:18px;
   --radius-sm:11px;
-  --wrap:1020px;
+  --wrap:1180px;
   --ts:16px;
 }
 /* 深色（手动切换） */
@@ -108,12 +108,10 @@
   }
 }
 
-/* 字号三档（缩放 rem，整体略缩放） */
-html{font-size:16px}
+/* 字号：由 JS 写入 CSS 变量 --ts，默认 16px */
+html{font-size:var(--ts,16px)}
 body{word-break:normal;line-break:normal;overflow-wrap:break-word}
 main{overflow-wrap:break-word}
-html[data-font="sm"]{font-size:14.8px}
-html[data-font="lg"]{font-size:17.4px}
 
 /* ---------- 基础 ---------- */
 *,*::before,*::after{box-sizing:border-box}
@@ -177,6 +175,16 @@ button{font-family:inherit}
 .tool-btn svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tool-btn .tb-label{display:none}
 @media (min-width:760px){.tool-btn .tb-label{display:inline}}
+/* 字号滑条 */
+.font-slider-wrap{display:inline-flex;align-items:center;gap:.45rem;padding:.18rem .5rem .18rem .6rem;background:rgba(245,239,226,.07);border:1px solid rgba(245,239,226,.22);border-radius:12px}
+.font-slider-wrap svg{width:.9rem;height:.9rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;opacity:.8}
+.font-slider-wrap .font-sz-label{font-size:.72rem;color:var(--head-dim);white-space:nowrap;min-width:2.5rem;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range].font-slider{-webkit-appearance:none;appearance:none;width:5rem;height:.25rem;background:linear-gradient(90deg,var(--accent) var(--pct,45%),rgba(245,239,226,.25) var(--pct,45%));border-radius:999px;outline:none;cursor:pointer;flex:0 0 auto}
+input[type=range].font-slider::-webkit-slider-thumb{-webkit-appearance:none;width:.95rem;height:.95rem;border-radius:50%;background:var(--head-ink);border:2px solid var(--accent);cursor:pointer}
+input[type=range].font-slider::-moz-range-thumb{width:.95rem;height:.95rem;border-radius:50%;background:var(--head-ink);border:2px solid var(--accent);cursor:pointer}
+@media (max-width:560px){.font-slider-wrap .font-sz-label{display:none}input[type=range].font-slider{width:3.6rem}}
+@media print{.font-slider-wrap{display:none !important}}
+
 
 /* ---------- 板块导航 ---------- */
 .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
@@ -261,15 +269,16 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 @media (max-width:680px){.item{padding:.85rem .9rem}.item-head{flex-wrap:wrap}.item-head h3{width:100%}}
 
 /* ---------- 特工卡（含官方全身模型图） ---------- */
-.op-list{display:flex;flex-direction:column;gap:1.15rem}
+.op-list{display:grid;grid-template-columns:1fr;gap:1.15rem}
+@media (min-width:1100px){.op-list{grid-template-columns:repeat(2,1fr)}}
 .op{overflow:hidden;scroll-margin-top:88px}
 .op-hero{display:block}
-.op-hero.has-art{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);align-items:stretch}
-@media (min-width:821px) and (max-width:1020px){.op-hero.has-art{grid-template-columns:minmax(150px,190px) minmax(0,1fr)}}
-.op-art{margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+.op-hero.has-art{display:grid;grid-template-columns:minmax(200px,280px) minmax(0,1fr);align-items:stretch}
+@media (min-width:821px) and (max-width:1180px){.op-hero.has-art{grid-template-columns:minmax(170px,220px) minmax(0,1fr)}}
+.op-art{margin:0;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;align-self:stretch;min-height:260px;
   background:radial-gradient(120% 90% at 25% 10%,color-mix(in srgb,var(--accent) 24%,#17140f),#0b0a08 72%)}
 .op-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.5));pointer-events:none}
-.op-art img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:430px;object-fit:contain;object-position:bottom;cursor:zoom-in}
+.op-art img{position:relative;z-index:1;display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:bottom center;cursor:zoom-in}
 .op-art-badge{position:absolute;z-index:2;left:.7rem;top:.7rem;font-size:.6rem;letter-spacing:.16em;color:rgba(245,239,226,.85);
   border:1px solid rgba(245,239,226,.35);background:rgba(0,0,0,.38);border-radius:999px;padding:.1rem .48rem;backdrop-filter:blur(4px)}
 .op-hero-main{min-width:0;display:flex;flex-direction:column}
@@ -277,6 +286,11 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .op-head h3{margin:0;font-size:1.14rem;font-weight:800;letter-spacing:.01em}
 .op-idx{font-family:var(--font-mono);font-size:.66rem;color:var(--head-ink);background:var(--accent);border-radius:6px;padding:.1rem .42rem;letter-spacing:.06em;flex:0 0 auto}
 .op-body{padding:.95rem 1.1rem 1.05rem}
+/* 特工能力标题（卡内 h3）：金色左线 + 浅底色，区别于普通 h3 */
+.op .blk-h3{margin:1.1em 0 .3em;padding:.28em .7em .28em .72em;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent 80%);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:.95rem;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.op .blk-h3:first-child{margin-top:.2em}
+/* 武器规则 ref 在卡内：金色调 */
+.op .blk-ref{background:color-mix(in srgb,var(--gold) 7%,transparent);border-left-color:color-mix(in srgb,var(--gold) 70%,var(--ref-red));color:var(--ink)}
 .op-media{padding:1rem 1.1rem 0;background:var(--card-2);border-bottom:1px solid var(--line)}
 .op-card{margin:0 0 .7rem;text-align:center}
 .op-card img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow-sm);background:#0d0c0a;cursor:zoom-in}
@@ -284,13 +298,16 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .op-kw img{display:block;width:min(100%,720px);margin:0 auto;border-radius:8px;border:1px solid var(--line);background:#0d0c0a;cursor:zoom-in}
 @media (max-width:820px){
   .op-hero.has-art{grid-template-columns:1fr}
-  .op-art{max-height:340px;border-bottom:1px solid var(--line)}
-  .op-art img{max-height:340px}
+  .op-art{min-height:0;border-bottom:1px solid var(--line)}
+  .op-art img{max-height:clamp(240px,45vw,420px)}
 }
 @media (max-width:680px){.op-head{padding:.7rem .8rem}.op-body{padding:.8rem .8rem .9rem}.op-media{padding:.7rem .8rem 0}}
 
 /* 内联 intro */
 .intro-blocks{margin-bottom:1rem}
+/* 宽屏：装备/计谋条目两列 */
+@media (min-width:1100px){.item-list{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}}
+
 
 /* ---------- 通用按钮 ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid var(--line-2);background:var(--card);color:var(--ink);border-radius:10px;padding:.42rem .85rem;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
@@ -392,6 +409,11 @@ details.cover-fold[open]>summary::after{transform:rotate(180deg)}
 .kw-pop-full{white-space:pre-wrap;line-height:1.85;color:var(--ink);overflow-wrap:anywhere}
 .kw-pop-full .kw{border-bottom-color:color-mix(in srgb,var(--accent) 50%,transparent)}
 .kw-pop-source{margin:.65rem 0 0;padding-top:.5rem;border-top:1px solid var(--line);font-size:.72rem;color:var(--ink-3);font-family:var(--font-mono);letter-spacing:.02em;overflow-wrap:anywhere}
+/* 关键词浮层：钉住状态 */
+.kw-pop[data-pinned]{border-color:var(--accent);box-shadow:0 24px 70px rgba(0,0,0,.45),0 0 0 2px color-mix(in srgb,var(--accent) 50%,transparent)}
+.kw-pop-pin{border:1px solid var(--line-2);background:var(--card-2);color:var(--ink-3);border-radius:8px;cursor:pointer;font-size:.7rem;line-height:1.4;padding:.16rem .45rem;font-family:inherit;white-space:nowrap;transition:all .15s}
+.kw-pop[data-pinned] .kw-pop-pin{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 50%,var(--line-2));color:var(--accent-2);font-weight:700}
+
 
 /* ---------- 版式兜底提示 ---------- */
 .fallback-notice{display:flex;flex-wrap:wrap;gap:.25rem .9rem;align-items:baseline;margin:0 0 1.2rem;padding:.85rem 1.05rem;
@@ -538,8 +560,8 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   /* 特工卡整组不拆页；用紧凑打印字号/行距/卡图高度保证单卡一页 */
   .op{break-inside:avoid !important;page-break-inside:avoid !important;overflow:visible !important}
   .op-hero{break-inside:avoid;page-break-inside:avoid}
-  .op-hero.has-art{display:grid !important;grid-template-columns:32% 1fr !important;gap:2.5mm !important;align-items:start !important}
-  .op-art{display:block !important;background:#fff !important}
+  .op-hero.has-art{display:grid !important;grid-template-columns:30% 1fr !important;gap:2.5mm !important;align-items:start !important}
+  .op-art{display:flex !important;align-self:auto !important;min-height:0 !important;background:#fff !important}
   .op-art img{width:100% !important;height:auto !important;max-height:56mm !important;object-fit:contain !important;border:1px solid #bbb !important}
   .op-art-badge{display:none !important}
   .op-hero-main{min-width:0 !important}
@@ -651,5 +673,4 @@ html[data-theme="dark"] .th-dark{display:inline}
 @media (max-width:420px){
   .tool-btn{min-width:2.3rem;height:2.3rem;padding:0 .45rem}
 }
-
 

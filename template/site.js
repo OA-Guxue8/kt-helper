@@ -68,37 +68,42 @@
     }
   }
 
-  /* ---------------- 字号 ---------------- */
-  var FONTS = ["sm", "md", "lg"];
-  var FONT_LABEL = { sm: "小", md: "标准", lg: "大" };
+  /* ---------------- 字号（滑条，12–22px） ---------------- */
+  var FONT_SIZE_KEY = "kt2:font-size";
+  var FONT_MIN = 12, FONT_MAX = 22, FONT_DEFAULT = 16;
 
-  function applyFont(f) {
-    if (FONTS.indexOf(f) < 0) f = "md";
-    root.setAttribute("data-font", f);
-    var b = byId("font-btn");
-    if (b) {
-      b.setAttribute("title", "字号：" + FONT_LABEL[f] + "（点击切换）");
-      b.setAttribute("aria-label", "切换字号，当前" + FONT_LABEL[f]);
-      var l = b.querySelector(".tb-label");
-      if (l) l.textContent = FONT_LABEL[f];
+  function clampFont(v) { return Math.min(FONT_MAX, Math.max(FONT_MIN, parseFloat(v) || FONT_DEFAULT)); }
+
+  function applyFont(px) {
+    px = clampFont(px);
+    root.style.setProperty("--ts", px + "px");
+    var slider = byId("font-slider");
+    if (slider) {
+      slider.value = String(px);
+      var pct = ((px - FONT_MIN) / (FONT_MAX - FONT_MIN) * 100).toFixed(1) + "%";
+      slider.style.setProperty("--pct", pct);
     }
+    var label = byId("font-sz-label");
+    if (label) label.textContent = Math.round(px) + "px";
   }
 
   safe(function () {
     applyTheme(lsGet("kt2:theme", "auto"));
-    applyFont(lsGet("kt2:font", "md"));
+    applyFont(parseFloat(lsGet(FONT_SIZE_KEY, String(FONT_DEFAULT))) || FONT_DEFAULT);
     on(byId("theme-btn"), "click", function () {
       var cur = root.getAttribute("data-theme") || "auto";
       var next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
       applyTheme(next);
       lsSet("kt2:theme", next);
     });
-    on(byId("font-btn"), "click", function () {
-      var cur = root.getAttribute("data-font") || "md";
-      var next = FONTS[(FONTS.indexOf(cur) + 1) % FONTS.length];
-      applyFont(next);
-      lsSet("kt2:font", next);
-    });
+    var slider = byId("font-slider");
+    if (slider) {
+      on(slider, "input", function () {
+        var v = clampFont(parseFloat(slider.value));
+        applyFont(v);
+        lsSet(FONT_SIZE_KEY, String(v));
+      });
+    }
   });
 
   /* ---------------- 导航 / 目录高亮 ---------------- */
@@ -540,12 +545,33 @@
 
     function termFor(id) { return byIdMap[id]; }
 
+    var popPin = pop.querySelector(".kw-pop-pin");
+
+    function updatePinBtn() {
+      if (!popPin) return;
+      popPin.textContent = pinned ? "📌 已钉住" : "钉住";
+      if (pinned) pop.setAttribute("data-pinned", ""); else pop.removeAttribute("data-pinned");
+    }
+
     function renderTerm(term, anchor) {
       if (!term) return;
       currentId = term.id || term.term;
       popTerm.textContent = term.term;
       popFull.textContent = term.full;
       markRoot(popFull, null, null);
+      // 对 popFull 里的 kw span 添加 hover 事件（浮层内继续查）
+      slice(popFull.querySelectorAll(".kw")).forEach(function (kw) {
+        on(kw, "mouseenter", function () {
+          if (!pinned) return;
+          clearTimeout(hoverTimer);
+          hoverTimer = setTimeout(function () {
+            var t = termFor(kw.getAttribute("data-kw"));
+            if (!t || (t.id || t.term) === currentId) return;
+            stack.push(currentId);
+            renderTerm(t, pop);
+          }, 100);
+        });
+      });
       var src = term.source || {};
       if (src.file || src.page != null) {
         popSource.hidden = false;
@@ -558,6 +584,7 @@
         popSource.textContent = "";
       }
       popBack.hidden = stack.length === 0;
+      updatePinBtn();
       positionPop(anchor);
     }
 
@@ -603,6 +630,7 @@
       pinned = true;
       renderTerm(term, anchor || kw);
       pop.hidden = false;
+      updatePinBtn();
       return true;
     }
 
@@ -647,6 +675,12 @@
       if (prev) renderTerm(termFor(prev), null);
       popBack.hidden = stack.length === 0;
     });
+    if (popPin) {
+      on(popPin, "click", function () {
+        pinned = !pinned;
+        updatePinBtn();
+      });
+    }
     on(window, "beforeprint", hide);
   });
 
