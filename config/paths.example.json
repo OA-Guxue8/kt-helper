@@ -1,7 +1,6 @@
 {
-    "_comment": "复制本文件为 paths.local.json，改成你本机的绝对路径。paths.local.json 不会入库。",
-    "zh_team_dir": "G:/文档/ai/202610/KT/人工汉化小队规则大全",
-    "site_dir": "G:/文档/ai/202610/KT/kt-helper-site",
-    "python": "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe",
-    "en_team_dir": "G:/文档/ai/202610/KT/kt-assistant-build/official-team-pdfs"
+    "_comment": "复制本文件为 paths.local.json，填写你本机的绝对路径。paths.local.json 不会入库。",
+    "zh_team_dir": "/path/to/人工汉化小队规则PDF所在目录",
+    "en_team_dir": "/path/to/官方英文PDF目录（仅用于全身图美术，可选）",
+    "site_dir": "/path/to/站点仓库目录（如克隆的 GitHub Pages 仓库，--push 时使用）"
 }

@@ -65,6 +65,12 @@ LABEL_REF_RE = re.compile(r"^([\u4e00-\u9fff]{1,8})(?:x\+?|\+)?\s*[：:]")
 # ───────────────────────── 基础 ─────────────────────────
 
 def load_config() -> dict:
+    if not os.path.isfile(CONFIG):
+        raise SystemExit(
+            "找不到 config/paths.local.json\n"
+            "请先复制 config/paths.example.json 为 paths.local.json，"
+            "然后填写 zh_team_dir（中文人工汉化 PDF 所在目录）等路径。"
+        )
     with open(CONFIG, encoding="utf-8-sig") as f:
         return json.load(f)
 

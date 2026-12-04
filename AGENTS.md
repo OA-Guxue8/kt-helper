@@ -16,12 +16,17 @@
 
 ## 1. 环境
 
-```powershell
-$py = "G:/文档/ai/202610/KT/kt-assistant-build/.venv/Scripts/python.exe"
+```bash
+# Python 3.10+，安装依赖
+pip install -r requirements.txt
 ```
 
-`config/paths.local.json`（不入库）：`zh_team_dir`=中文人工汉化 PDF 目录；`en_team_dir`=官方英文 PDF 目录（只取美术）；`site_dir`=站点仓库。
-控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
+`config/paths.local.json`（不入库，从 `paths.example.json` 复制后填写）：
+- `zh_team_dir`：中文人工汉化小队 PDF 所在目录
+- `en_team_dir`：官方英文 PDF 目录（仅用于全身图美术，可选）
+- `site_dir`：站点仓库目录（GitHub Pages 克隆，`--push` 时用）
+
+Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
 
 ---
 
