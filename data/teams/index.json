@@ -33,6 +33,17 @@
   "cards": 10
  },
  {
+  "slug": "nemesis-claw",
+  "name_zh": "复仇之爪",
+  "name_en": "NEMESIS CLAW",
+  "version": "v11.1",
+  "subtitle": "午夜领主混沌星际战士",
+  "file": "复仇之爪 官中修订版 v11.1.pdf",
+  "pages": 12,
+  "chars": 7089,
+  "cards": 8
+ },
+ {
   "slug": "plague-marines",
   "name_zh": "瘟疫战士",
   "name_en": "PLAGUE MARINE",

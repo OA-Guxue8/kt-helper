@@ -72,5 +72,19 @@
    "蛇虫破袭": "fullbody-ravener-wrecker"
   },
   "unmatched_current": []
+ },
+ "nemesis-claw": {
+  "en_pdf": "eng_28-10_kill_team_team_rules_nemesis_claw-ybccnd9qcw-2c6utdqxa5.pdf",
+  "operatives": {
+   "午夜领主卓见者": "visionary",
+   "午夜领主布恐者": "fearmonger",
+   "午夜领主炮手": "gunner",
+   "午夜领主重炮手": "heavy-gunner",
+   "午夜领主啸叫者": "screecher",
+   "午夜领主窃皮者": "skinthief",
+   "午夜领主腹语师": "ventrilokar",
+   "午夜领主战士": "warrior"
+  },
+  "unmatched_current": []
  }
 }
