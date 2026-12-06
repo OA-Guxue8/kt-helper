@@ -1552,7 +1552,17 @@ def fallback_team(pdf: str, reason: object) -> dict:
     m = re.search(r"v(\d+\.\d+)", base)
     version = "v" + m.group(1) if m else ""
     name_zh = re.split(r"\s+官中修订版|\s+v\d", base)[0].strip()
-    slug = SLUG_OVERRIDES.get(base) or re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team"
+    # 兜底页单独用「文件名 ascii 化」的 slug：不要复用 site-teams 里的登记 slug，
+    # 否则 --force-fallback 一个已登记队伍会把它的正式 team.json 覆盖成按页数据。
+    slug = re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team"
+    if os.path.isfile(os.path.join(OUT_BASE, slug, "team.json")):
+        try:
+            with open(os.path.join(OUT_BASE, slug, "team.json"), encoding="utf-8") as f:
+                old_schema = (json.load(f) or {}).get("schema")
+        except (OSError, ValueError):
+            old_schema = ""
+        if old_schema != "kt-zh-team-fallback/1":
+            slug += "-fallback"   # 撞到正式队伍目录时另开一个，绝不覆盖正式数据
     out_dir = os.path.join(OUT_BASE, slug)
     assets_dir = os.path.join(out_dir, "assets")
     os.makedirs(assets_dir, exist_ok=True)
