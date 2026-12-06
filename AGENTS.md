@@ -16,6 +16,10 @@
 
 ## 1. 首次接手
 
+**如果是 AI 协作者（零基础接手），请先读 `docs/10-零基础接手指南.md`**。这份指南假设你完全不了解项目背景，只有一份 PDF 文件和一台能运行 Python 的电脑。
+
+如果你已经读过零基础指南，或者你是熟悉本项目的开发者：
+
 在仓库根目录先运行 `python -X utf8 tools/tests/test_data.py`。此项只用标准库，无需 PDF、素材或本机配置。安装依赖后，用 `python tools/tests/run_all.py` 跑渲染与数据契约，再用 `python tools/build.py raveners` 预览单队。缺图预览和完整验收的区别见 [README](README.md)。
 
 ### 完整抽取环境
