@@ -44,6 +44,16 @@
   --radius-sm:11px;
   --gutter:clamp(10px,1.4vw,28px);
   --ts:16px;
+  /* 条目卡类型色：战略=蓝/交战=红/装备=绿（深浅色只换底色，文字仍走 --ink） */
+  --itm-strategic-ink:#3b7dd6;
+  --itm-firefight-ink:#c6443b;
+  --itm-equipment-ink:#4a8c5c;
+  --itm-strategic-bg:#f6f8fc;
+  --itm-firefight-bg:#fdf7f6;
+  --itm-equipment-bg:#f4fbf6;
+  /* 吸顶栏毛玻璃底：浅色不透明、深色也保持不透明，避免滚动时文字透底看不清 */
+  --nav-glass:rgba(242,242,247,.94);
+  --op-switch-glass:rgba(242,242,247,.96);
   /* 吸顶高度：JS 会写入实际值，这里只做无 JS 时的兜底 */
   --nav-h:56px;
   --op-switch-h:52px;
@@ -83,6 +93,12 @@
   --ref-red:#e88374;
   --shadow:0 12px 36px rgba(0,0,0,.32);
   --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+  /* 深色条目卡底色 */
+  --itm-strategic-bg:#161b26;
+  --itm-firefight-bg:#261616;
+  --itm-equipment-bg:#17221a;
+  --nav-glass:rgba(17,17,20,.94);
+  --op-switch-glass:rgba(17,17,20,.96);
   /* 深色主题：特工卡头深色背景（使用深色变量） */
   --op-head-gradient:linear-gradient(118deg,#0e0d0b 0%,#181610 68%,#22170c 100%);
 }
@@ -122,6 +138,12 @@
     --ref-red:#e88374;
     --shadow:0 12px 36px rgba(0,0,0,.32);
     --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+    /* 深色条目卡底色 */
+    --itm-strategic-bg:#161b26;
+    --itm-firefight-bg:#261616;
+    --itm-equipment-bg:#17221a;
+    --nav-glass:rgba(17,17,20,.94);
+    --op-switch-glass:rgba(17,17,20,.96);
     /* 深色主题：特工卡头深色背景（使用深色变量） */
     --op-head-gradient:linear-gradient(118deg,#0e0d0b 0%,#181610 68%,#22170c 100%);
   }
@@ -160,21 +182,22 @@ button{font-family:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 ::selection{background:var(--accent);color:#fff}
 
-/* ---------- 页面加载进度反馈 ---------- */
-.page-loader{
-  position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:1.5rem;transition:opacity .4s ease;
-  color:var(--ink)}
-.page-loader.hidden{opacity:0;pointer-events:none}
+/* ---------- 页面加载进度反馈 ----------
+   默认隐藏：只有带 JS（.kt-js）时才显示，保证无 JS / 打印都不会被挡住。 */
+.page-loader{display:none}
+.kt-js .page-loader{
+  position:fixed;inset:0;z-index:9999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.35rem;
+  transition:opacity .45s ease;color:var(--ink)}
+.kt-js .page-loader.hidden{opacity:0;pointer-events:none}
 .loader-spinner{
-  width:48px;height:48px;border-radius:50%;border:4px solid var(--line-2);
-  border-top-color:var(--accent);animation:spin 1s linear infinite;
-  display:inline-flex;align-items:center;justify-content-center}
-.loader-spinner::after{
-  content:"";width:24px;height:24px;border-radius:50%;
-  background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+  width:46px;height:46px;border-radius:50%;border:3px solid var(--line-2);
+  border-top-color:var(--accent);animation:spin .9s linear infinite;
+  box-sizing:border-box;flex:0 0 auto}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loader-spinner{animation-duration:2.4s}}
 .loader-text{font-size:1rem;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+@media print{.page-loader{display:none !important}}
 .loader-subtext{font-size:.82rem;color:var(--ink-3)}
 
 /* ---------- 顶部大标题（hero） ---------- */
@@ -232,7 +255,7 @@ input[type=range].font-slider::-moz-range-thumb{width:.95rem;height:.95rem;borde
 
 
 /* ---------- 板块导航（契约 §1：.nav-row + .nav-fold） ---------- */
-.nav{position:sticky;top:0;z-index:50;background:var(--bg);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.nav{position:sticky;top:0;z-index:50;background:var(--nav-glass);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
 .nav-row{display:flex;align-items:center;gap:.5rem;min-width:0}
 .nav-in{display:flex;scroll-snap-type:x proximity;gap:.25rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:.35rem 0;min-width:0;flex:1 1 auto}
 .nav-in::-webkit-scrollbar{display:none}
@@ -442,41 +465,27 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
   .item-head .fold-btn{width:1.8rem;height:1.8rem}
 }
 
-/* 卡片类型色条：战略=蓝/交战=红/装备=绿 */
-.item[data-type="strategic"]{border-top:4px solid #3b7dd6;background:#f6f8fc}
-.item[data-type="strategic"] .item-head{background:color-mix(in srgb,#3b7dd6 6%,#f6f8fc)}
-.item[data-type="strategic"] .item-head:hover{background:color-mix(in srgb,#3b7dd6 10%,#f6f8fc)}
-.item[data-type="strategic"] .item-idx{background:color-mix(in srgb,#3b7dd6 15%,#f6f8fc);border-color:#6ba0e0}
-.item[data-type="firefight"]{border-top:4px solid #c6443b;background:#fdf7f6}
-.item[data-type="firefight"] .item-head{background:color-mix(in srgb,#c6443b 6%,#fdf7f6)}
-.item[data-type="firefight"] .item-head:hover{background:color-mix(in srgb,#c6443b 10%,#fdf7f6)}
-.item[data-type="firefight"] .item-idx{background:color-mix(in srgb,#c6443b 15%,#fdf7f6);border-color:#d6726b}
-.item[data-type="equipment"]{border-top:4px solid #4a8c5c;background:#f4fbf6}
-.item[data-type="equipment"] .item-head{background:color-mix(in srgb,#4a8c5c 6%,#f4fbf6)}
-.item[data-type="equipment"] .item-head:hover{background:color-mix(in srgb,#4a8c5c 10%,#f4fbf6)}
-.item[data-type="equipment"] .item-idx{background:color-mix(in srgb,#4a8c5c 15%,#f4fbf6);border-color:#78b58b}
+/* 卡片类型色条：战略=蓝/交战=红/装备=绿
+   底色/色条全部走 CSS 变量，深浅色只改变量，避免深色主题下底色与文字失配。 */
+.item[data-type="strategic"]{border-top:4px solid var(--itm-strategic-ink);background:var(--itm-strategic-bg)}
+.item[data-type="strategic"] .item-head{background:color-mix(in srgb,var(--itm-strategic-ink) 6%,var(--itm-strategic-bg))}
+.item[data-type="strategic"] .item-head:hover{background:color-mix(in srgb,var(--itm-strategic-ink) 11%,var(--itm-strategic-bg))}
+.item[data-type="strategic"] .item-idx{background:color-mix(in srgb,var(--itm-strategic-ink) 15%,var(--itm-strategic-bg));border-color:color-mix(in srgb,var(--itm-strategic-ink) 55%,var(--line-2))}
+.item[data-type="firefight"]{border-top:4px solid var(--itm-firefight-ink);background:var(--itm-firefight-bg)}
+.item[data-type="firefight"] .item-head{background:color-mix(in srgb,var(--itm-firefight-ink) 6%,var(--itm-firefight-bg))}
+.item[data-type="firefight"] .item-head:hover{background:color-mix(in srgb,var(--itm-firefight-ink) 11%,var(--itm-firefight-bg))}
+.item[data-type="firefight"] .item-idx{background:color-mix(in srgb,var(--itm-firefight-ink) 15%,var(--itm-firefight-bg));border-color:color-mix(in srgb,var(--itm-firefight-ink) 55%,var(--line-2))}
+.item[data-type="equipment"]{border-top:4px solid var(--itm-equipment-ink);background:var(--itm-equipment-bg)}
+.item[data-type="equipment"] .item-head{background:color-mix(in srgb,var(--itm-equipment-ink) 6%,var(--itm-equipment-bg))}
+.item[data-type="equipment"] .item-head:hover{background:color-mix(in srgb,var(--itm-equipment-ink) 11%,var(--itm-equipment-bg))}
+.item[data-type="equipment"] .item-idx{background:color-mix(in srgb,var(--itm-equipment-ink) 15%,var(--itm-equipment-bg));border-color:color-mix(in srgb,var(--itm-equipment-ink) 55%,var(--line-2))}
 
 /* 右上角装饰图标 */
 .item-head::after{content:"";position:absolute;top:.65rem;right:1rem;width:8px;height:8px;border-radius:50%;
   background:currentColor;background:linear-gradient(135deg,currentcolor 0%,rgba(0,0,0,0) 100%);opacity:.12}
-.item[data-type="strategic"] .item-head::after{color:#3b7dd6}
-.item[data-type="firefight"] .item-head::after{color:#c6443b}
-.item[data-type="equipment"] .item-head::after{color:#4a8c5c}
-
-/* 深色主题适配 */
-@media (prefers-color-scheme: dark){
-  :root{--bg:#1a1a1e;--card-2:#25252a;--card:#2d2d32;--ink:#e0e0e0;--ink-2:#c0c0c0;--ink-3:#808080;--line:rgba(255,255,255,.1);--line-2:rgba(255,255,255,.2)}
-  :root{--accent:#d68a63;--accent-2:#c87d58;--accent-soft:rgba(214,138,99,.15);--gold:#b5964d;--head:#1f1b16;--head-2:#2b261d;--head-ink:#f2e9d6;--head-dim:#9e9279;--ok:#4a9a57;--ok-bg:#1a251d;--red:#d66358;--red-bg:#291b19;--purple:#7f5ad0;--purple-bg:#1d1a26;--orange:#d68a63;--ref-bg:#241f16;--ref-line:#c8a558;--ref-red:#d66358}
-  .item[data-type="strategic"]{background:#161b26}
-  .item[data-type="strategic"] .item-head{background:color-mix(in srgb,#3b7dd6 10%,#161b26)}
-  .item[data-type="strategic"] .item-idx{background:color-mix(in srgb,#3b7dd6 20%,#161b26);border-color:#5a8ccf}
-  .item[data-type="firefight"]{background:#261616}
-  .item[data-type="firefight"] .item-head{background:color-mix(in srgb,#c6443b 10%,#261616)}
-  .item[data-type="firefight"] .item-idx{background:color-mix(in srgb,#c6443b 20%,#261616);border-color:#b05a50}
-  .item[data-type="equipment"]{background:#17221a}
-  .item[data-type="equipment"] .item-head{background:color-mix(in srgb,#4a8c5c 10%,#17221a)}
-  .item[data-type="equipment"] .item-idx{background:color-mix(in srgb,#4a8c5c 20%,#17221a);border-color:#5f9f6d}
-}
+.item[data-type="strategic"] .item-head::after{color:var(--itm-strategic-ink)}
+.item[data-type="firefight"] .item-head::after{color:var(--itm-firefight-ink)}
+.item[data-type="equipment"] .item-head::after{color:var(--itm-equipment-ink)}
 
 /* ==========================================================================
    特工卡 · 展示级规格（契约 §2.3）
@@ -485,7 +494,7 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
 /* —— 吸顶特工切换条 —— */
 .op-switch{position:sticky;top:var(--nav-h,56px);z-index:40;display:flex;align-items:center;gap:.3rem;
   margin:0 0 1.05rem;padding:.26rem;
-  background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:saturate(160%) blur(14px);
+  background:var(--op-switch-glass);backdrop-filter:saturate(160%) blur(14px);
   -webkit-backdrop-filter:saturate(160%) blur(14px);
   border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}
 .op-switch-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:2.15rem;height:2.15rem;
