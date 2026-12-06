@@ -130,6 +130,11 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
             errors.append(f"[{slug}] 特工卡 {op.get('name')} 缺卡图")
         if not op.get("blocks"):
             warnings.append(f"[{slug}] 特工卡 {op.get('name')} 没有能力文字")
+    # 同页多张卡图（整卡 + 局部图）可能被拆成重复卡：重名时提示人工核对
+    op_names = [str(op.get("name") or "") for op in ops]
+    dup_names = sorted({n for n in op_names if n and op_names.count(n) > 1})
+    if dup_names:
+        warnings.append(f"[{slug}] 特工卡重名（疑似同页多张卡图拆出重复卡）：{'、'.join(dup_names[:5])}")
     # 素材存在性：整目录缺失 = 干净检出/还没抽取，只警告；目录在但引用文件缺 = 错误
     assets_dir = os.path.join(TEAMS, slug, "assets")
     if not os.path.isdir(assets_dir):

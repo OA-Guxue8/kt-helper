@@ -1042,14 +1042,21 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   main>section.sec:first-of-type{break-before:auto;page-break-before:auto}
   .sec.print-skip{display:none !important}
   /* 页眉：只在第一页（浏览器打印无法可靠地为每页自定义页眉/页脚，见打印菜单说明） */
-  #print-head{display:block !important;margin:0 0 5mm;padding:0 0 4px;border-bottom:1.5px solid #333}
+  #print-head{display:block !important;margin:0 0 3mm;padding:0 0 2px;border-bottom:1.5px solid #333}
   #print-head .ph-title{font-size:15pt;font-weight:800;margin:0;line-height:1.3}
   #print-head .ph-title .ph-en{font-size:8pt;letter-spacing:.12em;color:#555;margin-left:6px}
   #print-head .ph-meta{font-size:8.2pt;color:#333;margin:2px 0 0}
   #print-head .ph-legal{font-size:7.4pt;color:#666;margin:3px 0 0}
+  /* 概览（编成原文/原型/封面说明）压缩一点行距字号：常见队伍可整块收进第 1 页，
+     避免只溢出版行形成近空白第 2 页 */
+  .ov-block .blk-p{font-size:9.6pt;line-height:1.5}
+  .ov-block .blk-li{font-size:9.2pt;line-height:1.45}
+  .ov-cover .blk-p,.ov-cover .blk-li{font-size:9.1pt;line-height:1.42}
   /* 卡片 / 图片 / 标注 / 规则说明 / 记录表：不跨页切开（概览文字块允许顺排，避免整页留白） */
   .ov-block{break-inside:auto;page-break-inside:auto}
-  .ov-proto,.ov-cover{break-inside:avoid;page-break-inside:avoid}
+  .ov-proto{break-inside:avoid;page-break-inside:avoid}
+  /* 封面说明是长文本：允许顺排分页，避免整块被挤到下一页造成大半页空白 */
+  .ov-cover{break-inside:auto;page-break-inside:auto}
   .intro-blocks,.item,.rule-group,.op-card,.op-kw,.op-art,.blk-fig,.blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref,.rules-note,.rules-note-body{break-inside:avoid;page-break-inside:avoid}
   .blk-p,.blk-li,.blk-h2,.blk-h3{break-inside:avoid;page-break-inside:avoid;orphans:2;widows:2}
   /* 标题跟着下一段；卡头/卡图与正文同页开始 */
@@ -1128,7 +1135,8 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   .builder-print .bp-sec{margin:2.5mm 0 .8mm;font-size:8pt;letter-spacing:.12em;color:#8a3416;font-weight:800;text-transform:uppercase}
   .builder-print .bp-line{margin:.3mm 0}
   .builder-print .bp-empty{color:#555}
-  .builder-empty{display:block !important}
+  /* 没有 builder.json 的「暂未提供编队数据」占位是屏幕提示，不打印 */
+  .builder-empty{display:none !important}
   /* 关键词高亮在打印时退化为普通文本（浮层不打印） */
   .kw{border-bottom:none !important;background:transparent !important;color:inherit !important}
   .fallback-notice{display:block !important;border:1px solid #999 !important;background:#f5f0ec !important;color:#111 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1151,8 +1159,7 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   html[data-print-target="paper"] .op-art img{max-height:42mm !important}
   html[data-print-target="paper"] .blk-fig img{max-height:80mm !important}
   html[data-print-target="paper"] .op-kw img{max-height:6mm !important}
-  /* 横向打印：概览块整块不拆页；不再强制封面换页（旧规则会在概览长时留下近空白页） */
-  html[data-print-orient="landscape"] .ov-cover{break-inside:avoid;page-break-inside:avoid}
+  /* 横向打印：不再强制封面换页（旧规则会在概览长时留下近空白页），封面文本允许顺排 */
   /* 打印方向：横向时装备/计谋用两列卡片网格，其余整行 */
   html[data-print-orient="landscape"] .item-list{column-count:2;column-gap:6mm;display:block}
   html[data-print-orient="landscape"] .item{break-inside:avoid;page-break-inside:avoid;display:block;width:100%}
