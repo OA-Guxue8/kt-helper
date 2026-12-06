@@ -13,12 +13,22 @@
 </style>
 </head>
 <body data-page="index">
-<!-- 页面加载进度反馈 -->
+<!-- 首屏加载进度：真实字节里程碑（构建时写入 window.KT_BOOT）；无 JS 时 CSS 直接隐藏 -->
 <div id="page-loader" class="page-loader">
-  <div class="loader-spinner"></div>
-  <div class="loader-text">加载中...</div>
-  <div class="loader-subtext">正在加载全部队伍...</div>
+  <div class="loader-inner">
+    <p class="loader-kicker">人工汉化规则 · 美化阅读版</p>
+    <p class="loader-percent"><span id="loader-percent">0</span><span class="loader-percent-sign">%</span></p>
+    <div class="loader-bar" id="loader-bar" role="progressbar" aria-label="页面加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="loader-bar-fill" id="loader-bar-fill"></span></div>
+    <p class="loader-text" id="loader-text" aria-live="polite">正在下载页面内容…</p>
+    <p class="loader-subtext" id="loader-subtext">正在准备页面…</p>
+    <p class="loader-wait" id="loader-wait" hidden></p>
+    <button class="loader-retry" id="loader-retry" type="button" hidden>重新加载</button>
+  </div>
 </div>
+<script>window.KT_BOOT = {{BOOT_JSON}};</script>
+<script>
+{{LOADER_JS}}
+</script>
 <a class="skip" href="#main">跳到正文</a>
 {{HEADER}}
 <main id="main" class="wrap">

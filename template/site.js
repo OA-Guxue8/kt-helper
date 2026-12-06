@@ -25,27 +25,7 @@
 
   var PAGE = window.PAGE || { kind: "site", slug: "site", printUnits: [] };
 
-  /* ---------------- 页面加载进度反馈 ----------------
-     页面是单文件 base64 大图内联（1~2MB），首屏解析时会有明显停顿。
-     在 HTML 最前面就渲染 loader，等 load 事件（图片解码完）再淡出，
-     超时兜底避免资源卡住时永远看不到内容。 */
-  (function () {
-    var loader = byId("page-loader");
-    if (!loader) return;
-    var done = false;
-    function hideLoader() {
-      if (done) return;
-      done = true;
-      loader.classList.add("hidden");
-      setTimeout(function () {
-        if (loader.parentNode) loader.parentNode.removeChild(loader);
-      }, 600);
-    }
-    if (doc.readyState === "complete") setTimeout(hideLoader, 120);
-    else on(window, "load", hideLoader);
-    // 兜底：图片首帧已可读时也放行，避免个别资源卡住导致白屏
-    setTimeout(hideLoader, 8000);
-  })();
+  /* 首屏加载进度由 template/loader.js 在 body 开头接管（要尽早跑，不能等本文件到齐）。 */
 
   /** 由折叠模块实现：展开任意折叠容器（搜索跳转/深链/规则链接共用）。 */
   var revealTarget = function () { return true; };

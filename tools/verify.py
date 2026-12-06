@@ -277,6 +277,64 @@ def html_text(path: str) -> tuple[str, str]:
     return html, norm(text)
 
 
+def _count_images_outside_templates(html: str) -> int:
+    total = len(re.findall(r"<img\s[^>]*>", html))
+    in_tpl = 0
+    pos = 0
+    while True:
+        start = re.search(r"<template\b", html[pos:], re.I)
+        if not start:
+            break
+        begin = pos + start.end()
+        end = html.find("</template>", begin)
+        if end < 0:
+            break
+        in_tpl += len(re.findall(r"<img\s[^>]*>", html[begin:end]))
+        pos = end + len("</template>")
+    return max(0, total - in_tpl)
+
+
+def check_loader_feedback(html: str, label: str) -> None:
+    """首屏加载反馈：结构、内联脚本与构建期真实里程碑（window.KT_BOOT）必须齐全。
+
+    反馈层退化成“假动画”或整块缺失时，用户在慢网下又会以为页面卡死。
+    """
+    if 'id="page-loader"' not in html or 'id="loader-bar-fill"' not in html:
+        errors.append(f"[站点] {label} 缺少首屏加载进度反馈（#page-loader / 进度条）")
+        return
+    if "[kt-loader]" not in html:
+        errors.append(f"[站点] {label} 缺少内联加载进度脚本（template/loader.js 未注入）")
+    m = re.search(r"window\.KT_BOOT\s*=\s*(\{.*?\});", html, re.S)
+    if not m:
+        errors.append(f"[站点] {label} 缺少 window.KT_BOOT（加载进度没有真实里程碑）")
+        return
+    try:
+        boot = json.loads(m.group(1))
+    except ValueError:
+        errors.append(f"[站点] {label} 的 window.KT_BOOT 不是合法 JSON")
+        return
+    if not isinstance(boot.get("bytes"), int) or boot["bytes"] <= 0:
+        errors.append(f"[站点] {label} 的 KT_BOOT.bytes 无效")
+    imgs, pcts = boot.get("imgs"), boot.get("pct")
+    if not isinstance(imgs, int) or not isinstance(pcts, list):
+        errors.append(f"[站点] {label} 的 KT_BOOT 缺少 imgs/pct")
+        return
+    if len(pcts) != imgs:
+        errors.append(f"[站点] {label} 的 KT_BOOT.pct 数量（{len(pcts)}）与 imgs（{imgs}）不一致")
+    real = _count_images_outside_templates(html)
+    if real != imgs:
+        warnings.append(f"[站点] {label} 的加载里程碑图片数 {imgs} 与页面 <img> {real} 不一致")
+    last = 0
+    for i, pct in enumerate(pcts):
+        if not isinstance(pct, int) or pct <= 0 or pct > 970:
+            errors.append(f"[站点] {label} 的 KT_BOOT.pct 第 {i + 1} 项越界：{pct}")
+            break
+        if pct <= last:
+            errors.append(f"[站点] {label} 的 KT_BOOT.pct 不是递增序列（第 {i + 1} 项 {pct}）")
+            break
+        last = pct
+
+
 def verify_site() -> None:
     if not os.path.isdir(DIST):
         warnings.append("dist/site 不存在（还没构建）")
@@ -284,6 +342,13 @@ def verify_site() -> None:
     index = os.path.join(DIST, "index.html")
     if not os.path.exists(index):
         errors.append("缺少 dist/site/index.html")
+    else:
+        try:
+            with open(index, encoding="utf-8") as f:
+                index_html = f.read()
+            check_loader_feedback(index_html, "index.html")
+        except OSError as e:
+            errors.append(f"[站点] index.html 读取失败：{e}")
     with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
         team_index = json.load(f)
     for row in team_index:
@@ -298,6 +363,7 @@ def verify_site() -> None:
         elif size > 2.5 * 1024 * 1024:
             warnings.append(f"[站点] {slug}.html 偏大：{size / 1024 / 1024:.1f}MB")
         html, text = html_text(path)
+        check_loader_feedback(html, f"{slug}.html")
         for title in SECTION_TITLES:
             if title not in text:
                 errors.append(f"[站点] {slug}.html 缺少板块文字「{title}」")

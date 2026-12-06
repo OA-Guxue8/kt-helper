@@ -20,6 +20,8 @@ ref 块（武器规则/关键词解释）在条目末尾按「规则说明」分
 
 产物：dist/site/<slug>.html、dist/site/index.html
 图片以 WebP（宽 <= 1100，质量 <= 82）base64 内联；单队页目标 <= 2.5MB。
+首屏加载反馈：构建时把每张 <img> 在 gzip 传输流中的位置写进 window.KT_BOOT，
+template/loader.js 据此显示真实百分比与「正在加载什么」；无 JS / 打印时自动隐藏。
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ import re
 import sys
 import time
 import traceback
+import zlib
 
 from PIL import Image, ImageOps
 
@@ -66,6 +69,11 @@ FALLBACK_SCHEMA = "kt-zh-team-fallback/1"
 # 图片预算 / 压缩档位（首档即满足"宽<=1100、质量<=82"；超预算时逐档降）
 TEAM_BUDGET = 2_350_000
 TEAM_TIERS = [(1100, 82), (1040, 78), (980, 74), (900, 68), (820, 62), (720, 56), (640, 50)]
+
+# 首屏加载进度：模板占位符 → inject_boot() 换成每页的真实里程碑 JSON
+BOOT_JSON_TOKEN = "__KT_BOOT_JSON__"
+IMG_TAG_RE = re.compile(r"<img\s[^>]*>", re.I)
+TEMPLATE_OPEN_RE = re.compile(r"<template\b", re.I)
 
 RUN_ORDER = ["n", "r", "u", "a", "b", "i"]
 BLOCK_META = {
@@ -375,6 +383,78 @@ def bake_images(page_html: str, token_paths: dict, tiers, budget: int):
     for token, uri in chosen.items():
         page_html = page_html.replace(token, uri)
     return page_html, stats
+
+
+def _template_ranges(page: str) -> list[tuple[int, int]]:
+    """<template>…</template> 的区间：里面的 <img> 不会进入 document.images，算进度时要跳过。"""
+    ranges = []
+    pos = 0
+    while True:
+        m = TEMPLATE_OPEN_RE.search(page, pos)
+        if not m:
+            break
+        end = page.find("</template>", m.end())
+        stop = len(page) if end < 0 else end + len("</template>")
+        ranges.append((m.start(), stop))
+        pos = stop
+    return ranges
+
+
+def _gzip_milestones(page: str) -> tuple[int, list[int]]:
+    """返回 (gzip 后总字节数, 每张可见 <img> 结束处的 gzip 字节位置)。
+
+    GitHub Pages 以 gzip 传输页面；按压缩后的位置算百分比，进度才和真实下载
+    时间对得上。增量压缩，整体 O(页面大小)。
+    """
+    ranges = _template_ranges(page)
+    comp = zlib.compressobj(6)
+    total = 0
+    marks: list[int] = []
+    prev = 0
+    for m in IMG_TAG_RE.finditer(page):
+        if any(a <= m.start() < b for a, b in ranges):
+            continue
+        total += len(comp.compress(page[prev:m.end()].encode("utf-8")))
+        prev = m.end()
+        marks.append(total)
+    total += len(comp.compress(page[prev:].encode("utf-8"))) + len(comp.flush())
+    return total, marks
+
+
+def boot_config(page: str, kind: str) -> dict:
+    """首屏加载进度配置：总字节数 + 每张图片到达时的千分比位置。
+
+    loader.js 用 document.images.length 观察“解析到第几张图”，把它映射成
+    传输百分比；这样百分比会随真实下载推进，而不是假动画。
+    """
+    gz_total, marks = _gzip_milestones(page)
+    raw_total = len(page.encode("utf-8"))
+    pcts: list[int] = []
+    last = 0
+    for pos in marks:
+        pct = int(round(1000.0 * pos / max(1, gz_total)))
+        if pct <= last:
+            pct = last + 1
+        pcts.append(pct)
+        last = pct
+    # 收尾余量：最后一张图之后还有脚本/数据要下载解析，进度条留到 97% 以内
+    if pcts and pcts[-1] > 970:
+        scale = 970.0 / pcts[-1]
+        pcts = [int(round(p * scale)) for p in pcts]
+        last = 0
+        for i, pct in enumerate(pcts):
+            if pct <= last:
+                pct = last + 1
+            pcts[i] = pct
+            last = pct
+    return {"bytes": raw_total, "gz": gz_total, "imgs": len(pcts), "pct": pcts, "kind": kind}
+
+
+def inject_boot(page: str, kind: str = "team") -> str:
+    """把模板里的 BOOT_JSON 占位符换成该页真实进度配置（须在图片内联之后调用）。"""
+    if BOOT_JSON_TOKEN not in page:
+        raise BuildError("模板缺少加载进度占位符 " + BOOT_JSON_TOKEN)
+    return page.replace(BOOT_JSON_TOKEN, js_json(boot_config(page, kind)))
 
 
 # ---------------------------------------------------------------- 块渲染器
@@ -711,6 +791,11 @@ def load_css_js():
     return (css,
             read_text(os.path.join(TEMPLATE_DIR, "site.js")),
             read_text(os.path.join(TEMPLATE_DIR, "overlays.html")))
+
+
+def load_loader_js() -> str:
+    """首屏加载进度脚本（放在 body 开头内联，必须比其他脚本更早执行）。"""
+    return read_text(os.path.join(TEMPLATE_DIR, "loader.js"))
 
 
 def footer_html(kind: str, extra: str = "") -> str:
@@ -1560,6 +1645,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "正文逐字取自人工汉化 PDF，非官方阅读版。"
 
     css, js, overlays = load_css_js()
+    loader_js = load_loader_js()
     tpl = read_text(os.path.join(TEMPLATE_DIR, "team.html.tpl"))
     page = fill_template(tpl, {
         "TITLE": esc(title),
@@ -1573,8 +1659,11 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "PAGE_JSON": js_json(page_data),
         "GLOSSARY_JSON": js_json(glossary_terms),
         "JS": js,
+        "BOOT_JSON": BOOT_JSON_TOKEN,
+        "LOADER_JS": loader_js,
     })
     page, img_stats = bake_images(page, {tok: p for p, tok in r.tokens.items()}, TEAM_TIERS, TEAM_BUDGET)
+    page = inject_boot(page)
 
     out_path = os.path.join(OUT_DIR, slug + ".html")
     write_text(out_path, page)
@@ -1708,6 +1797,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
     desc = (name_zh + "（" + name_en + "）" if name_en else name_zh) + \
         "小队规则（PDF 版式未识别，按页原样呈现）。正文逐字取自人工汉化 PDF，非官方阅读版。"
     css, js, overlays = load_css_js()
+    loader_js = load_loader_js()
     tpl = read_text(os.path.join(TEMPLATE_DIR, "team.html.tpl"))
     page = fill_template(tpl, {
         "TITLE": esc(title),
@@ -1721,8 +1811,11 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         "PAGE_JSON": js_json(page_data),
         "GLOSSARY_JSON": js_json(glossary_terms),
         "JS": js,
+        "BOOT_JSON": BOOT_JSON_TOKEN,
+        "LOADER_JS": loader_js,
     })
     page, img_stats = bake_images(page, {tok: p for p, tok in r.tokens.items()}, TEAM_TIERS, TEAM_BUDGET)
+    page = inject_boot(page)
     out_path = os.path.join(OUT_DIR, slug + ".html")
     write_text(out_path, page)
     size = os.path.getsize(out_path)
@@ -1896,6 +1989,7 @@ def build_index() -> dict:
     footer = footer_html("index", extra)
     page_data = {"kind": "index", "slug": "site", "printUnits": []}
     css, js, _overlays = load_css_js()
+    loader_js = load_loader_js()
     tpl = read_text(os.path.join(TEMPLATE_DIR, "index.html.tpl"))
     page = fill_template(tpl, {
         "TITLE": "杀戮小队 人工汉化规则大全｜人工汉化规则美化阅读版",
@@ -1907,7 +2001,10 @@ def build_index() -> dict:
         "FOOTER": footer,
         "PAGE_JSON": js_json(page_data),
         "JS": js,
+        "BOOT_JSON": BOOT_JSON_TOKEN,
+        "LOADER_JS": loader_js,
     })
+    page = inject_boot(page, "index")
     out_path = os.path.join(OUT_DIR, "index.html")
     write_text(out_path, page)
     size = os.path.getsize(out_path)

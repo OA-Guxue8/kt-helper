@@ -9,7 +9,9 @@
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -274,6 +276,50 @@ def test_render_builder_v2_instances_and_faction_choices():
     segment = html[idx:html.index('data-op-name="乙"')]
     assert ">恐虐<" not in segment and ">无分<" in segment
     assert 'data-required="1"' in segment
+
+
+# ---------------------------------------------------------------- 首屏加载进度
+
+def _boot_page(extra: str = "") -> str:
+    return ('<html><body><div id="page-loader"></div>'
+            '<script>window.KT_BOOT = __KT_BOOT_JSON__;</script>'
+            '<p>' + "正文" * 200 + '</p>'
+            '<img src="data:image/webp;base64,AAAA" alt="a">'
+            '<p>' + "更多" * 300 + '</p>'
+            '<img src="data:image/webp;base64,BBBB" alt="b">'
+            + extra +
+            '</body></html>')
+
+
+def test_boot_config_milestones():
+    # <template> 里的图片不会进入 document.images，进度里程碑必须跳过
+    page = _boot_page('<template><img src="data:image/webp;base64,CCCC" alt="t"></template>')
+    cfg = build.boot_config(page, "team")
+    assert cfg["bytes"] == len(page.encode("utf-8"))
+    assert cfg["gz"] > 0
+    assert cfg["imgs"] == 2, cfg
+    assert len(cfg["pct"]) == 2
+    assert cfg["pct"][0] < cfg["pct"][1]
+    assert all(0 < p <= 970 for p in cfg["pct"])
+
+
+def test_inject_boot_replaces_placeholder():
+    page = _boot_page()
+    out = build.inject_boot(page)
+    assert build.BOOT_JSON_TOKEN not in out
+    m = re.search(r"window\.KT_BOOT = (\{.*?\});", out)
+    assert m
+    cfg = json.loads(m.group(1))
+    assert cfg["kind"] == "team" and cfg["imgs"] == 2
+
+
+def test_inject_boot_requires_placeholder():
+    try:
+        build.inject_boot("<html><body>没有占位符</body></html>")
+    except build.BuildError:
+        pass
+    else:
+        raise AssertionError("模板缺占位符时应报 BuildError")
 
 
 # ---------------------------------------------------------------- 运行

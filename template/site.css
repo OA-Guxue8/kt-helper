@@ -182,23 +182,45 @@ button{font-family:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 ::selection{background:var(--accent);color:#fff}
 
-/* ---------- 页面加载进度反馈 ----------
-   默认隐藏：只有带 JS（.kt-js）时才显示，保证无 JS / 打印都不会被挡住。 */
+/* ---------- 首屏加载进度 ----------
+   默认隐藏：只有带 JS（.kt-js）时才显示，保证无 JS / 打印都不会被挡住。
+   进度条百分比由 template/loader.js 按构建期写入的字节里程碑推进。 */
 .page-loader{display:none}
 .kt-js .page-loader{
-  position:fixed;inset:0;z-index:9999;background:var(--bg);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.35rem;
-  transition:opacity .45s ease;color:var(--ink)}
-.kt-js .page-loader.hidden{opacity:0;pointer-events:none}
-.loader-spinner{
-  width:46px;height:46px;border-radius:50%;border:3px solid var(--line-2);
-  border-top-color:var(--accent);animation:spin .9s linear infinite;
-  box-sizing:border-box;flex:0 0 auto}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.loader-spinner{animation-duration:2.4s}}
-.loader-text{font-size:1rem;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+  position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem var(--gutter);overflow:auto;overscroll-behavior:contain;
+  transition:opacity .4s ease,visibility .4s ease}
+.kt-js .page-loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{width:min(23rem,100%);display:flex;flex-direction:column;align-items:center;gap:.78rem;text-align:center}
+.loader-kicker{margin:0;font-size:.66rem;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.loader-percent{margin:.12rem 0 0;font-size:clamp(2.6rem,11vw,3.4rem);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.loader-percent-sign{font-size:.38em;font-weight:700;color:var(--ink-3);margin-left:.08em}
+.loader-bar{width:100%;height:.42rem;border-radius:999px;background:var(--line);overflow:hidden;margin:.15rem 0 .1rem}
+.loader-bar-fill{display:block;height:100%;width:0;border-radius:inherit;
+  background:linear-gradient(90deg,var(--accent-2),var(--accent),var(--accent-2));
+  background-size:200% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .loader-bar-fill{animation:loader-sheen 2.4s linear infinite}
+}
+@keyframes loader-sheen{to{background-position:-200% 0}}
+.loader-text{margin:0;font-size:1rem;font-weight:600;letter-spacing:.01em;color:var(--ink-2)}
+.loader-subtext{margin:0;font-size:.8rem;line-height:1.65;color:var(--ink-3);max-width:22rem}
+.loader-wait{margin:0;font-size:.78rem;line-height:1.6;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.loader-wait.slow{color:var(--accent-2)}
+.loader-retry{margin-top:.35rem;padding:.48rem 1.15rem;border-radius:999px;border:1px solid var(--line-2);
+  background:var(--chip-bg);color:var(--ink);font-size:.82rem;cursor:pointer}
+.loader-retry:hover{background:var(--accent-soft);border-color:var(--accent)}
+@media (min-width:760px){
+  .loader-inner{width:min(30rem,100%);gap:.9rem}
+  .loader-percent{font-size:4.2rem}
+  .loader-bar{height:.5rem}
+  .loader-text{font-size:1.12rem}
+  .loader-subtext{font-size:.86rem;max-width:26rem}
+  .loader-wait{font-size:.84rem}
+}
+@media (prefers-reduced-motion:reduce){.kt-js .page-loader{transition:none}}
 @media print{.page-loader{display:none !important}}
-.loader-subtext{font-size:.82rem;color:var(--ink-3)}
 
 /* ---------- 顶部大标题（hero） ---------- */
 .mast{
