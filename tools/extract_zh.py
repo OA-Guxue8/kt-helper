@@ -1204,6 +1204,46 @@ def _trim_record_name(text: str) -> str:
     return re.sub(r"[；;，,：:\s]+$", "", t).strip()
 
 
+def restore_operative_art(operatives: list[dict], out_dir: str) -> int:
+    """重新抽取中文 PDF 时，保留 extract_art.py 写进旧 team.json 的字段（art / name_en）。
+
+    按特工名回填；只有旧数据里有、且新数据缺的才补，避免覆盖本次抽取结果。
+    返回回填的条数（0 表示无需保留或缺旧文件）。
+    """
+    path = os.path.join(out_dir, "team.json")
+    if not os.path.isfile(path):
+        return 0
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        return 0
+    old_items = (((old.get("sections") or {}).get("operatives") or {}).get("items") or [])
+    by_name: dict[str, dict] = {}
+    for op in old_items:
+        if isinstance(op, dict) and op.get("name"):
+            kept = {k: op[k] for k in ("art", "name_en") if op.get(k)}
+            if kept:
+                by_name[str(op["name"])] = kept
+    if not by_name:
+        return 0
+    n = 0
+    for op in operatives:
+        if not isinstance(op, dict):
+            continue
+        kept = by_name.get(str(op.get("name") or ""))
+        if not kept:
+            continue
+        filled = False
+        for key, value in kept.items():
+            if not op.get(key):
+                op[key] = value
+                filled = True
+        if filled:
+            n += 1
+    return n
+
+
 def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str) -> None:
     """名字定位：优先用 PDF 关键词条的结尾关键词去记录表里对出原文名；卡名 OCR 只作兜底。"""
     cands: list[str] = []
@@ -1311,6 +1351,10 @@ def extract_team(pdf_path: str, cfg: dict) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     if os.path.isdir(assets_dir):
         for old in os.listdir(assets_dir):
+            # art-*.png 由 extract_art.py 从英文 PDF 生成，重新抽取中文 PDF 时应保留，
+            # 否则每次重跑都要再跑一遍 extract_art.py（零基础接手时极易踩坑）。
+            if old.startswith("art-"):
+                continue
             p = os.path.join(assets_dir, old)
             try:
                 os.remove(p)
@@ -1356,6 +1400,9 @@ def extract_team(pdf_path: str, cfg: dict) -> dict:
     if faq_blocks:
         rules_blocks.extend(faq_blocks)
     refine_operative_names(operatives, record, assets_dir)
+    restored_art = restore_operative_art(operatives, out_dir)
+    if restored_art:
+        print(f"   保留 {restored_art} 名特工的全身图引用（extract_art.py 的产物）", flush=True)
 
     eq_intro, eq_items_split = split_titled(equip_blocks)
     st_intro, st_items_split = split_titled(strat_blocks)
@@ -1532,6 +1579,19 @@ def fallback_team(pdf: str, reason: object) -> dict:
 
 
 def main() -> None:
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__ or "")
+        print(
+            "用法：\n"
+            "  python tools/extract_zh.py                        # 只抽取 config/site-teams.json 登记的队伍\n"
+            "  python tools/extract_zh.py 队名片段 [...]          # 只抽取文件名含该片段的 PDF（新队伍用这个）\n"
+            "  python tools/extract_zh.py --all-pdfs             # 抽取 zh_team_dir 下全部 PDF（慎用）\n"
+            "  python tools/extract_zh.py --force-fallback 片段   # 强制按页兜底（演示/验证兜底用）\n"
+            "\n"
+            "注意：重新抽取会重写 data/teams/<slug>/team.json 与卡图；\n"
+            "      art-*.png（extract_art.py 的全身图）与 team.json 里的全身图引用会被保留。\n"
+        )
+        return
     cfg = load_config()
     zh_dir = cfg["zh_team_dir"]
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
