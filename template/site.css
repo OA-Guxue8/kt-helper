@@ -255,7 +255,7 @@ main{padding:1.8rem 0 3.4rem;min-height:60vh}
   transform:rotate(45deg);transition:transform .2s;margin-top:-2px}
 .sec-toggle[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:2px}
 /* 折叠逻辑：只在 .kt-js（有 JS）下隐藏，无 JS 时全部内容可见 */
-.kt-js .sec.is-folded > .sec-body{display:none}
+.kt-js .sec.is-folded > .sec-body{display:none !important}
 /* 通用折叠按钮（规则组 / 条目 / 编队摘要共用） */
 .fold-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:2rem;height:2rem;padding:0;
   border:1px solid var(--line-2);border-radius:9px;background:var(--card);color:var(--ink-3);font:inherit;cursor:pointer;
@@ -295,6 +295,18 @@ details.cover-fold>summary h3{margin:0;font-size:1.25rem;font-weight:800;line-he
 details.cover-fold>summary .tag{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:.05rem .46rem}
 details.cover-fold>summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .15s}
 details.cover-fold[open]>summary::after{transform:rotate(180deg)}
+/* 概览·编成：PDF 编成原文默认收起，避免和编队工具挤在一起 */
+details.roster-fold{border:1px solid var(--line);border-radius:12px;background:var(--card-2);margin:0 0 1.05rem;padding:.68rem .9rem}
+details.roster-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:.55rem;font-size:.92rem;font-weight:700;color:var(--ink-2)}
+details.roster-fold>summary::-webkit-details-marker{display:none}
+details.roster-fold>summary .roster-fold-title{font-weight:700;letter-spacing:.01em}
+details.roster-fold>summary .tag{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:.05rem .46rem}
+details.roster-fold>summary::after{content:"▾";margin-left:auto;color:var(--ink-3);transition:transform .15s}
+details.roster-fold[open]>summary::after{transform:rotate(180deg)}
+details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top:1px dashed var(--line);margin-bottom:0}
+@media print{details.roster-fold{border:none;background:none;padding:0;margin:0 0 2mm}
+  details.roster-fold>summary{display:none}
+  details.roster-fold .roster-blocks{margin-top:0;padding-top:0;border-top:none}}
 
 /* ---------- 正文块（契约 §4 字号层级） ---------- */
 .blocks>*:first-child{margin-top:0}

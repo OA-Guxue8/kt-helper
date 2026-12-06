@@ -280,6 +280,16 @@
       if (!el) return false;
       var opBox = null;
       try { opBox = el.closest(".op"); } catch (e) { opBox = null; }
+      // 原生 details（PDF 编成原文/封面说明）也要展开，否则搜索跳转会落到隐藏内容
+      try {
+        var det = el.closest("details");
+        var guardDet = 0;
+        while (det && guardDet < 8) {
+          guardDet++;
+          det.open = true;
+          det = det.parentElement ? det.parentElement.closest("details") : null;
+        }
+      } catch (e) {}
       var box = el;
       try { box = el.closest(".sec, .rule-group, .item, .op"); } catch (e) { box = null; }
       var guard = 0;
@@ -322,7 +332,7 @@
     /* 打印时展开封面说明等原生 details（打印后恢复） */
     var printDetails = [];
     on(window, "beforeprint", function () {
-      printDetails = slice(doc.querySelectorAll("details.cover-fold")).map(function (d) {
+      printDetails = slice(doc.querySelectorAll("details.cover-fold, details.roster-fold")).map(function (d) {
         return { el: d, open: d.open };
       });
       printDetails.forEach(function (item) { item.el.open = true; });

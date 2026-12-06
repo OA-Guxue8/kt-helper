@@ -844,7 +844,10 @@ def render_overview(team: dict, r: Renderer, builder_html: str = "",
             '<h3 id="ov-roster-title" data-search data-kind="概览">编成</h3>'
             + ('<span class="ov-card-hint">' + esc(hint) + "</span>" if hint else "")
             + "</div>"
-            + ('<div class="blocks roster-blocks">' + r.render_blocks(roster.get("blocks"), "overview") + "</div>"
+            + ('<details class="roster-fold"><summary><span class="roster-fold-title">PDF 编成原文</span>'
+               '<span class="tag">逐字</span></summary>'
+               '<div class="blocks roster-blocks">'
+               + r.render_blocks(roster.get("blocks"), "overview") + "</div></details>"
                if roster.get("blocks") else "")
             + builder_html
             + "</div>"
