@@ -1,21 +1,69 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 5,
   "note": "1 名领袖（星际战士连长 / 突击仲裁者军士 / 仲裁者军士 三选一）+ 5 名从下方列表中选择的死亡天使特工"
  },
+ "faction_choices": [
+  {
+   "id": "chapter_primary",
+   "label": "主要战团战术",
+   "options": [
+    "1.猛攻",
+    "2.决斗家",
+    "3.坚决",
+    "4.隐匿",
+    "5.机动",
+    "6.强健",
+    "7.神射手",
+    "8.攻城战专家"
+   ],
+   "rule_ref": "战团战术"
+  },
+  {
+   "id": "chapter_secondary",
+   "label": "次要战团战术",
+   "options": [
+    "1.猛攻",
+    "2.决斗家",
+    "3.坚决",
+    "4.隐匿",
+    "5.机动",
+    "6.强健",
+    "7.神射手",
+    "8.攻城战专家"
+   ],
+   "rule_ref": "战团战术"
+  },
+  {
+   "id": "chapter_sergeant",
+   "label": "士官额外战团战术",
+   "options": [
+    "1.猛攻",
+    "2.决斗家",
+    "3.坚决",
+    "4.隐匿",
+    "5.机动",
+    "6.强健",
+    "7.神射手",
+    "8.攻城战专家"
+   ],
+   "rule_ref": "战团战术",
+   "show_if_leader_ability": "战团老兵"
+  }
+ ],
  "operatives": [
   {
    "name": "星际战士连长",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "突击仲裁者军士",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "选项1",
@@ -50,6 +98,7 @@
     {
      "label": "替代配置",
      "mode": "pick_one",
+     "exclusive": true,
      "choices": [
       [
        "突击仲裁者军士，等离子手枪+链锯剑"
@@ -61,7 +110,7 @@
   {
    "name": "仲裁者军士",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "选项1",
@@ -104,31 +153,31 @@
   {
    "name": "突击仲裁者掷弹兵",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "突击仲裁者战士",
    "role": "trooper",
-   "unique": true,
+   "max": 5,
    "groups": []
   },
   {
    "name": "歼灭者狙击手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "重装仲裁者炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "仲裁者炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -150,7 +199,7 @@
   {
    "name": "仲裁者战士",
    "role": "trooper",
-   "unique": true,
+   "max": 5,
    "groups": [
     {
      "label": "替代配置",

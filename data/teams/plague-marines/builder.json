@@ -1,5 +1,5 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 5,
@@ -9,43 +9,43 @@
   {
    "name": "瘟疫战士勇士",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "恶瘟投放者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "瘟疫战士掷弹兵",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "瘟疫战士斗士",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "瘟疫战士重炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "瘟疫战士持徽手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "瘟疫战士士兵",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   }
  ],

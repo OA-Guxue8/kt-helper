@@ -1,5 +1,5 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 5,
@@ -9,7 +9,7 @@
   {
    "name": "午夜领主卓见者",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -34,13 +34,13 @@
   {
    "name": "午夜领主布恐者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "午夜领主炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -62,7 +62,7 @@
   {
    "name": "午夜领主重炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -81,25 +81,25 @@
   {
    "name": "午夜领主啸叫者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "午夜领主窃皮者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "午夜领主腹语师",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "午夜领主战士",
    "role": "trooper",
-   "unique": true,
+   "max": 5,
    "groups": [
     {
      "label": "替代配置",

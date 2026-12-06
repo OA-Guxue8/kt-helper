@@ -15,6 +15,8 @@ TEAMS = os.path.join(ROOT, "data", "teams")
 
 REQUIRED_SECTIONS = ["rules", "equipment", "strategic", "firefight", "operatives", "record"]
 BLOCK_KINDS = {"h2", "h3", "p", "li", "note", "faq", "update", "warn", "ref", "img"}
+# v1 已迁移到 v2（unique -> max）；/1 保留兼容，v2 专项校验见 test_builder_v2_contract。
+BUILDER_SCHEMAS = {"kt-zh-builder/1", "kt-zh-builder/2"}
 
 failures = []
 
@@ -66,7 +68,7 @@ def test_builder_json_structure():
             failures.append(f"{slug}: 缺少 builder.json")
             continue
         b = json.load(open(path, encoding="utf-8"))
-        check(b.get("schema") == "kt-zh-builder/1", f"{slug}: builder schema 错误")
+        check(b.get("schema") in BUILDER_SCHEMAS, f"{slug}: builder schema 错误（{b.get('schema')}）")
         comp = b.get("composition", {})
         check(1 <= comp.get("leaders", 0) <= 2, f"{slug}: composition.leaders 异常")
         check(3 <= comp.get("troopers", 0) <= 12, f"{slug}: composition.troopers 异常")
@@ -82,6 +84,122 @@ def test_builder_json_structure():
             for g in o.get("groups", []):
                 check(g.get("mode") in ("pick_one", "fixed"), f"{slug}: {o['name']} group mode 无效")
                 check(g.get("choices"), f"{slug}: {o['name']} group 无 choices")
+
+
+def _rules_heading_texts(team: dict) -> set:
+    """阵营规则里所有 h2/h3 标题原文（faction_choices 选项必须逐字相等）。"""
+    return {b.get("text", "") for b in team["sections"]["rules"].get("blocks", [])
+            if isinstance(b, dict) and b.get("k") in ("h2", "h3") and b.get("text")}
+
+
+def _rules_full_text(team: dict) -> str:
+    """阵营规则全部文字（含标题），用于回溯 rule_ref / operative_choices 选项。"""
+    return "".join(b.get("text", "") for b in team["sections"]["rules"].get("blocks", [])
+                   if isinstance(b, dict) and b.get("text"))
+
+
+def _operative_ability_names(team: dict) -> set:
+    """本队特工能力名（用 tools/operative_abilities 的同一套识别规则）。"""
+    tools_dir = os.path.join(ROOT, "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from operative_abilities import ability_heading, split_ability_blocks
+    names = set()
+    for op in team["sections"]["operatives"].get("items", []):
+        for block in split_ability_blocks(op.get("blocks", [])):
+            heading = ability_heading(block)
+            if heading:
+                names.add(heading[0])
+    return names
+
+
+def test_builder_v2_contract():
+    """builder v2：max 正整数、faction_choices / operative_choices 可回溯 team.json。"""
+    for slug in sorted(os.listdir(TEAMS)):
+        if slug.startswith("_") or not os.path.isdir(os.path.join(TEAMS, slug)):
+            continue
+        path = os.path.join(TEAMS, slug, "builder.json")
+        if not os.path.isfile(path):
+            continue
+        b = json.load(open(path, encoding="utf-8"))
+        if b.get("schema") != "kt-zh-builder/2":
+            continue
+        team = json.load(open(os.path.join(TEAMS, slug, "team.json"), encoding="utf-8"))
+        headings = _rules_heading_texts(team)
+        rules_text = _rules_full_text(team)
+        op_names = {o["name"] for o in team["sections"]["operatives"].get("items", [])}
+        ability_names = _operative_ability_names(team)
+
+        # max：v2 必填正整数；1 = 唯一（unique 字段已删除）
+        for op in b.get("operatives", []):
+            name = op.get("name")
+            check("unique" not in op, f"{slug}: v2 特工 {name} 仍带 unique（应改用 max）")
+            mx = op.get("max")
+            check(isinstance(mx, int) and not isinstance(mx, bool) and mx >= 1,
+                  f"{slug}: 特工 {name} 的 max 必须是正整数（当前 {mx!r}）")
+            if "option_distinct" in op:
+                check(isinstance(op["option_distinct"], bool),
+                      f"{slug}: 特工 {name} 的 option_distinct 必须是 bool")
+            for g in op.get("groups", []):
+                if "exclusive" in g:
+                    check(isinstance(g["exclusive"], bool),
+                          f"{slug}: 特工 {name} 分组 {g.get('label')} 的 exclusive 必须是 bool")
+
+        # faction_choices：options 逐字等于阵营规则 h2/h3 标题；rule_ref 可回溯
+        factions = b.get("faction_choices")
+        if factions is not None:
+            check(isinstance(factions, list) and bool(factions),
+                  f"{slug}: faction_choices 必须是非空数组")
+            for choice in factions if isinstance(factions, list) else []:
+                cid = choice.get("id")
+                check(bool(cid) and bool(choice.get("label")),
+                      f"{slug}: faction_choices 项缺 id/label")
+                options = choice.get("options")
+                check(isinstance(options, list) and bool(options),
+                      f"{slug}: faction_choices[{cid}] 的 options 必须是非空数组")
+                for opt in options if isinstance(options, list) else []:
+                    check(isinstance(opt, str) and opt in headings,
+                          f"{slug}: faction_choices[{cid}] 选项 {opt!r} 不是阵营规则 h2/h3 标题原文")
+                ref = choice.get("rule_ref")
+                check(isinstance(ref, str) and ref in rules_text,
+                      f"{slug}: faction_choices[{cid}] 的 rule_ref {ref!r} 不在阵营规则标题/正文")
+                show = choice.get("show_if_leader_ability")
+                if show is not None:
+                    check(isinstance(show, str) and show in ability_names,
+                          f"{slug}: faction_choices[{cid}] 的 show_if_leader_ability {show!r} 不是本队特工能力名")
+
+        # operative_choices：options/rule_ref 在阵营规则正文；exclude 是 options 子集
+        choices = b.get("operative_choices")
+        if choices is not None:
+            check(isinstance(choices, list) and bool(choices),
+                  f"{slug}: operative_choices 必须是非空数组")
+            for choice in choices if isinstance(choices, list) else []:
+                cid = choice.get("id")
+                check(bool(cid) and bool(choice.get("label")),
+                      f"{slug}: operative_choices 项缺 id/label")
+                options = choice.get("options")
+                check(isinstance(options, list) and bool(options),
+                      f"{slug}: operative_choices[{cid}] 的 options 必须是非空数组")
+                options = options if isinstance(options, list) else []
+                for opt in options:
+                    check(isinstance(opt, str) and opt in rules_text,
+                          f"{slug}: operative_choices[{cid}] 选项 {opt!r} 不在阵营规则正文")
+                check(isinstance(choice.get("required"), bool),
+                      f"{slug}: operative_choices[{cid}] 的 required 必须是 bool")
+                ref = choice.get("rule_ref")
+                check(isinstance(ref, str) and ref in rules_text,
+                      f"{slug}: operative_choices[{cid}] 的 rule_ref {ref!r} 不在阵营规则正文")
+                exclude = choice.get("exclude")
+                if exclude is not None:
+                    check(isinstance(exclude, dict), f"{slug}: operative_choices[{cid}] 的 exclude 必须是对象")
+                    for op_name, values in (exclude if isinstance(exclude, dict) else {}).items():
+                        check(op_name in op_names,
+                              f"{slug}: operative_choices[{cid}] exclude 的键 {op_name!r} 不是本队特工名")
+                        check(isinstance(values, list),
+                              f"{slug}: operative_choices[{cid}] exclude[{op_name!r}] 必须是数组")
+                        for value in values if isinstance(values, list) else []:
+                            check(value in options,
+                                  f"{slug}: operative_choices[{cid}] exclude[{op_name!r}] 的值 {value!r} 不是 options 子集")
 
 
 def test_glossary_core():

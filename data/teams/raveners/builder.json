@@ -1,5 +1,5 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 4,
@@ -9,37 +9,37 @@
   {
    "name": "蛇虫王虫",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "蛇虫毒爪",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "蛇虫颤镰",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "蛇虫喷毒",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "蛇虫破袭",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "蛇虫武士",
    "role": "trooper",
-   "unique": true,
+   "max": 4,
    "groups": []
   }
  ],

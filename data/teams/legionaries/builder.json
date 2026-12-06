@@ -1,15 +1,35 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 5,
   "note": "1 名领袖（野心勇士 / 神选者 二选一）+ 5 名从下方列表中选择的军团·特工（战士可重复，用来补满）"
  },
+ "operative_choices": [
+  {
+   "id": "chaos_mark",
+   "label": "混沌印记",
+   "options": [
+    "恐虐",
+    "纳垢",
+    "色孽",
+    "奸奇",
+    "无分"
+   ],
+   "required": true,
+   "rule_ref": "混沌印记",
+   "exclude": {
+    "军团邪火使徒": [
+     "恐虐"
+    ]
+   }
+  }
+ ],
  "operatives": [
   {
    "name": "军团野心勇士",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "选项1",
@@ -46,7 +66,7 @@
   {
    "name": "军团神选者",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -65,25 +85,25 @@
   {
    "name": "军团受选者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "军团邪火使徒",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "军团屠夫",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "军团炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -105,7 +125,7 @@
   {
    "name": "军团重炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -127,7 +147,7 @@
   {
    "name": "军团持徽手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -146,13 +166,13 @@
   {
    "name": "军团赦罪之爪",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "军团战士",
    "role": "trooper",
-   "unique": true,
+   "max": 5,
    "groups": [
     {
      "label": "替代配置",

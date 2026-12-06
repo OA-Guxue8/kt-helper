@@ -1,5 +1,5 @@
 {
- "schema": "kt-zh-builder/1",
+ "schema": "kt-zh-builder/2",
  "composition": {
   "leaders": 1,
   "troopers": 10,
@@ -9,7 +9,7 @@
   {
    "name": "裁决官督法者",
    "role": "leader",
-   "unique": true,
+   "max": 1,
    "groups": [
     {
      "label": "替代配置",
@@ -28,19 +28,20 @@
   {
    "name": "裁决官惩戒者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官外科医生",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官炮手",
    "role": "trooper",
-   "unique": true,
+   "max": 2,
+   "option_distinct": true,
    "groups": [
     {
      "label": "替代配置",
@@ -62,49 +63,49 @@
   {
    "name": "裁决官束犬大师",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "R-VR 赛博獒犬",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官定迹者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官神枪手",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官启示者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   },
   {
    "name": "裁决官冲覆者",
    "role": "trooper",
-   "unique": true,
+   "max": 4,
    "groups": []
   },
   {
    "name": "裁决官警戒者",
    "role": "trooper",
-   "unique": true,
+   "max": 10,
    "groups": []
   },
   {
    "name": "裁决官辨音者",
    "role": "trooper",
-   "unique": true,
+   "max": 1,
    "groups": []
   }
  ],
