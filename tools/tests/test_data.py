@@ -240,6 +240,27 @@ def test_weapon_text_chinese_coverage():
                 check(rule and (re.search(r'[一-龥]', rule) or rule.strip() in ('-', '—', '–')), f"{location} 缺中文武器规则")
 
 
+def test_faq_not_left_in_record():
+    """新版 PDF 文末 FAQ 必须拆进阵营规则（可渲染），不能只留在 record 表里。"""
+    for slug in sorted(os.listdir(TEAMS)):
+        if slug.startswith("_"):
+            continue
+        path = os.path.join(TEAMS, slug, "team.json")
+        if not os.path.isfile(path):
+            continue
+        d = json.load(open(path, encoding="utf-8"))
+        if d.get("schema") != "kt-zh-team/1":
+            continue
+        record = d["sections"].get("record") or {}
+        in_record = [row.get("text", "") for table in record.get("tables", [])
+                     for row in table.get("rows", []) if row.get("text", "") == "FAQ 与勘误汇总"]
+        check(not in_record, f"{slug}: FAQ 与勘误汇总仍留在不可渲染的 record 表里")
+        rules = d["sections"]["rules"].get("blocks", [])
+        if any("FAQ 与勘误汇总" in (b.get("text") or "") for b in rules):
+            check(any(b.get("k") == "h2" and b.get("text") == "FAQ 与勘误汇总" for b in rules),
+                  f"{slug}: 阵营规则里有 FAQ 文字但缺少 h2 标题")
+
+
 def test_index_consistency():
     idx_path = os.path.join(TEAMS, "index.json")
     idx = json.load(open(idx_path, encoding="utf-8"))

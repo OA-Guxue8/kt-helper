@@ -101,6 +101,7 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 - 打印发虚：打印必须强制浅色（深色主题变量会把打印变成浅底浅字）。
 - 打印跨页：卡片/图/表格/ref 组 `break-inside: avoid`。
 - 编队选项对不上：builder 的选项/装备必须来自记录表逐字行；阵营规则选择（战团战术/混沌印记）的选项必须来自阵营规则标题/正文，构建会校验。
+- 新版 PDF 的「FAQ 与勘误汇总」在文末：`extract_zh.py` 已把它从记录表拆到 `sections.rules.blocks` 末尾（页面可读、打印可读）；如果新队看不到 FAQ，检查 `split_faq_from_record` 的触发标题是否仍是「FAQ 与勘误汇总」。
 - 折叠交互回归：改 build.py / site.js / site.css 后，必须过手机 390 与桌面 1440 截图，检查板块折叠、特工切换条、编队示例。
 - **换版式兜底**：`extract_zh.py --force-fallback` 可生成演示；页面应有提示条、按页渲染、不丢字。
 

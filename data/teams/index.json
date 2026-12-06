@@ -2,12 +2,12 @@
  {
   "slug": "angels-of-death",
   "name_zh": "死亡天使",
-  "name_en": "ANGEL OF DEATH",
-  "version": "v11.2",
+  "name_en": "ANGELS OF DEATH",
+  "version": "v11.3",
   "subtitle": "星际战士打击小队",
-  "file": "死亡天使 官中修订版 v11.2.pdf",
-  "pages": 14,
-  "chars": 8152,
+  "file": "死亡天使 官中修订版 v11.3（FAQ汇总+校对）.pdf",
+  "pages": 15,
+  "chars": 8626,
   "cards": 9
  },
  {
@@ -47,22 +47,22 @@
   "slug": "plague-marines",
   "name_zh": "瘟疫战士",
   "name_en": "PLAGUE MARINE",
-  "version": "v11.5",
+  "version": "v11.6",
   "subtitle": "死亡守卫受选战士",
-  "file": "瘟疫战士 官中修订版 v11.5.pdf",
-  "pages": 12,
-  "chars": 6695,
+  "file": "瘟疫战士 官中修订版 v11.6.pdf",
+  "pages": 13,
+  "chars": 7097,
   "cards": 7
  },
  {
   "slug": "raveners",
   "name_zh": "蛇虫",
   "name_en": "RAVENERS",
-  "version": "v11.2",
+  "version": "v11.3",
   "subtitle": "隧道中的隐秘袭者",
-  "file": "蛇虫 官中修订版 v11.2.pdf",
-  "pages": 11,
-  "chars": 5850,
+  "file": "蛇虫 官中修订版 v11.3.pdf",
+  "pages": 12,
+  "chars": 6623,
   "cards": 6
  }
 ]

@@ -743,6 +743,48 @@ def build_record(items: list[dict], body: float, sink: AssetSink) -> dict:
     return {"title": title, "tables": tables}
 
 
+def split_faq_from_record(record: dict) -> tuple[dict, list[dict]]:
+    """新版 PDF 把 FAQ/勘误移到文末，抽取时会被并入记录表；这里拆成阵营规则附录。
+
+    返回 (record_without_faq, faq_blocks)。页面不渲染记录表，但 FAQ 是正文的一部分，
+    必须放到可渲染的板块里（逐字，不增删）。旧版 PDF 没有这个表时原样返回。
+    """
+    faq_tables = []
+    keep = []
+    for table in record.get("tables") or []:
+        rows = table.get("rows") or []
+        if any((r.get("text") or "").strip() == "FAQ 与勘误汇总" for r in rows):
+            faq_tables.append(table)
+        else:
+            keep.append(table)
+    if not faq_tables:
+        return record, []
+    blocks: list[dict] = []
+    for table in faq_tables:
+        page = table.get("page")
+        for row in table.get("rows") or []:
+            if row.get("k") != "row":
+                continue
+            text = (row.get("text") or "").strip()
+            if not text:
+                continue
+            if text == "FAQ 与勘误汇总":
+                if not blocks:
+                    blocks.append({"k": "h2", "text": text, "page": page})
+                continue
+            kind = "p"
+            if text == "校注":
+                kind = "h3"
+            elif text.startswith("校注"):
+                kind = "note"
+            elif len(text) <= 44 and not text.endswith("。") and any(
+                    key in text for key in ("勘误", "更新", "问答", "FAQ")):
+                kind = "h3"
+            blocks.append({"k": kind, "text": text, "page": page})
+    record["tables"] = keep
+    return record, blocks
+
+
 # ───────────────────────── 队伍抽取 ─────────────────────────
 
 def guess_meta(items: list[dict], body: float) -> dict:
@@ -1310,6 +1352,9 @@ def extract_team(pdf_path: str, cfg: dict) -> dict:
     operatives, stray = build_operatives(op_items, doc, assets_dir, sink, body)
 
     record = build_record(record_items, body, sink)
+    record, faq_blocks = split_faq_from_record(record)
+    if faq_blocks:
+        rules_blocks.extend(faq_blocks)
     refine_operative_names(operatives, record, assets_dir)
 
     eq_intro, eq_items_split = split_titled(equip_blocks)

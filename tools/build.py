@@ -922,10 +922,19 @@ def split_rule_groups(blocks):
     merged = []
     pending = []
     for group in groups:
+        heads = group["heads"]
         if not group["body"]:
-            pending.extend(group["heads"])
+            # 空标题：同级才并入下一组当 eyebrow（如军团「恐虐」+「狂怒攻势」）；
+            # 跨级（如 FAQ 的 h2 + 勘误 h3）单独成组，当分节标题用。
+            if pending and pending[-1].get("k") != heads[0].get("k"):
+                merged.append({"heads": pending, "body": []})
+                pending = []
+            pending.extend(heads)
             continue
-        merged.append({"heads": pending + group["heads"], "body": group["body"]})
+        if pending and pending[-1].get("k") != heads[0].get("k"):
+            merged.append({"heads": pending, "body": []})
+            pending = []
+        merged.append({"heads": pending + heads, "body": group["body"]})
         pending = []
     if pending:
         merged.append({"heads": pending, "body": []})
