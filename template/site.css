@@ -83,6 +83,8 @@
   --ref-red:#e88374;
   --shadow:0 12px 36px rgba(0,0,0,.32);
   --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+  /* 深色主题：特工卡头深色背景（使用深色变量） */
+  --op-head-gradient:linear-gradient(118deg,#0e0d0b 0%,#181610 68%,#22170c 100%);
 }
 /* 深色（跟随系统） */
 @media (prefers-color-scheme: dark){
@@ -120,7 +122,13 @@
     --ref-red:#e88374;
     --shadow:0 12px 36px rgba(0,0,0,.32);
     --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+    /* 深色主题：特工卡头深色背景（使用深色变量） */
+    --op-head-gradient:linear-gradient(118deg,#0e0d0b 0%,#181610 68%,#22170c 100%);
   }
+}
+/* 默认浅色主题：特工卡头深色背景 */
+:root{
+  --op-head-gradient:linear-gradient(118deg,#08070a 0%,#191309 68%,#22170c 100%);
 }
 
 /* 字号：由 JS 写入 CSS 变量 --ts，默认 16px */
@@ -151,6 +159,23 @@ button{font-family:inherit}
 .skip:focus{top:8px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 ::selection{background:var(--accent);color:#fff}
+
+/* ---------- 页面加载进度反馈 ---------- */
+.page-loader{
+  position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1.5rem;transition:opacity .4s ease;
+  color:var(--ink)}
+.page-loader.hidden{opacity:0;pointer-events:none}
+.loader-spinner{
+  width:48px;height:48px;border-radius:50%;border:4px solid var(--line-2);
+  border-top-color:var(--accent);animation:spin 1s linear infinite;
+  display:inline-flex;align-items:center;justify-content-center}
+.loader-spinner::after{
+  content:"";width:24px;height:24px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-size:1rem;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
+.loader-subtext{font-size:.82rem;color:var(--ink-3)}
 
 /* ---------- 顶部大标题（hero） ---------- */
 .mast{
@@ -207,7 +232,7 @@ input[type=range].font-slider::-moz-range-thumb{width:.95rem;height:.95rem;borde
 
 
 /* ---------- 板块导航（契约 §1：.nav-row + .nav-fold） ---------- */
-.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm)}
 .nav-row{display:flex;align-items:center;gap:.5rem;min-width:0}
 .nav-in{display:flex;scroll-snap-type:x proximity;gap:.25rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:.35rem 0;min-width:0;flex:1 1 auto}
 .nav-in::-webkit-scrollbar{display:none}
@@ -492,7 +517,7 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
   border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
 
 /* —— 卡头：收起时就是一张深色数据卡摘要 —— */
-.op-head{color:var(--head-ink);background:linear-gradient(118deg,#08070a 0%,#191309 68%,#22170c 100%);
+.op-head{color:var(--head-ink);background:var(--op-head-gradient);
   border-bottom:1px solid rgba(255,255,255,.09)}
 .op-head:not(:has(> .op-head-main)){display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .7rem;
   padding:1.05rem 1.35rem .95rem;min-height:76px}

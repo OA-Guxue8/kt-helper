@@ -13,6 +13,12 @@
 </style>
 </head>
 <body data-page="index">
+<!-- 页面加载进度反馈 -->
+<div id="page-loader" class="page-loader">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">加载中...</div>
+  <div class="loader-subtext">正在加载全部队伍...</div>
+</div>
 <a class="skip" href="#main">跳到正文</a>
 {{HEADER}}
 <main id="main" class="wrap">
