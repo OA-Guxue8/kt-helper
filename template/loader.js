@@ -58,6 +58,8 @@
     var lastStage = "";
     var lastWait = "";
     var retryShown = false;
+    var speedMarks = [];   // 最近几次里程碑 {t, bytes}，用来估算真实网速
+    var etaSmooth = 0;
 
     function hide() {
       if (hidden) return;
@@ -93,15 +95,32 @@
       if (subEl) subEl.textContent = txt;
     }
 
-    function etaText(elapsed) {
-      if (!gzBytes || elapsed < 2 || seen < 1 || parsed) return "";
-      var doneBytes = gzBytes * (pcts[Math.min(seen, pcts.length) - 1] / 1000);
-      if (doneBytes < gzBytes * 0.08) return "";
-      var speed = doneBytes / elapsed;
+    function speedPerSec() {
+      if (speedMarks.length < 2 || !gzBytes) return 0;
+      var last = speedMarks[speedMarks.length - 1];
+      var ref = speedMarks[0];
+      // 取最近约 6 秒的里程碑估速，避免累积平均把网速变化抹平
+      for (var i = 0; i < speedMarks.length - 1; i++) {
+        if (last.t - speedMarks[i].t <= 6000 && last.bytes > speedMarks[i].bytes) {
+          ref = speedMarks[i];
+          break;
+        }
+      }
+      var dt = (last.t - ref.t) / 1000;
+      if (dt < 0.5 || last.bytes <= ref.bytes) return 0;
+      return (last.bytes - ref.bytes) / dt;
+    }
+
+    function etaText() {
+      if (!gzBytes || parsed || speedMarks.length < 2) return "";
+      var doneBytes = speedMarks[speedMarks.length - 1].bytes;
+      if (doneBytes < gzBytes * 0.05) return "";
+      var speed = speedPerSec();
       if (!(speed > 0)) return "";
       var left = (gzBytes - doneBytes) / speed;
       if (!isFinite(left) || left <= 0) return "";
-      var s = Math.ceil(left);
+      etaSmooth = etaSmooth ? etaSmooth * 0.45 + left * 0.55 : left;
+      var s = Math.ceil(etaSmooth);
       if (s > 180) return "";
       return s >= 2 ? "预计还需约 " + s + " 秒" : "即将完成";
     }
@@ -119,6 +138,10 @@
           seen = seenNow;
           milestoneAt = t;
           lastProgressAt = t;
+          if (gzBytes) {
+            speedMarks.push({ t: t, bytes: gzBytes * (pcts[seen - 1] / 1000) });
+            while (speedMarks.length > 12) speedMarks.shift();
+          }
         }
       }
 
@@ -174,19 +197,23 @@
       } else if (sizeTxt) setSub("本页约 " + sizeTxt);
 
       var stall = (t - lastProgressAt) / 1000;
+      var slow = elapsed >= 10 || stall >= 8;
       var waitTxt = "";
-      if (stall >= 20 && !parsed) waitTxt = "已等待 " + Math.floor(elapsed) + " 秒 · 加载似乎停滞，请检查网络";
-      else if (elapsed >= 10 || stall >= 8) waitTxt = "已等待 " + Math.floor(elapsed) + " 秒 · 网络较慢，仍在继续加载";
-      else if (elapsed >= 2) {
-        var eta = etaText(elapsed);
-        waitTxt = "已等待 " + Math.floor(elapsed) + " 秒" + (eta ? " · " + eta : "");
+      if (stall >= 20 && !parsed) {
+        waitTxt = "已等待 " + Math.floor(elapsed) + " 秒 · 加载似乎停滞，请检查网络";
+      } else if (elapsed >= 2) {
+        var eta = etaText();
+        var bits = ["已等待 " + Math.floor(elapsed) + " 秒"];
+        if (slow) bits.push("网络较慢");
+        if (eta) bits.push(eta);
+        waitTxt = bits.join(" · ");
       }
       if (waitTxt !== lastWait) {
         lastWait = waitTxt;
         if (waitEl) {
           waitEl.textContent = waitTxt;
           waitEl.hidden = !waitTxt;
-          waitEl.className = "loader-wait" + ((elapsed >= 10 || stall >= 20) ? " slow" : "");
+          waitEl.className = "loader-wait" + ((slow || stall >= 20) ? " slow" : "");
         }
       }
 
