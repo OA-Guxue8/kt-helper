@@ -88,6 +88,8 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 
 ## 5. 新增一队
 
+> 只是试做/预览一支陌生 PDF 不必登记，直接按 `docs/10` §6.6 单队命令走；登记进 `site-teams.json` 是「发布整站范围」的意思。
+
 1. PDF 放 `zh_team_dir`，在 `config/site-teams.json` 加一行；
 2. 在 `config/art-map.json` 补该队英文 PDF 名 + 特工名→全身图 slug（可先跑 `extract_art.py` 看抽取报告）；
 3. `python tools/make_site.py --team <文件名片段>`（只筛选中文抽取，后续步骤仍需全量输入）；

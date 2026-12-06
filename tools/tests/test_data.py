@@ -18,6 +18,20 @@ BLOCK_KINDS = {"h2", "h3", "p", "li", "note", "faq", "update", "warn", "ref", "i
 # v1 已迁移到 v2（unique -> max）；/1 保留兼容，v2 专项校验见 test_builder_v2_contract。
 BUILDER_SCHEMAS = {"kt-zh-builder/1", "kt-zh-builder/2"}
 
+
+def _registered_slugs():
+    """config/site-teams.json 登记的发布范围；未登记的试做队伍不强制 builder。"""
+    path = os.path.join(ROOT, "config", "site-teams.json")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return set()
+    return {str(t["slug"]) for t in data.get("teams", []) if t.get("slug")}
+
+
+REGISTERED_SLUGS = _registered_slugs()
+
 failures = []
 
 
@@ -26,13 +40,24 @@ def check(cond, msg):
         failures.append(msg)
 
 
+def _schema(slug):
+    path = os.path.join(TEAMS, slug, "team.json")
+    try:
+        return json.load(open(path, encoding="utf-8")).get("schema") or ""
+    except (OSError, ValueError):
+        return ""
+
+
+def team_slugs():
+    """按六板块数据契约检查的队伍：跳过 _ 演示目录与 kt-zh-team-fallback/1 按页兜底数据。"""
+    return [s for s in sorted(os.listdir(TEAMS))
+            if not s.startswith("_") and os.path.isdir(os.path.join(TEAMS, s))
+            and _schema(s) == "kt-zh-team/1"]
+
+
 def test_team_json_structure():
-    for slug in sorted(os.listdir(TEAMS)):
-        if slug.startswith("_"):
-            continue
+    for slug in team_slugs():
         path = os.path.join(TEAMS, slug, "team.json")
-        if not os.path.isfile(path):
-            continue
         d = json.load(open(path, encoding="utf-8"))
         check(d.get("schema") == "kt-zh-team/1", f"{slug}: schema 不是 kt-zh-team/1")
         for key in ("meta", "source", "overview", "sections", "audit"):
@@ -60,12 +85,11 @@ def test_team_json_structure():
 
 
 def test_builder_json_structure():
-    for slug in sorted(os.listdir(TEAMS)):
-        if slug.startswith("_") or not os.path.isdir(os.path.join(TEAMS, slug)):
-            continue
+    for slug in team_slugs():
         path = os.path.join(TEAMS, slug, "builder.json")
         if not os.path.isfile(path):
-            failures.append(f"{slug}: 缺少 builder.json")
+            if slug in REGISTERED_SLUGS:
+                failures.append(f"{slug}: 缺少 builder.json")
             continue
         b = json.load(open(path, encoding="utf-8"))
         check(b.get("schema") in BUILDER_SCHEMAS, f"{slug}: builder schema 错误（{b.get('schema')}）")
@@ -115,9 +139,7 @@ def _operative_ability_names(team: dict) -> set:
 
 def test_builder_v2_contract():
     """builder v2：max 正整数、faction_choices / operative_choices 可回溯 team.json。"""
-    for slug in sorted(os.listdir(TEAMS)):
-        if slug.startswith("_") or not os.path.isdir(os.path.join(TEAMS, slug)):
-            continue
+    for slug in team_slugs():
         path = os.path.join(TEAMS, slug, "builder.json")
         if not os.path.isfile(path):
             continue

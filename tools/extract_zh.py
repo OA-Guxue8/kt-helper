@@ -1543,8 +1543,10 @@ def norm_text(text: str) -> str:
 def fallback_team(pdf: str, reason: object) -> dict:
     """版式识别失败时的兜底：按页保留全部文字与插图（不丢内容），页面标注“未识别版式”。
 
-    只做「按页顺序 + 图片按纵向位置插入」，不猜板块结构；文字与图片都进页面，
-    保证换任何汉化组的奇怪排版时，仍是一张样式统一、可折叠、可打印的美化阅读页。
+    只做「按页 + 文字保持 PDF 原始块顺序 + 图片按纵向位置插入」，不猜板块结构；
+    文字与图片都进页面，保证换任何汉化组的奇怪排版时，仍是一张样式统一、
+    可折叠、可打印的美化阅读页。注意：兜底不还原原版式的颜色/粗体/分栏语义，
+    只保证文字（逐字）与插图不丢；审计会逐页核对字符是否守恒。
     """
     import hashlib
     import pymupdf
@@ -1579,7 +1581,7 @@ def fallback_team(pdf: str, reason: object) -> dict:
     images = 0
     kept = 0
     for pno, page in enumerate(doc):
-        entries = []
+        text_entries = []   # 保持 PDF 的文本块顺序（不要整体按 y 重排，否则多栏会串栏）
         for b in page.get_text("blocks"):
             if b[6] != 0:
                 continue
@@ -1588,8 +1590,10 @@ def fallback_team(pdf: str, reason: object) -> dict:
                 continue
             text = t.replace("\n", "")
             total += len(text)
-            entries.append((b[1], 0, {"k": "p", "text": text, "runs": [], "page": pno + 1}))
+            text_entries.append((b[1], {"k": "p", "text": text, "runs": [], "page": pno + 1}))
+        blocks = [blk for _, blk in text_entries]
         seen: set[tuple] = set()
+        img_entries = []
         for info in page.get_image_info(xrefs=True):
             x0, y0, x1, y1 = [round(v, 1) for v in info["bbox"]]
             w, h = round(x1 - x0, 1), round(y1 - y0, 1)
@@ -1605,10 +1609,28 @@ def fallback_team(pdf: str, reason: object) -> dict:
             except Exception:
                 continue
             kept += 1
-            entries.append((y0, 1, {"k": "img", "role": "figure", "file": fn, "page": pno + 1,
-                                    "w": info["width"], "h": info["height"]}))
-        entries.sort(key=lambda e: (e[0], e[1]))
-        pages.append({"page": pno + 1, "blocks": [b for _, _, b in entries]})
+            img_entries.append((y0, {"k": "img", "role": "figure", "file": fn, "page": pno + 1,
+                                     "w": info["width"], "h": info["height"]}))
+        # 图片只影响自己的插入位置：文字保持原顺序，图片落在「第一段起点低于它顶部」的文字之前
+        for offset, (img_y, blk) in enumerate(sorted(img_entries, key=lambda e: e[0])):
+            pos = len(blocks)
+            for idx, (text_y, _) in enumerate(text_entries):
+                if text_y > img_y:
+                    pos = idx
+                    break
+            blocks.insert(min(pos + offset, len(blocks)), blk)
+        pages.append({"page": pno + 1, "blocks": blocks})
+    # 审计：逐页核对「PDF 原文 vs 兜底页文字」，兜底也不能丢字
+    problems = []
+    for pno in range(len(doc)):
+        original = normalize_for_audit(doc[pno].get_text("text"))
+        extracted = "".join(normalize_for_audit(b["text"])
+                            for b in pages[pno]["blocks"] if b["k"] == "p")
+        if Counter(original) != Counter(extracted):
+            diff = (Counter(original) - Counter(extracted)) + (Counter(extracted) - Counter(original))
+            problems.append({"page": pno + 1, "pdf_chars": len(original),
+                             "extracted_chars": len(extracted),
+                             "char_diff": {ch: n for ch, n in list(diff.items())[:12]}})
     sha = hashlib.sha256(open(pdf, "rb").read()).hexdigest()
     return {
         "schema": "kt-zh-team-fallback/1",
@@ -1619,7 +1641,7 @@ def fallback_team(pdf: str, reason: object) -> dict:
         "pages": pages,
         "audit": {"fallback": True, "reason": str(reason), "text_pages": len(doc),
                   "text_chars": total, "images_in_pdf": images, "images_kept": kept,
-                  "page_char_mismatch": []},
+                  "page_char_mismatch": problems},
     }
 
 
@@ -1656,11 +1678,14 @@ def main() -> None:
             raise SystemExit("config/site-teams.json 里有找不到的 PDF：" + "; ".join(missing))
     index = []
     errors = []
+    fallback_ok = 0
+    failed = 0
     force_fallback = "--force-fallback" in sys.argv
     for pdf in pdfs:
         print("…", os.path.basename(pdf), flush=True)
         if force_fallback:
             data = fallback_team(pdf, "forced by --force-fallback")
+            fallback_ok += 1
             errors.append({"file": os.path.basename(pdf), "error": "force-fallback（演示/测试）"})
         else:
             try:
@@ -1673,7 +1698,9 @@ def main() -> None:
                 print("   !! 版式识别失败，转按页兜底：", reason, flush=True)
                 try:
                     data = fallback_team(pdf, reason)
+                    fallback_ok += 1
                 except Exception as e2:
+                    failed += 1
                     print("   !! 兜底也失败：", repr(e2), flush=True)
                     continue
         if data.get("schema") == "kt-zh-team/1":
@@ -1717,7 +1744,10 @@ def main() -> None:
     if errors:
         with open(os.path.join(ROOT, "data", "extract-errors.json"), "w", encoding="utf-8") as f:
             json.dump(errors, f, ensure_ascii=False, indent=1)
-        print("!! 有失败队伍：", len(errors))
+        if fallback_ok:
+            print(f"!! 有 {fallback_ok} 支队伍没识别出六板块，已自动按页兜底（页面仍可构建阅读，顶部有提示）")
+        if failed:
+            print(f"!! 有 {failed} 支队伍连兜底也失败，请检查 PDF（见 data/extract-errors.json）")
 
 
 if __name__ == "__main__":

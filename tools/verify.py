@@ -516,6 +516,18 @@ def _parse_team_filters(argv: list[str]) -> list[str]:
 
 
 def main() -> None:
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(__doc__ or "")
+        print(
+            "用法：\n"
+            "  python tools/verify.py                      # 全量校验\n"
+            "  python tools/verify.py --quick              # 跳过与 PDF 的逐页重比对\n"
+            "  python tools/verify.py --quick --team 队名片段  # 只校验匹配的队伍（试做陌生 PDF 时用）\n"
+            "\n"
+            "说明：未在 config/site-teams.json 登记的队伍（试做/草稿）缺全身图、缺编队数据只算警告；\n"
+            "      按页兜底队伍只核对页面可构建与逐页字符守恒，不做六板块校验。\n"
+        )
+        return
     quick = "--quick" in sys.argv
     cfg = load_config()
     with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
@@ -556,7 +568,20 @@ def main() -> None:
                 errors.append(f"[{slug}] team.json 解析失败：{e}")
                 continue
             if data.get("schema") == "kt-zh-team-fallback/1":
-                warnings.append(f"[{slug}] 按页兜底队伍：跳过六板块数据校验（页面为按页美化版）")
+                audit = data.get("audit") or {}
+                mismatch = [m for m in (audit.get("page_char_mismatch") or []) if m]
+                if mismatch:
+                    errors.append(f"[{slug}] 按页兜底有 {len(mismatch)} 页字符不守恒（可能丢字，见 team.json audit）")
+                page_path = os.path.join(DIST, f"{slug}.html")
+                if os.path.isfile(page_path):
+                    page_html, _text = html_text(page_path)
+                    check_loader_feedback(page_html, f"{slug}.html")
+                    if "fallback-notice" not in page_html:
+                        errors.append(f"[站点] {slug}.html 缺少按页兜底提示条")
+                else:
+                    warnings.append(f"[{slug}] 页面还没构建（python tools/build.py {slug}）")
+                warnings.append(f"[{slug}] 按页兜底队伍：跳过六板块校验；逐页字符守恒 {audit.get('text_pages', 0)} 页"
+                                f"（文字 {audit.get('text_chars', 0)} / 图 {audit.get('images_kept', 0)}）")
             else:
                 verify_team(slug, cfg, quick)
     else:
