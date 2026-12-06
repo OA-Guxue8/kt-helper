@@ -23,7 +23,7 @@ DIST = os.path.join(ROOT, "dist", "site")
 
 BANNED = ["新手人话", "中译中", "以英文版为准", "英文优先", "GW 英文优先"]
 SECTION_KEYS = ["rules", "equipment", "strategic", "firefight", "operatives"]
-SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交战计谋", "特工", "编队"]
+SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交战计谋", "特工"]
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -166,6 +166,24 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
             for e in b.get("equipment", {}).get("faction", []):
                 if norm(e["name"]) not in rec_text and norm(e["name"]) not in allowed:
                     warnings.append(f"[{slug}] builder 装备名未在队 PDF 文字中找到：{e['name']}")
+            # 阵营规则选择：选项必须是该队阵营规则里的标题原文
+            rules_heads = {norm(b2.get("text", "")) for b2 in team["sections"].get("rules", {}).get("blocks", [])
+                           if b2.get("k") in ("h2", "h3")}
+            rules_text = norm("".join(b2.get("text", "") for b2 in team["sections"].get("rules", {}).get("blocks", [])))
+            for choice in b.get("faction_choices") or []:
+                for opt in choice.get("options") or []:
+                    if norm(opt) not in rules_heads:
+                        errors.append(f"[{slug}] builder 战团/规则选项不是阵营规则标题：{opt}")
+            for choice in b.get("operative_choices") or []:
+                for opt in choice.get("options") or []:
+                    if norm(opt) not in rules_heads and norm(opt) not in rules_text:
+                        warnings.append(f"[{slug}] builder 特工选项未在阵营规则中找到：{opt}")
+                for op_name, values in (choice.get("exclude") or {}).items():
+                    if op_name not in op_names:
+                        errors.append(f"[{slug}] builder exclude 的特工不在特工列表：{op_name}")
+                    for value in values:
+                        if norm(value) not in {norm(x) for x in (choice.get("options") or [])}:
+                            errors.append(f"[{slug}] builder exclude 值不在 options 内：{value}")
             if not b.get("operatives"):
                 errors.append(f"[{slug}] builder.json 没有特工")
         except Exception as e:
@@ -283,6 +301,18 @@ def verify_site() -> None:
         for title in SECTION_TITLES:
             if title not in text:
                 errors.append(f"[站点] {slug}.html 缺少板块文字「{title}」")
+        # 折叠阅读版：6 个板块头 + 编队工具并入概览；编队摘要仍在打印中输出
+        if 'id="builder"' not in html:
+            errors.append(f"[站点] {slug}.html 缺少编队工具（#builder）")
+        sec_count = len(re.findall(r'data-sec="sec-', html))
+        if sec_count != 6:
+            warnings.append(f"[站点] {slug}.html 板块数 {sec_count}（预期 6）")
+        if 'class="sec-toggle"' not in html:
+            warnings.append(f"[站点] {slug}.html 缺少板块折叠按钮")
+        if 'op-switch' not in html:
+            warnings.append(f"[站点] {slug}.html 缺少特工快速切换条")
+        if 'rule-group' not in html and "阵营规则" in text:
+            warnings.append(f"[站点] {slug}.html 阵营规则没有按标题分组")
         for word in BANNED:
             if word in text:
                 errors.append(f"[站点] {slug}.html 出现禁用话术「{word}」")
@@ -317,9 +347,9 @@ def verify_site() -> None:
                 warnings.append(f"[站点] {slug}: 模板没有 data-kind=ref 标记，无法自动核对 ref 数量")
         except Exception as e:
             warnings.append(f"[站点] {slug}: ref 检查跳过（{e}）")
-        # 编队板块必须存在；比赛记录表必须已移除
+        # 编队工具（并入概览编成）必须存在；比赛记录表必须已移除
         if "编队" not in text:
-            errors.append(f"[站点] {slug}.html 缺少「编队」板块")
+            errors.append(f"[站点] {slug}.html 缺少「编队」工具文字")
         if "比赛记录表" in text:
             errors.append(f"[站点] {slug}.html 仍出现「比赛记录表」（用户要求移除）")
         # 全身图 / 悬浮词条标记（模板约定 data-art / data-term；没有标记时只警告）

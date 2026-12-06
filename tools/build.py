@@ -59,10 +59,8 @@ SECTION_EN = {
     "strategic": "STRATEGIC PLOYS",
     "firefight": "FIREFIGHT PLOYS",
     "operatives": "OPERATIVES",
-    "builder": "KILL TEAM",
     "overview": "OVERVIEW",
 }
-BUILDER_LABEL = "编队"
 FALLBACK_SCHEMA = "kt-zh-team-fallback/1"
 
 # 图片预算 / 压缩档位（首档即满足"宽<=1100、质量<=82"；超预算时逐档降）
@@ -787,35 +785,74 @@ def count_ref_blocks(team: dict) -> int:
 
 
 def section_shell(sid: str, num: str, title: str, page: str, body: str,
-                  en: str = "", count: str = "") -> str:
+                  en: str = "", count: str = "", open_: bool = False) -> str:
     num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
     en_html = '<span class="sec-en">' + esc(en) + "</span>" if en else ""
     count_html = '<span class="sec-count">' + esc(count) + "</span>" if count else ""
+    body_id = sid + "-body"
+    cls = "sec" if open_ else "sec is-folded"
+    expanded = "true" if open_ else "false"
+    toggle_label = "收起" if open_ else "展开"
     return (
-        '<section class="sec" id="' + sid + '" data-sec="' + sid + '" data-title="' + esc_attr(title) + '">'
+        '<section class="' + cls + '" id="' + sid + '" data-sec="' + sid
+        + '" data-title="' + esc_attr(title) + '">'
         '<div class="sec-head">' + num_html
         + '<h2 id="hd-' + sid + '" data-search data-kind="板块">' + esc(title) + en_html + "</h2>"
         + count_html + page
+        + '<button class="sec-toggle" type="button" aria-expanded="' + expanded
+        + '" aria-controls="' + esc_attr(body_id) + '"><span class="sec-toggle-label">'
+        + toggle_label + "</span></button>"
         + "</div>"
-        + '<div class="sec-body">' + body + "</div></section>"
+        + '<div class="sec-body" id="' + esc_attr(body_id) + '">' + body + "</div></section>"
     )
 
 
-def render_overview(team: dict, r: Renderer) -> str:
+def nav_markup(nav_items, aria_label: str = "板块导航") -> str:
+    """吸顶导航：板块链接 + 展开/收起全部按钮。"""
+    links = "".join(
+        '<a href="#' + sid + '" data-target="' + sid + '"><span class="n">' + esc(num) + "</span>"
+        + esc(label) + "</a>" for sid, num, label in nav_items
+    )
+    fold = ('<button class="nav-fold" id="nav-fold" type="button" aria-label="展开全部板块"'
+            ' title="展开全部板块"><span class="nav-fold-ico" aria-hidden="true"></span>'
+            '<span class="nav-fold-label">展开</span></button>')
+    return ('<nav class="nav" id="nav" aria-label="' + esc_attr(aria_label) + '">'
+            '<div class="wrap nav-row"><div class="nav-in">' + links + "</div>" + fold + "</div></nav>")
+
+
+def render_overview(team: dict, r: Renderer, builder_html: str = "",
+                    composition: dict | None = None) -> str:
     ov = team.get("overview") or {}
     parts = []
     roster = ov.get("roster") if isinstance(ov.get("roster"), dict) else {}
-    if roster.get("blocks"):
+    hint = ""
+    if isinstance(composition, dict):
+        try:
+            leaders = int(composition.get("leaders") or 0)
+            troopers = int(composition.get("troopers") or 0)
+        except (TypeError, ValueError):
+            leaders = troopers = 0
+        bits = []
+        if leaders:
+            bits.append(str(leaders) + " 领袖")
+        if troopers:
+            bits.append(str(troopers) + " 队员")
+        hint = " · ".join(bits)
+    if roster.get("blocks") or builder_html:
         parts.append(
-            '<div class="panel ov-block"><div class="ov-card-head">'
+            '<div class="panel ov-block ov-roster"><div class="ov-card-head">'
             '<h3 id="ov-roster-title" data-search data-kind="概览">编成</h3>'
-            "</div>"
-            '<div class="blocks">' + r.render_blocks(roster.get("blocks"), "overview") + "</div></div>"
+            + ('<span class="ov-card-hint">' + esc(hint) + "</span>" if hint else "")
+            + "</div>"
+            + ('<div class="blocks roster-blocks">' + r.render_blocks(roster.get("blocks"), "overview") + "</div>"
+               if roster.get("blocks") else "")
+            + builder_html
+            + "</div>"
         )
     proto = ov.get("prototypes") if isinstance(ov.get("prototypes"), dict) else {}
     if proto.get("blocks"):
         parts.append(
-            '<div class="panel ov-block"><div class="ov-card-head">'
+            '<div class="panel ov-block ov-proto"><div class="ov-card-head">'
             '<h3 id="ov-prototypes-title" data-search data-kind="概览">原型</h3>'
             "</div>"
             '<div class="blocks">' + r.render_blocks(proto.get("blocks"), "overview") + "</div></div>"
@@ -823,7 +860,7 @@ def render_overview(team: dict, r: Renderer) -> str:
     cover = ov.get("cover") or []
     if cover:
         parts.append(
-            '<div class="panel ov-block"><details class="cover-fold" open>'
+            '<div class="panel ov-block ov-cover"><details class="cover-fold">'
             '<summary><h3 id="ov-cover-title" data-search data-kind="概览">版本与校对说明</h3>'
             '<span class="tag">封面原文</span></summary>'
             '<div class="blocks">' + r.render_blocks(cover, "overview") + "</div>"
@@ -841,6 +878,7 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
         name = it.get("name") or ""
         page = it.get("page")
         iid = "item-" + sid + "-" + str(i + 1)
+        body_id = iid + "-body"
         page_html = '<span class="item-page">p.' + esc(page) + "</span>" if page else ""
         name_html = ""
         if name:
@@ -848,12 +886,99 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
                          + esc(name) + "</h3>")
         parts.append('<article class="item card" id="' + iid + '">')
         parts.append('<header class="item-head"><span class="item-idx">' + f"{i + 1:02d}" + "</span>"
-                     + name_html + page_html + "</header>")
-        parts.append('<div class="blocks">' + r.render_item_blocks(it.get("blocks"), sid) + "</div>")
+                     + name_html + page_html
+                     + '<button class="fold-btn item-toggle" type="button" aria-expanded="true"'
+                     + ' aria-controls="' + esc_attr(body_id) + '" aria-label="收起条目">'
+                     + '<span class="fold-ico" aria-hidden="true"></span></button>'
+                     + "</header>")
+        parts.append('<div class="fold-body blocks" id="' + esc_attr(body_id) + '">'
+                     + r.render_item_blocks(it.get("blocks"), sid) + "</div>")
         parts.append("</article>")
     if not parts:
         return ""
     return '<div class="item-list">' + "\n".join(parts) + "</div>"
+
+
+def split_rule_groups(blocks):
+    """把阵营规则按 PDF 的 h2/h3 标题切成「规则卡」组。
+
+    标题后紧跟另一个标题（没有正文）时，前一个标题作为下一组的 eyebrow 标签
+    （例如军团「恐虐」+「狂怒攻势」）；末尾空标题单独成组。
+    返回 (intro, groups)，intro 是第一个标题之前的正文块。
+    """
+    intro = []
+    groups = []
+    current = None
+    for block in blocks or []:
+        if not isinstance(block, dict):
+            continue
+        if block.get("k") in ("h2", "h3"):
+            current = {"heads": [block], "body": []}
+            groups.append(current)
+        elif current is None:
+            intro.append(block)
+        else:
+            current["body"].append(block)
+    merged = []
+    pending = []
+    for group in groups:
+        if not group["body"]:
+            pending.extend(group["heads"])
+            continue
+        merged.append({"heads": pending + group["heads"], "body": group["body"]})
+        pending = []
+    if pending:
+        merged.append({"heads": pending, "body": []})
+    return intro, merged
+
+
+def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则") -> str:
+    """阵营规则：h2/h3 分组折叠（每张卡标题逐字来自 PDF）。"""
+    intro, groups = split_rule_groups(sec.get("blocks") or [])
+    parts = []
+    if intro:
+        parts.append('<div class="panel blocks rules-intro">' + r.render_blocks(intro, sid) + "</div>")
+    if groups:
+        cards = []
+        for gi, group in enumerate(groups):
+            heads = group["heads"]
+            body = group["body"]
+            gid = "rg-" + sid + "-" + str(gi)
+            body_id = gid + "-body"
+            names = []
+            head_parts = []
+            for hi, hb in enumerate(heads):
+                bid = r.bump(sid)
+                text = hb.get("text") or ""
+                names.append(text)
+                rendered = r.render_text(text, hb.get("runs"), sid)
+                if hi == len(heads) - 1:
+                    page = hb.get("page")
+                    tag = "h2" if hb.get("k") == "h2" else "h3"
+                    head_parts.append('<' + tag + ' class="rg-title" id="' + bid
+                                      + '" data-search data-kind="' + esc_attr(label) + '">'
+                                      + rendered + "</" + tag + ">")
+                    if page:
+                        head_parts.append('<span class="rg-page">p.' + esc(page) + "</span>")
+                else:
+                    head_parts.append('<span class="rg-eyebrow" id="' + bid
+                                      + '" data-search data-kind="' + esc_attr(label) + '">'
+                                      + rendered + "</span>")
+            card = ['<section class="rule-group' + ("" if body else " is-headless") + '" id="'
+                    + gid + '" data-rule-names="' + esc_attr("|".join(names)) + '">',
+                    '<div class="rule-group-head">' + "".join(head_parts)]
+            if body:
+                card.append('<button class="fold-btn rg-toggle" type="button" aria-expanded="true"'
+                            ' aria-controls="' + esc_attr(body_id) + '" aria-label="收起规则">'
+                            '<span class="fold-ico" aria-hidden="true"></span></button>')
+            card.append("</div>")
+            if body:
+                card.append('<div class="rule-group-body blocks" id="' + esc_attr(body_id) + '">'
+                            + r.render_blocks(body, sid) + "</div>")
+            card.append("</section>")
+            cards.append("".join(card))
+        parts.append('<div class="rule-groups">' + "".join(cards) + "</div>")
+    return "".join(parts)
 
 
 def render_weapon_card(r: Renderer, card: dict, profile: dict, source: str, labels: dict) -> str:
@@ -932,9 +1057,23 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
         parts.append('<div class="panel blocks intro-blocks">' + r.render_blocks(intro, sid) + "</div>")
     items = sec.get("items") or []
     if items:
-        links = [f'<a href="#op-{i}">{esc(op["name"])}</a>' for i, op in enumerate(items, 1)
-                 if isinstance(op, dict) and op.get("name")]
-        parts.append('<nav class="op-jumps" aria-label="跳到特工">' + ''.join(links) + '</nav>')
+        chips = []
+        for i, op in enumerate(items, 1):
+            if not isinstance(op, dict) or not op.get("name"):
+                continue
+            name = op["name"]
+            badge = {"leader": "领袖", "trooper": "队员"}.get((roles or {}).get(name), "")
+            chips.append('<button class="op-chip" type="button" data-op-target="op-' + str(i)
+                         + '" aria-current="false">'
+                         + ('<span class="op-chip-role">' + badge + "</span>" if badge else "")
+                         + esc(name) + "</button>")
+        parts.append('<nav class="op-switch" id="op-switch" aria-label="特工快速切换">'
+                     '<button class="op-switch-btn" id="op-prev" type="button" aria-label="上一名特工">'
+                     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>'
+                     '<div class="op-chips" id="op-chips">' + "".join(chips) + "</div>"
+                     '<button class="op-switch-btn" id="op-next" type="button" aria-label="下一名特工">'
+                     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>'
+                     "</nav>")
         parts.append('<div class="op-list">')
     profile_path = os.path.join(r.base_dir, "gw-weapons.json")
     profiles = load_json(profile_path) if os.path.isfile(profile_path) else {}
@@ -981,23 +1120,30 @@ def render_operatives(sec: dict, r: Renderer, sid: str, roles: dict | None = Non
         body_blocks, ref_blocks = r.split_trailing_refs(split_ability_blocks(blocks))
         role = (roles or {}).get(name)
         badge = {"leader": "领袖", "trooper": "队员"}.get(role, "")
-        parts.append('<article class="op card" id="' + oid + '"><header class="op-head">')
-        if badge:
-            parts.append('<span class="op-role">' + badge + '</span>')
-        parts.append(name_html)
-        if it.get("name_en"):
-            parts.append('<span class="op-en" lang="en">' + esc(it["name_en"]) + '</span>')
+        body_id = oid + "-body"
         stats = profile.get("stats", {})
         fields = (("apl", "APL"), ("move", "移动"), ("save", "豁免"), ("wounds", "耐伤"))
+        parts.append('<article class="op card is-folded" id="' + oid + '"><header class="op-head">')
+        parts.append('<div class="op-head-main" role="button" tabindex="0" aria-expanded="false"'
+                     ' aria-controls="' + esc_attr(body_id) + '">')
+        if badge:
+            parts.append('<span class="op-role">' + badge + "</span>")
+        parts.append(name_html)
+        if it.get("name_en"):
+            parts.append('<span class="op-en" lang="en">' + esc(it["name_en"]) + "</span>")
         if all(key in stats for key, _ in fields):
-            parts.append('<dl class="op-stats" aria-label="GW 英文卡属性">' + ''.join(
-                '<div><dt>' + label + '</dt><dd>' + esc(stats[key]) + '</dd></div>' for key, label in fields
-            ) + '</dl>')
+            parts.append('<dl class="op-stats" aria-label="GW 英文卡属性">' + "".join(
+                "<div><dt>" + label + "</dt><dd>" + esc(stats[key]) + "</dd></div>" for key, label in fields
+            ) + "</dl>")
+        parts.append('<span class="op-chevron" aria-hidden="true"></span>')
+        parts.append("</div></header>")
         ability_body = render_operative_abilities(body_blocks, r, sid)
-        parts.append('</header><div class="op-main' + (' has-art' if art_html else '') + '">')
-        parts.append('<div class="op-media">' + ''.join(media) + '</div>' + art_html + '</div>')
-        parts.append('<div class="op-body blocks">' + ability_body + '</div>')
-        parts.append(r.render_ref_group(ref_blocks, sid) + '</article>')
+        parts.append('<div class="op-fold-body" id="' + esc_attr(body_id) + '">')
+        parts.append('<div class="op-main' + (" has-art" if art_html else "") + '">')
+        parts.append('<div class="op-media">' + "".join(media) + "</div>" + art_html + "</div>")
+        parts.append('<div class="op-body blocks">' + ability_body + "</div>")
+        parts.append(r.render_ref_group(ref_blocks, sid))
+        parts.append("</div></article>")
     if items:
         parts.append("</div>")
     return "\n".join(parts)
@@ -1010,17 +1156,18 @@ def _choices_text(choice) -> str:
     return str(choice)
 
 
-def render_builder(builder: dict | None, slug: str) -> tuple[str, bool]:
-    """编队工具：选 1 领袖 + N 队员、武器装备选项组、勾选装备、复制摘要、localStorage 保存。
+def render_builder(builder: dict | None, slug: str,
+                   abilities: dict | None = None) -> tuple[str, bool]:
+    """编队工具 v2：数量上限/可重复、特工实例、阵营规则选项、每名特工选择、装备、摘要。
 
-    全部名字/选项来自 builder.json（原 PDF 里的名字）；本函数不写任何规则文字。
+    全部名字/选项来自 builder.json（PDF 记录表/规则标题逐字）；本函数不写任何规则文字。
     返回 (html, 是否有可用编队数据)。
     """
     empty_html = (
-        '<div class="builder builder-empty"><div class="builder-empty-card">'
-        '<h3>编队</h3><p>本队暂未提供编队数据（builder.json）。</p>'
+        '<div class="builder builder-empty" id="builder"><div class="builder-empty-card">'
+        "<h3>编队</h3><p>本队暂未提供编队数据（builder.json）。</p>"
         '<p class="builder-empty-hint">数据就绪后重新构建，这里会出现「选领袖/队员、武器装备选项、'
-        "装备勾选、复制编队摘要」的编队工具。</p></div></div>"
+        '装备勾选、复制编队摘要」的编队工具。</p></div></div>'
     )
     if not isinstance(builder, dict):
         return empty_html, False
@@ -1037,42 +1184,128 @@ def render_builder(builder: dict | None, slug: str) -> tuple[str, bool]:
     ops = [op for op in (builder.get("operatives") or []) if isinstance(op, dict) and op.get("name")]
     if not ops:
         return empty_html, False
-    leader_ops = [op for op in ops if str(op.get("role") or "") == "leader"]
-    trooper_ops = [op for op in ops if str(op.get("role") or "") != "leader"]
+    ability_map = abilities or {}
+    faction_choices = [c for c in (builder.get("faction_choices") or [])
+                       if isinstance(c, dict) and c.get("options")]
+    operative_choices = [c for c in (builder.get("operative_choices") or [])
+                         if isinstance(c, dict) and c.get("options")]
 
-    def op_tile(op: dict, idx: int, role_label: str) -> str:
+    def op_max(op: dict) -> int:
+        try:
+            value = int(op.get("max") or 1)
+        except (TypeError, ValueError):
+            value = 1
+        return max(1, value)
+
+    def excluded_values(op_name: str, choice: dict) -> set:
+        exclude = choice.get("exclude") if isinstance(choice.get("exclude"), dict) else {}
+        values = exclude.get(op_name) or []
+        return {str(v) for v in values}
+
+    def rule_link(ref: str) -> str:
+        if not ref:
+            return ""
+        return ('<a class="b-rule-link" data-rule-ref="' + esc_attr(ref)
+                + '" href="#sec-rules" hidden>规则</a>')
+
+    def faction_row(choice: dict) -> str:
+        cid = str(choice.get("id") or "")
+        label = str(choice.get("label") or "")
+        ref = str(choice.get("rule_ref") or "")
+        option_html = ['<option value="">请选择</option>']
+        for option in choice.get("options") or []:
+            text = str(option)
+            option_html.append('<option value="' + esc_attr(text) + '" data-rule-ref="'
+                               + esc_attr(text) + '">' + esc(text) + "</option>")
+        cond = ""
+        hidden = ""
+        if choice.get("show_if_leader_ability"):
+            cond = (' data-show-if-leader-ability="'
+                    + esc_attr(str(choice["show_if_leader_ability"])) + '"')
+            hidden = " hidden"
+        return ('<div class="b-faction-row" data-choice-id="' + esc_attr(cid) + '"' + cond + hidden + ">"
+                '<div class="b-faction-label"><label for="bf-' + esc_attr(cid) + '">' + esc(label)
+                + "</label>" + rule_link(ref) + "</div>"
+                '<select class="b-faction-select" id="bf-' + esc_attr(cid) + '" data-choice="'
+                + esc_attr(cid) + '" data-label="' + esc_attr(label) + '">'
+                + "".join(option_html) + "</select></div>")
+
+    def op_choice_select(choice: dict, op_name: str) -> str:
+        cid = str(choice.get("id") or "")
+        label = str(choice.get("label") or "")
+        ref = str(choice.get("rule_ref") or "")
+        excluded = excluded_values(op_name, choice)
+        option_html = ['<option value="">请选择</option>']
+        for option in choice.get("options") or []:
+            text = str(option)
+            if text in excluded:
+                continue
+            option_html.append('<option value="' + esc_attr(text) + '" data-rule-ref="'
+                               + esc_attr(text) + '">' + esc(text) + "</option>")
+        return ('<div class="b-op-choice" data-choice-id="' + esc_attr(cid) + '">'
+                '<label><span class="b-op-choice-label">' + esc(label) + "</span>"
+                '<select class="b-choice-select" data-choice="' + esc_attr(cid)
+                + '" data-label="' + esc_attr(label) + '"'
+                + (' data-required="1"' if choice.get("required") else "")
+                + ">" + "".join(option_html) + "</select></label>"
+                + rule_link(ref) + "</div>")
+
+    def op_tile(op: dict, role_label: str) -> str:
         name = str(op.get("name") or "")
         role = "leader" if role_label == "领袖" else "trooper"
+        max_copies = op_max(op)
+        if max_copies <= 1:
+            limit = "唯一"
+        elif role == "trooper" and max_copies >= troopers_need:
+            limit = "可重复"
+        else:
+            limit = "最多 " + str(max_copies) + " 名"
         groups = [g for g in (op.get("groups") or []) if isinstance(g, dict)]
-        options = []
+        group_html = []
         for gi, group in enumerate(groups):
             mode = str(group.get("mode") or "pick_one")
             label = str(group.get("label") or "")
             choices = group.get("choices") or []
             if mode == "fixed":
                 fixed_text = "；".join(_choices_text(c) for c in choices if _choices_text(c))
-                options.append('<div class="b-fixed"><span class="b-group-label">' + esc(label)
-                               + '</span><span class="b-fixed-items">' + esc(fixed_text) + "</span></div>")
-            else:
-                choice_html = []
-                for ci, choice in enumerate(choices):
-                    choice_html.append(
-                        '<label class="b-choice"><input type="radio" class="b-pick" '
-                        'name="b-' + esc_attr(slug) + "-" + str(idx) + "-" + str(gi) + '" '
-                        'value="' + str(ci) + '" data-op="' + esc_attr(name) + '" data-group="' + str(gi) + '">'
-                        '<span>' + esc(_choices_text(choice)) + "</span></label>"
-                    )
-                options.append('<fieldset class="b-group" data-group="' + str(gi) + '"><legend>'
-                               + esc(label) + "</legend>" + "".join(choice_html) + "</fieldset>")
-        options_html = ('<div class="b-op-options">' + "".join(options) + "</div>" if options else "")
-        return (
-            '<div class="b-op" data-op-name="' + esc_attr(name) + '" data-role="' + role + '">'
-            '<label class="b-op-head"><input type="checkbox" class="b-op-check" data-role="' + role
-            + '" data-op-name="' + esc_attr(name) + '">'
-            '<span class="b-op-name">' + esc(name) + "</span>"
-            '<span class="b-op-role">' + esc(role_label) + "</span></label>"
-            + options_html + "</div>"
-        )
+                group_html.append('<div class="b-fixed"><span class="b-fixed-label">' + esc(label)
+                                  + '</span><span class="b-fixed-items">' + esc(fixed_text) + "</span></div>")
+                continue
+            exclusive = ' data-exclusive="1"' if group.get("exclusive") else ""
+            choice_html = []
+            for ci, choice in enumerate(choices):
+                choice_html.append(
+                    '<label class="b-choice"><input type="radio" class="b-pick" value="' + str(ci) + '">'
+                    "<span>" + esc(_choices_text(choice)) + "</span></label>"
+                )
+            group_html.append('<fieldset class="b-group" data-group="' + str(gi) + '"' + exclusive
+                              + "><legend>" + esc(label) + "</legend>" + "".join(choice_html) + "</fieldset>")
+        choice_html = "".join(op_choice_select(c, name) for c in operative_choices)
+        excludes = {}
+        for choice in operative_choices:
+            values = excluded_values(name, choice)
+            if values:
+                excludes[str(choice.get("id") or "")] = sorted(values)
+        attrs = ""
+        if excludes:
+            attrs = ' data-choice-excludes="' + esc_attr(
+                json.dumps(excludes, ensure_ascii=False, separators=(",", ":"))) + '"'
+        inst = ('<div class="b-inst"><div class="b-inst-head"><span class="b-inst-title">'
+                + esc(name) + '</span><button class="b-inst-remove" type="button">移除</button></div>'
+                + "".join(group_html) + choice_html + "</div>")
+        return ('<div class="b-op" data-op-name="' + esc_attr(name) + '" data-role="' + role
+                + '" data-max="' + str(max_copies) + '" data-abilities="'
+                + esc_attr("|".join(ability_map.get(name) or [])) + '"'
+                + (' data-option-distinct="1"' if op.get("option_distinct") else "")
+                + attrs + ">"
+                '<div class="b-op-head"><span class="b-op-name">' + esc(name) + "</span>"
+                '<span class="b-op-role">' + esc(role_label) + "</span>"
+                '<span class="b-op-limit">' + esc(limit) + "</span>"
+                '<button class="b-add" type="button" aria-label="加入' + esc_attr(name) + '">＋</button></div>'
+                '<div class="b-insts"></div><template class="b-inst-tpl">' + inst + "</template></div>")
+
+    leader_ops = [op for op in ops if str(op.get("role") or "") == "leader"]
+    trooper_ops = [op for op in ops if str(op.get("role") or "") != "leader"]
 
     def eq_name(item) -> str:
         if isinstance(item, dict):
@@ -1097,36 +1330,57 @@ def render_builder(builder: dict | None, slug: str) -> tuple[str, bool]:
     if leader_ops:
         groups_html.append(
             '<section class="builder-group" id="builder-leaders"><header class="builder-group-head">'
-            "<h3>领袖</h3><span class=\"builder-group-hint\">" + str(leaders_need) + ' 名，每种特工最多一次</span></header>'
-            '<div class="b-op-grid">'
-            + "".join(op_tile(op, i, "领袖") for i, op in enumerate(leader_ops)) + "</div></section>"
+            "<h4>领袖</h4><span class=\"builder-group-hint\">" + str(leaders_need)
+            + ' 名 · 点＋加入</span></header><div class="b-op-grid">'
+            + "".join(op_tile(op, "领袖") for op in leader_ops) + "</div></section>"
         )
     if trooper_ops:
         groups_html.append(
             '<section class="builder-group" id="builder-troopers"><header class="builder-group-head">'
-            "<h3>队员</h3><span class=\"builder-group-hint\">" + str(troopers_need) + ' 名，每种特工最多一次</span></header>'
-            '<div class="b-op-grid">'
-            + "".join(op_tile(op, i, "队员") for i, op in enumerate(trooper_ops)) + "</div></section>"
+            "<h4>队员</h4><span class=\"builder-group-hint\">" + str(troopers_need)
+            + ' 名 · 点＋加入</span></header><div class="b-op-grid">'
+            + "".join(op_tile(op, "队员") for op in trooper_ops) + "</div></section>"
         )
+    eq_sections = []
     if faction_eq:
-        groups_html.append(
+        eq_sections.append(
             '<section class="builder-group" id="builder-eq-faction"><header class="builder-group-head">'
-            "<h3>阵营装备</h3><span class=\"builder-group-hint\">可勾选</span></header>"
+            '<h4>阵营装备</h4><span class="builder-group-hint">可勾选</span></header>'
             '<div class="b-chip-grid">' + eq_chips(faction_eq, "faction") + "</div></section>"
         )
     if common_eq:
-        groups_html.append(
+        eq_sections.append(
             '<section class="builder-group" id="builder-eq-common"><header class="builder-group-head">'
-            "<h3>通用装备</h3><span class=\"builder-group-hint\">可勾选</span></header>"
+            '<h4>通用装备</h4><span class="builder-group-hint">可勾选</span></header>'
             '<div class="b-chip-grid">' + eq_chips(common_eq, "common") + "</div></section>"
         )
-
     note_html = ('<p class="builder-note">' + esc(note) + "</p>" if note else "")
+    faction_html = ""
+    if faction_choices:
+        faction_html = ('<div class="builder-faction" id="builder-faction">'
+                        + "".join(faction_row(c) for c in faction_choices) + "</div>")
+    equipment_fold = ""
+    if eq_sections:
+        equipment_fold = ('<details class="b-equipment-fold" id="builder-equipment"><summary>装备 '
+                          '<span class="b-eq-count">阵营 ' + str(len(faction_eq)) + " · 通用 "
+                          + str(len(common_eq)) + "</span></summary>" + "".join(eq_sections) + "</details>")
+    total_need = leaders_need + troopers_need
+    summary_card = (
+        '<div class="builder-summary-card is-folded" id="builder-summary-card">'
+        '<div class="builder-summary-head"><h4>编队摘要</h4>'
+        '<span class="b-sum-count" id="b-sum-count">0/' + str(total_need) + "</span>"
+        '<button class="fold-btn b-sum-toggle" id="b-sum-toggle" type="button" aria-expanded="false"'
+        ' aria-controls="builder-summary-body">展开</button></div>'
+        '<div class="builder-summary-body" id="builder-summary-body">'
+        '<div id="builder-summary" class="builder-summary"></div>'
+        '<p class="builder-summary-hint">选择会自动保存在本机浏览器；打印时只打印摘要，不打印勾选控件。</p>'
+        "</div></div>"
+    )
     html = (
+        '<span class="anchor-compat" id="sec-builder" aria-hidden="true"></span>'
         '<div class="builder" id="builder" data-slug="' + esc_attr(slug) + '"'
         ' data-leaders="' + str(leaders_need) + '" data-troopers="' + str(troopers_need) + '">'
-        '<div class="builder-bar">'
-        '<div class="builder-counts">'
+        '<div class="builder-bar"><div class="builder-counts">'
         '<span>领袖 <b id="b-count-leaders">0</b>/' + str(leaders_need) + "</span>"
         '<span>队员 <b id="b-count-troopers">0</b>/' + str(troopers_need) + "</span>"
         '<span class="builder-full" id="b-full" hidden>已满编</span>'
@@ -1137,16 +1391,29 @@ def render_builder(builder: dict | None, slug: str) -> tuple[str, bool]:
         '<span class="builder-toast" id="builder-toast" role="status" aria-live="polite"></span>'
         "</div></div>"
         + note_html
-        + '<div class="builder-layout"><div class="builder-main">' + "".join(groups_html) + "</div>"
-        '<aside class="builder-side"><div class="builder-summary-card">'
-        "<h3>编队摘要</h3>"
-        '<div id="builder-summary" class="builder-summary"></div>'
-        '<p class="builder-summary-hint">选择会自动保存在本机浏览器；打印时只打印摘要，不打印勾选控件。</p>'
-        "</div>"
-        '<div id="builder-print" class="builder-print" aria-hidden="true"></div>'
-        "</aside></div></div>"
+        + faction_html
+        + '<div class="builder-layout"><div class="builder-main">' + "".join(groups_html)
+        + equipment_fold + "</div>"
+        + '<aside class="builder-side">' + summary_card
+        + '<div id="builder-print" class="builder-print" aria-hidden="true"></div>'
+        + "</aside></div></div>"
     )
     return html, True
+
+
+def operative_ability_map(team: dict) -> dict:
+    """特工名 -> 能力名列表（从 PDF 能力标题识别，供编队条件选择用，如「战团老兵」）。"""
+    result = {}
+    for item in ((team.get("sections") or {}).get("operatives") or {}).get("items") or []:
+        if not isinstance(item, dict) or not item.get("name"):
+            continue
+        names = []
+        for block in split_ability_blocks(item.get("blocks") or []):
+            heading = ability_heading(block)
+            if heading:
+                names.append(heading[0])
+        result[str(item["name"])] = names
+    return result
 
 
 def build_team(slug: str, quiet: bool = False) -> dict:
@@ -1181,15 +1448,20 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     units = []
     section_html = []
 
-    # 01 概览
-    overview_body = render_overview(team, r)
+    # 01 概览（编成 + 编队工具）
+    ability_map = operative_ability_map(team)
+    builder_html, builder_has = render_builder(builder_data, slug, ability_map)
+    composition = (builder_data or {}).get("composition") if isinstance(builder_data, dict) else None
+    overview_body = render_overview(team, r, builder_html, composition if isinstance(composition, dict) else None)
     overview_has = bool((team.get("overview") or {}).get("cover")
                         or ((team.get("overview") or {}).get("roster") or {}).get("blocks")
-                        or ((team.get("overview") or {}).get("prototypes") or {}).get("blocks"))
+                        or ((team.get("overview") or {}).get("prototypes") or {}).get("blocks")
+                        or builder_has)
     if overview_has:
         nav_items.append(("sec-overview", "01", "概览"))
-        units.append({"id": "overview", "label": "概览", "num": "01", "ids": ["sec-overview"], "empty": False})
-        section_html.append(section_shell("sec-overview", "01", "概览", "", overview_body))
+        units.append({"id": "overview", "label": "概览 · 编队", "num": "01",
+                      "ids": ["sec-overview"], "empty": False})
+        section_html.append(section_shell("sec-overview", "01", "概览", "", overview_body, open_=True))
 
     for idx, (key, label) in enumerate(SECTION_ORDER, start=2):
         sec = sections.get(key)
@@ -1199,7 +1471,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         title = label
         page = pages_hint(sec.get("pages"))
         if key == "rules":
-            body = '<div class="panel blocks">' + r.render_blocks(sec.get("blocks") or [], key) + "</div>"
+            body = render_rules(sec, r, key, label)
         elif key in ("equipment", "strategic", "firefight"):
             chunks = []
             intro = sec.get("intro") or []
@@ -1217,14 +1489,6 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         section_html.append(section_shell(section_id, num, title, page, body, SECTION_EN[key],
                                           str(len(sec["items"])) + " 名" if key == "operatives" else ""))
 
-    # 07 编队（builder.json 可选；缺数据时显示空状态并标记为空板块，打印时不输出空白页）
-    builder_html, builder_has = render_builder(builder_data, slug)
-    builder_num = f"{len(nav_items) + 1:02d}"
-    nav_items.append(("sec-builder", builder_num, BUILDER_LABEL))
-    units.append({"id": "builder", "label": BUILDER_LABEL, "num": builder_num,
-                  "ids": ["sec-builder"], "empty": not builder_has})
-    section_html.append(section_shell("sec-builder", builder_num, BUILDER_LABEL, "", builder_html))
-
     # 块数校验：渲染块数必须与 JSON 完全一致（防止丢块）
     expect = team_block_counts(team)
     for sid, want in expect.items():
@@ -1237,10 +1501,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     if json_refs != r.refs:
         raise BuildError("ref 说明数量不一致：JSON " + str(json_refs) + " / 渲染 " + str(r.refs))
 
-    nav_html = "".join(
-        '<a href="#' + sid + '" data-target="' + sid + '"><span class="n">' + num + "</span>" + esc(label) + "</a>"
-        for sid, num, label in nav_items
-    )
+    nav_html = nav_markup(nav_items)
     en_html = '<span class="team-en">' + esc(name_en) + "</span>" if name_en else ""
     chips = []
     if version:
@@ -1255,9 +1516,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         subtitle,
         chips,
         tools_html(True, True),
-    ) + (
-        '<nav class="nav" id="nav" aria-label="板块导航"><div class="wrap nav-in">' + nav_html + "</div></nav>"
-    )
+    ) + nav_html
 
     print_head = (
         '<div id="print-head" aria-hidden="true">'
@@ -1385,7 +1644,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         nav_items.append((sid, f"{idx:02d}", title))
         units.append({"id": "page-" + str(idx), "label": title, "num": f"{idx:02d}",
                       "ids": [sid], "empty": not blocks})
-        section_html.append(section_shell(sid, f"{idx:02d}", title, page_hint, body))
+        section_html.append(section_shell(sid, f"{idx:02d}", title, page_hint, body, open_=(idx == 1)))
 
     notice = (
         '<div class="fallback-notice" role="status">'
@@ -1393,10 +1652,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         "<span>请更新抽取规则（tools/extract_zh.py）后重新生成；当前页面不保证板块分类。</span>"
         "</div>"
     )
-    nav_html = "".join(
-        '<a href="#' + sid + '" data-target="' + sid + '"><span class="n">' + esc(num) + "</span>"
-        + esc(label) + "</a>" for sid, num, label in nav_items
-    )
+    nav_html = nav_markup(nav_items, "按页导航")
     en_html = '<span class="team-en">' + esc(name_en) + "</span>" if name_en else ""
     chips = []
     if version:
@@ -1413,9 +1669,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         subtitle,
         chips,
         tools_html(True, True),
-    ) + (
-        '<nav class="nav" id="nav" aria-label="按页导航"><div class="wrap nav-in">' + nav_html + "</div></nav>"
-    )
+    ) + nav_html
     print_head = (
         '<div id="print-head" aria-hidden="true">'
         '<p class="ph-title">' + esc(name_zh)

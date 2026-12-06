@@ -25,6 +25,14 @@
 
   var PAGE = window.PAGE || { kind: "site", slug: "site", printUnits: [] };
 
+  /** 由折叠模块实现：展开任意折叠容器（搜索跳转/深链/规则链接共用）。 */
+  var revealTarget = function () { return true; };
+  function dispatchOpenOp(opId, scroll) {
+    try {
+      doc.dispatchEvent(new CustomEvent("kt:open-op", { detail: { id: opId, scroll: scroll !== false } }));
+    } catch (e) {}
+  }
+
   /* ---------------- 打印纸张方向（A4 纵向 / 横向） ----------------
      @page 的 size 无法用普通 CSS 选择器切换，这里在 <head> 注入打印样式；
      选择结果存 localStorage，打印前（beforeprint）与页面初始化时都会套用。 */
@@ -150,6 +158,186 @@
     update();
   });
 
+  /* ---------------- 折叠：板块 / 规则组 / 条目 / 特工卡 ----------------
+     服务端已给非概览板块渲染 is-folded；JS 按 localStorage 恢复板块状态。
+     没有 JS 时内容全部可见；.kt-js 由 <head> 提前加在 html 上。 */
+  var FOLD_KEY = "kt2:fold:v1";
+  safe(function () {
+    var sections = slice(doc.querySelectorAll("main section.sec[data-sec]"));
+    if (!sections.length) return;
+    var foldRoot = byId("nav-fold");
+    var stored = {};
+    try {
+      var raw = lsGet(FOLD_KEY, "");
+      stored = raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { stored = {}; }
+
+    function secKey(sec) { return sec.getAttribute("data-sec") || sec.id || ""; }
+    function isOpen(sec) { return !sec.classList.contains("is-folded"); }
+
+    function setToggle(sec, open) {
+      sec.classList.toggle("is-folded", !open);
+      var btn = sec.querySelector(".sec-toggle");
+      if (!btn) return;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      var label = btn.querySelector(".sec-toggle-label");
+      if (label) label.textContent = open ? "收起" : "展开";
+    }
+    sections.forEach(function (sec) {
+      var key = secKey(sec);
+      var openNow = !sec.classList.contains("is-folded");
+      var open = Object.prototype.hasOwnProperty.call(stored, key) ? !!stored[key] : openNow;
+      setToggle(sec, open);
+    });
+
+    function updateFoldButton() {
+      if (!foldRoot) return;
+      var anyOpen = sections.some(isOpen);
+      foldRoot.setAttribute("aria-label", anyOpen ? "收起全部板块" : "展开全部板块");
+      foldRoot.setAttribute("title", anyOpen ? "收起全部板块" : "展开全部板块");
+      foldRoot.setAttribute("aria-expanded", anyOpen ? "true" : "false");
+      var label = foldRoot.querySelector(".nav-fold-label");
+      if (label) label.textContent = anyOpen ? "收起" : "展开";
+      foldRoot.classList.toggle("is-open", anyOpen);
+    }
+    function persist() {
+      var map = {};
+      sections.forEach(function (sec) { map[secKey(sec)] = isOpen(sec); });
+      lsSet(FOLD_KEY, JSON.stringify(map));
+      updateFoldButton();
+    }
+
+    function updateNavHeight() {
+      var nav = byId("nav");
+      if (nav) doc.documentElement.style.setProperty("--nav-h", Math.round(nav.offsetHeight) + "px");
+    }
+
+    function toggleSection(sec) {
+      setToggle(sec, !isOpen(sec));
+      persist();
+    }
+    function openSection(sec, scroll) {
+      setToggle(sec, true);
+      persist();
+      if (scroll) {
+        try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { sec.scrollIntoView(); }
+      }
+    }
+
+    sections.forEach(function (sec) {
+      var head = sec.querySelector(".sec-head");
+      if (head) {
+        on(head, "click", function (e) {
+          if (e.target.closest("a,button,.kw")) return;
+          toggleSection(sec);
+        });
+      }
+      var btn = sec.querySelector(".sec-toggle");
+      on(btn, "click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSection(sec);
+      });
+    });
+    on(foldRoot, "click", function () {
+      var anyOpen = sections.some(isOpen);
+      sections.forEach(function (sec) { setToggle(sec, !anyOpen); });
+      persist();
+    });
+
+    /* 规则组 / 条目折叠（.is-folded 由 JS 切换，默认展开） */
+    function updateFoldBtn(box) {
+      var btn = box.querySelector(".fold-btn");
+      if (!btn) return;
+      var folded = box.classList.contains("is-folded");
+      btn.setAttribute("aria-expanded", folded ? "false" : "true");
+      var label = btn.getAttribute("aria-label") || "";
+      if (folded) label = label.replace(/^收起/, "展开");
+      else label = label.replace(/^展开/, "收起");
+      btn.setAttribute("aria-label", label);
+    }
+    function toggleBox(box) {
+      box.classList.toggle("is-folded");
+      updateFoldBtn(box);
+    }
+    slice(doc.querySelectorAll(".rule-group, .item")).forEach(function (box) {
+      var btn = box.querySelector(".fold-btn");
+      var head = box.querySelector(".rule-group-head, .item-head");
+      if (!btn || !head) return;
+      on(head, "click", function (e) {
+        if (e.target.closest("a,button,.kw")) return;
+        toggleBox(box);
+      });
+      on(btn, "click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleBox(box);
+      });
+    });
+
+    /* 展开任意目标的所有祖先折叠容器（搜索/深链/规则链接） */
+    revealTarget = function (el) {
+      if (!el) return false;
+      var opBox = null;
+      try { opBox = el.closest(".op"); } catch (e) { opBox = null; }
+      var box = el;
+      try { box = el.closest(".sec, .rule-group, .item, .op"); } catch (e) { box = null; }
+      var guard = 0;
+      while (box && guard < 12) {
+        guard++;
+        if (box.classList.contains("sec")) {
+          if (!isOpen(box)) { setToggle(box, true); persist(); }
+        } else if (box.classList.contains("rule-group") || box.classList.contains("item")) {
+          if (box.classList.contains("is-folded")) toggleBox(box);
+        }
+        box = box.parentElement ? box.parentElement.closest(".sec, .rule-group, .item, .op") : null;
+      }
+      if (opBox) dispatchOpenOp(opBox.id, false);
+      return true;
+    };
+
+    /* 导航：先展开目标板块再滚（折叠内容不可见时锚点滚动会失效） */
+    slice(doc.querySelectorAll("a[data-target]")).forEach(function (a) {
+      on(a, "click", function (e) {
+        var sec = byId(a.getAttribute("data-target") || "");
+        if (!sec) return;
+        e.preventDefault();
+        openSection(sec, true);
+        try { history.replaceState(null, "", "#" + sec.id); } catch (err) {}
+      });
+    });
+
+    function openHash() {
+      var id = (location.hash || "").replace(/^#/, "");
+      if (!id) return;
+      var el = byId(id);
+      if (!el) return;
+      revealTarget(el);
+      requestAnimationFrame(function () {
+        try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+      });
+    }
+    on(window, "hashchange", openHash);
+
+    /* 打印时展开封面说明等原生 details（打印后恢复） */
+    var printDetails = [];
+    on(window, "beforeprint", function () {
+      printDetails = slice(doc.querySelectorAll("details.cover-fold")).map(function (d) {
+        return { el: d, open: d.open };
+      });
+      printDetails.forEach(function (item) { item.el.open = true; });
+    });
+    on(window, "afterprint", function () {
+      printDetails.forEach(function (item) { item.el.open = item.open; });
+      printDetails = [];
+    });
+
+    on(window, "resize", updateNavHeight);
+    updateNavHeight();
+    updateFoldButton();
+    if (location.hash && location.hash.length > 1) setTimeout(openHash, 60);
+  });
+
   /* ---------------- 回到顶部 ---------------- */
   safe(function () {
     var btn = byId("to-top");
@@ -261,11 +449,14 @@
     function jump(el) {
       overlay.hidden = true;
       if (!el) return;
-      try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
-      el.classList.remove("flash");
-      void el.offsetWidth;
-      el.classList.add("flash");
-      setTimeout(function () { el.classList.remove("flash"); }, 1700);
+      revealTarget(el);
+      requestAnimationFrame(function () {
+        try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { el.scrollIntoView(); }
+        el.classList.remove("flash");
+        void el.offsetWidth;
+        el.classList.add("flash");
+        setTimeout(function () { el.classList.remove("flash"); }, 1700);
+      });
     }
 
     function open() {
@@ -358,12 +549,6 @@
           if (el) el.classList.toggle("print-skip", !show);
         });
       });
-      // 编队板块：没有勾选任何内容时不打印摘要页（避免只印出一行"尚未选择"的稀疏页）
-      var builderSec = byId("sec-builder");
-      if (builderSec) {
-        var picked = doc.querySelectorAll("#builder .b-op-check:checked, #builder .b-eq:checked").length;
-        if (!picked) builderSec.classList.add("print-skip");
-      }
       var secs = slice(doc.querySelectorAll("main section[data-sec]"));
       var first = null;
       for (var i = 0; i < secs.length; i++) {
@@ -460,7 +645,7 @@
       (firstChar[c] = firstChar[c] || []).push(e);
     });
 
-    var SKIP_SEL = "#sec-builder,.overlay,.mast,.nav,.foot,#print-head,#print-foot,script,style,textarea,input,button,select,option,a,.kw,.op-idx,.item-idx,.sec-num,.item-page,.sec-page,.builder,.sr-item";
+    var SKIP_SEL = "#sec-builder,.overlay,.mast,.nav,.foot,#print-head,#print-foot,script,style,textarea,input,button,select,option,a,.kw,.op-idx,.item-idx,.sec-num,.item-page,.sec-page,.builder,.sr-item,.op-switch,.sec-toggle,.fold-btn,.nav-fold,.builder-faction,.builder-bar";
 
     function buildSegments(text, usedPriority) {
       var segs = [], last = 0, i = 0, n = text.length;
@@ -690,246 +875,678 @@
     });
   });
 
-  /* ---------------- 编队（builder） ----------------
-     全部名字/选项来自 builder.json；状态存 localStorage；支持满编提示、复制摘要、清空。
-     打印时只输出摘要（#builder-print），不打印勾选控件。 */
+  /* ---------------- 特工快速切换（手风琴 + 吸顶切换条） ----------------
+     默认全部收起；点卡头/芯片展开一张，其余自动收起。切换条在特工板块内吸顶。 */
+  safe(function () {
+    var list = doc.querySelector(".op-list");
+    if (!list) return;
+    var ops = slice(list.querySelectorAll(".op"));
+    if (!ops.length) return;
+    var bar = byId("op-switch");
+    var chipsWrap = byId("op-chips");
+    var chips = slice(doc.querySelectorAll(".op-chip"));
+    var prev = byId("op-prev");
+    var next = byId("op-next");
+    var current = -1;
+    var indexById = {};
+    ops.forEach(function (op, i) { indexById[op.id] = i; });
+
+    function setHeadState(op, open) {
+      var head = op.querySelector(".op-head-main");
+      if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function highlight(i) {
+      chips.forEach(function (chip, j) {
+        var now = j === i;
+        chip.setAttribute("aria-current", now ? "true" : "false");
+        chip.classList.toggle("is-current", now);
+      });
+      if (prev) prev.disabled = i <= 0;
+      if (next) next.disabled = i < 0 || i >= ops.length - 1;
+      if (i >= 0 && chipsWrap && chips[i]) {
+        var left = chips[i].offsetLeft - (chipsWrap.clientWidth - chips[i].offsetWidth) / 2;
+        try { chipsWrap.scrollTo({ left: Math.max(0, left), behavior: "smooth" }); }
+        catch (e) { chipsWrap.scrollLeft = Math.max(0, left); }
+      }
+    }
+    function openOp(i, scroll) {
+      if (i < 0 || i >= ops.length) return;
+      current = i;
+      ops.forEach(function (op, j) {
+        var open = j === i;
+        op.classList.toggle("is-folded", !open);
+        setHeadState(op, open);
+      });
+      highlight(i);
+      measureBar();
+      if (scroll) {
+        try { ops[i].scrollIntoView({ behavior: "smooth", block: "start" }); }
+        catch (e) { ops[i].scrollIntoView(); }
+      }
+    }
+    function closeOp(i) {
+      ops[i].classList.add("is-folded");
+      setHeadState(ops[i], false);
+      current = -1;
+      chips.forEach(function (chip) {
+        chip.setAttribute("aria-current", "false");
+        chip.classList.remove("is-current");
+      });
+      if (prev) prev.disabled = true;
+      if (next) next.disabled = ops.length <= 1;
+    }
+    function toggleOp(i) {
+      if (ops[i].classList.contains("is-folded")) openOp(i, false);
+      else closeOp(i);
+    }
+    function measureBar() {
+      if (bar) doc.documentElement.style.setProperty("--op-switch-h", Math.round(bar.offsetHeight) + "px");
+    }
+
+    ops.forEach(function (op, i) {
+      var head = op.querySelector(".op-head-main");
+      if (!head) return;
+      on(head, "click", function (e) {
+        if (e.target.closest("a,button,.kw")) return;
+        toggleOp(i);
+      });
+      on(head, "keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleOp(i);
+        }
+      });
+    });
+    chips.forEach(function (chip, i) {
+      on(chip, "click", function () { openOp(i, true); });
+    });
+    on(prev, "click", function () {
+      if (current > 0) openOp(current - 1, true);
+      else if (current < 0) openOp(0, true);
+    });
+    on(next, "click", function () {
+      if (current < 0) openOp(0, true);
+      else if (current < ops.length - 1) openOp(current + 1, true);
+    });
+    doc.addEventListener("kt:open-op", function (e) {
+      var id = e.detail && e.detail.id;
+      if (id && Object.prototype.hasOwnProperty.call(indexById, id)) openOp(indexById[id], false);
+    });
+
+    /* 滚动时高亮当前特工 */
+    var opSection = null;
+    try { opSection = list.closest("section.sec"); } catch (e) { opSection = null; }
+    var ticking = false;
+    function sectionVisible() {
+      return !opSection || !opSection.classList.contains("is-folded");
+    }
+    function spy() {
+      if (ticking || !sectionVisible()) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        if (!sectionVisible()) return;
+        var navH = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue("--nav-h")) || 0;
+        var barH = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue("--op-switch-h")) || 0;
+        var line = navH + barH + 16;
+        var best = -1;
+        for (var i = 0; i < ops.length; i++) {
+          var rect = ops[i].getBoundingClientRect();
+          if (rect.height > 0 && rect.top <= line) best = i;
+        }
+        if (best < 0) best = 0;   // 板块顶部：默认高亮第一张
+        if (best !== current) {
+          current = best;
+          highlight(best);
+        }
+      });
+    }
+    on(window, "scroll", spy, { passive: true });
+    on(window, "resize", function () { measureBar(); spy(); });
+    if (opSection && window.MutationObserver) {
+      // 板块展开/收起会改变布局，重新量一次切换条并刷新高亮
+      new MutationObserver(function () {
+        setTimeout(function () { measureBar(); spy(); }, 0);
+      }).observe(opSection, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (prev) prev.disabled = true;
+    if (next) next.disabled = ops.length <= 1;
+    measureBar();
+    spy();
+  });
+
+  /* ---------------- 编队（builder v2） ----------------
+     数量上限/可重复、特工实例、替代配置互斥、装备选项必须不同、阵营规则选择、
+     每名特工选择（混沌印记）、装备勾选、复制摘要、localStorage 保存。
+     全部名字/选项来自构建输出的 DOM（源数据为 PDF 记录表/规则标题），本脚本不改写规则文字。 */
   safe(function () {
     var root = byId("builder");
     if (!root) return;
     var slug = root.getAttribute("data-slug") || PAGE.slug || "team";
-    var key = "kt2:builder:" + slug;
+    var key = "kt2:builder:2:" + slug;
     var leadersNeed = parseInt(root.getAttribute("data-leaders") || "0", 10);
     var troopersNeed = parseInt(root.getAttribute("data-troopers") || "0", 10);
     if (isNaN(leadersNeed)) leadersNeed = 0;
     if (isNaN(troopersNeed)) troopersNeed = 0;
-    var checks = slice(root.querySelectorAll(".b-op-check"));
-    var eqChips = slice(root.querySelectorAll(".b-eq"));
+    var toastEl = byId("builder-toast");
+    var toastTimer = null;
     var countL = byId("b-count-leaders");
     var countT = byId("b-count-troopers");
     var fullBadge = byId("b-full");
     var summaryEl = byId("builder-summary");
     var printEl = byId("builder-print");
-    var toastEl = byId("builder-toast");
-    var toastTimer = null;
+    var sumCard = byId("builder-summary-card");
+    var sumToggle = byId("b-sum-toggle");
+    var sumCount = byId("b-sum-count");
+    var tiles = slice(root.querySelectorAll(".b-op"));
+    var tilesByName = {};
+    tiles.forEach(function (tile) { tilesByName[tile.getAttribute("data-op-name")] = tile; });
+    var eqChips = slice(root.querySelectorAll(".b-eq"));
+    var factionSelects = slice(root.querySelectorAll(".b-faction-select"));
+    var restoring = false;
+    var instSeq = 0;
 
     function toast(msg) {
       if (!toastEl) return;
       toastEl.textContent = msg;
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { if (toastEl) toastEl.textContent = ""; }, 2200);
+      toastTimer = setTimeout(function () { if (toastEl) toastEl.textContent = ""; }, 2400);
     }
     function teamName() {
       var h = doc.querySelector(".team-name");
       return h ? norm(h.textContent) : "编队";
     }
-    function roles() {
-      var leaders = [], troopers = [];
-      checks.forEach(function (cb) {
-        if (!cb.checked) return;
-        if (cb.getAttribute("data-role") === "leader") leaders.push(cb.getAttribute("data-op-name"));
-        else troopers.push(cb.getAttribute("data-op-name"));
-      });
-      return { leaders: leaders, troopers: troopers };
+    function opMax(tile) {
+      var n = parseInt((tile && tile.getAttribute("data-max")) || "1", 10);
+      return isNaN(n) || n < 1 ? 1 : n;
     }
-    function opTile(name) {
-      var list = root.querySelectorAll(".b-op");
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].getAttribute("data-op-name") === name) return list[i];
+    function opCount(name) {
+      return slice(root.querySelectorAll(".b-inst")).filter(function (inst) {
+        return inst.getAttribute("data-op-name") === name;
+      }).length;
+    }
+    function instancesOfRole(role) {
+      return slice(root.querySelectorAll(".b-inst")).filter(function (inst) {
+        return inst.getAttribute("data-role") === role;
+      });
+    }
+    function tileFor(inst) { return tilesByName[inst.getAttribute("data-op-name")]; }
+
+    function clearGroup(fs) {
+      if (!fs) return;
+      slice(fs.querySelectorAll("input")).forEach(function (input) { input.checked = false; });
+    }
+    function radioText(input) {
+      var label = input.parentNode;
+      var span = label ? label.querySelector("span") : null;
+      return norm((span ? span.textContent : (label ? label.textContent : "")) || "");
+    }
+    function defaultRuleRef(link) {
+      if (link && !link.getAttribute("data-default-ref")) {
+        link.setAttribute("data-default-ref", link.getAttribute("data-rule-ref") || "");
       }
-      return null;
+      return link ? link.getAttribute("data-default-ref") || "" : "";
     }
-    function tileOptions(name) {
-      var tile = opTile(name);
-      if (!tile) return [];
-      var out = [];
-      slice(tile.querySelectorAll(".b-group")).forEach(function (g) {
-        var legend = g.querySelector("legend");
-        var checked = g.querySelector("input:checked");
-        if (checked) out.push({ label: legend ? legend.textContent.trim() : "", value: checked.parentNode.textContent.trim() });
+    function updateRuleLink(link, value, option) {
+      if (!link) return;
+      var base = defaultRuleRef(link);
+      if (!value) {
+        link.hidden = true;
+        if (base) link.setAttribute("data-rule-ref", base);
+        return;
+      }
+      link.hidden = false;
+      var ref = option ? option.getAttribute("data-rule-ref") : "";
+      link.setAttribute("data-rule-ref", ref || base || value);
+    }
+    function updateChoiceLink(sel) {
+      var box = sel.closest ? sel.closest(".b-op-choice") : null;
+      var link = box ? box.querySelector(".b-rule-link") : null;
+      updateRuleLink(link, sel.value, sel.options[sel.selectedIndex]);
+    }
+    function updateFactionLink(sel) {
+      var row = sel.closest ? sel.closest(".b-faction-row") : null;
+      var link = row ? row.querySelector(".b-rule-link") : null;
+      updateRuleLink(link, sel.value, sel.options[sel.selectedIndex]);
+    }
+    function hasDuplicateOption(inst, group, value) {
+      var gi = group ? group.getAttribute("data-group") : "";
+      var dup = false;
+      slice(root.querySelectorAll(".b-inst")).forEach(function (other) {
+        if (other === inst || other.getAttribute("data-op-name") !== inst.getAttribute("data-op-name")) return;
+        var checked = other.querySelector('.b-group[data-group="' + gi + '"] input:checked');
+        if (checked && checked.value === value) dup = true;
       });
-      slice(tile.querySelectorAll(".b-fixed")).forEach(function (f) {
-        var labelEl = f.querySelector(".b-group-label");
-        var itemsEl = f.querySelector(".b-fixed-items");
-        out.push({ label: labelEl ? labelEl.textContent.trim() : "", value: itemsEl ? itemsEl.textContent.trim() : "" });
+      return dup;
+    }
+
+    function bindInstance(inst) {
+      var remove = inst.querySelector(".b-inst-remove");
+      on(remove, "click", function () { removeInstance(inst); });
+      slice(inst.querySelectorAll(".b-pick")).forEach(function (radio) {
+        on(radio, "change", function () {
+          var group = radio.closest(".b-group");
+          if (group && group.getAttribute("data-exclusive") === "1") {
+            slice(inst.querySelectorAll(".b-group")).forEach(function (other) {
+              if (other !== group) clearGroup(other);
+            });
+          } else {
+            slice(inst.querySelectorAll('.b-group[data-exclusive="1"]')).forEach(clearGroup);
+          }
+          var tile = tileFor(inst);
+          if (tile && tile.getAttribute("data-option-distinct") === "1"
+              && hasDuplicateOption(inst, group, radio.value)) {
+            radio.checked = false;
+            toast("装备选项必须不同");
+          }
+          renderSummary();
+        });
+      });
+      slice(inst.querySelectorAll(".b-choice-select")).forEach(function (sel) {
+        on(sel, "change", function () { updateChoiceLink(sel); renderSummary(); });
+      });
+    }
+
+    function addInstance(tile, silent, force) {
+      if (!tile) return null;
+      var name = tile.getAttribute("data-op-name");
+      var role = tile.getAttribute("data-role");
+      var max = opMax(tile);
+      if (!force) {
+        if (opCount(name) >= max) {
+          toast("该特工最多编入 " + max + " 次");
+          return null;
+        }
+        if (role === "leader") {
+          if (instancesOfRole("leader").length >= leadersNeed) {
+            slice(instancesOfRole("leader")).forEach(function (old) { old.remove(); });
+            toast("已替换领袖");
+          }
+        } else if (instancesOfRole("trooper").length >= troopersNeed) {
+          toast("队员名额已满（" + troopersNeed + " 名）");
+          return null;
+        }
+      }
+      var tpl = tile.querySelector(".b-inst-tpl");
+      if (!tpl || !tpl.content || !tpl.content.firstElementChild) return null;
+      var inst = tpl.content.firstElementChild.cloneNode(true);
+      inst.dataset.instId = "i" + (++instSeq);
+      inst.dataset.opName = name;
+      inst.dataset.role = role;
+      slice(inst.querySelectorAll(".b-pick")).forEach(function (radio) {
+        var group = radio.closest(".b-group");
+        radio.name = "b-" + slug + "-" + inst.dataset.instId + "-"
+          + (group ? group.getAttribute("data-group") : "0");
+      });
+      bindInstance(inst);
+      var host = tile.querySelector(".b-insts");
+      (host || tile).appendChild(inst);
+      if (role === "leader") updateConditionalChoices();
+      if (!silent) toast("已加入：" + name);
+      refreshTiles();
+      return inst;
+    }
+
+    function removeInstance(inst) {
+      if (!inst) return;
+      var role = inst.getAttribute("data-role");
+      inst.remove();
+      if (role === "leader") updateConditionalChoices();
+      refreshTiles();
+      renderSummary();
+    }
+
+    function leaderAbilities() {
+      var found = {};
+      instancesOfRole("leader").forEach(function (inst) {
+        var tile = tileFor(inst);
+        var raw = (tile && tile.getAttribute("data-abilities")) || "";
+        raw.split("|").forEach(function (name) { if (name) found[name] = true; });
+      });
+      return found;
+    }
+    function updateConditionalChoices() {
+      var abilities = leaderAbilities();
+      slice(root.querySelectorAll(".b-faction-row[data-show-if-leader-ability]")).forEach(function (row) {
+        var need = row.getAttribute("data-show-if-leader-ability");
+        var show = !!abilities[need];
+        row.hidden = !show;
+        if (!show) {
+          var sel = row.querySelector("select");
+          if (sel) {
+            sel.value = "";
+            updateFactionLink(sel);
+          }
+        }
+      });
+    }
+
+    function refreshTiles() {
+      var leaderCount = instancesOfRole("leader").length;
+      var trooperCount = instancesOfRole("trooper").length;
+      if (countL) countL.textContent = String(leaderCount);
+      if (countT) countT.textContent = String(trooperCount);
+      var full = leaderCount >= leadersNeed && trooperCount >= troopersNeed;
+      if (fullBadge) fullBadge.hidden = !full;
+      tiles.forEach(function (tile) {
+        var role = tile.getAttribute("data-role");
+        var max = opMax(tile);
+        var used = opCount(tile.getAttribute("data-op-name"));
+        var add = tile.querySelector(".b-add");
+        var blocked = role === "leader"
+          ? used >= max
+          : (used >= max || trooperCount >= troopersNeed);
+        if (add) add.disabled = blocked;
+        tile.classList.toggle("is-selected", used > 0);
+        tile.setAttribute("data-count", String(used));
+      });
+    }
+
+    function instanceParts(inst) {
+      var parts = [];
+      slice(inst.querySelectorAll(".b-fixed")).forEach(function (fixed) {
+        var label = fixed.querySelector(".b-fixed-label");
+        var items = fixed.querySelector(".b-fixed-items");
+        var value = norm((items ? items.textContent : "") || "");
+        if (value) parts.push({ label: norm((label ? label.textContent : "") || ""), value: value });
+      });
+      slice(inst.querySelectorAll(".b-group")).forEach(function (group) {
+        var checked = group.querySelector("input:checked");
+        if (!checked) return;
+        var legend = group.querySelector("legend");
+        parts.push({ label: norm((legend ? legend.textContent : "") || ""), value: radioText(checked) });
+      });
+      slice(inst.querySelectorAll(".b-op-choice")).forEach(function (box) {
+        var sel = box.querySelector("select");
+        if (!sel || !sel.value) return;
+        var label = sel.getAttribute("data-label") || "";
+        parts.push({ label: label, value: sel.value });
+      });
+      return parts;
+    }
+    function missingChoice(inst) {
+      var missing = null;
+      slice(inst.querySelectorAll(".b-op-choice")).forEach(function (box) {
+        var sel = box.querySelector("select");
+        if (!missing && sel && sel.getAttribute("data-required") === "1" && !sel.value) {
+          missing = sel.getAttribute("data-label") || "待选";
+        }
+      });
+      return missing;
+    }
+    function factionLines() {
+      var out = [];
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest(".b-faction-row");
+        if (row && row.hidden) return;
+        if (sel.value) out.push({ label: sel.getAttribute("data-label") || "", value: sel.value });
       });
       return out;
     }
-    function equipment(kind) {
+    function equipmentValues(kind) {
       return eqChips.filter(function (cb) {
         return cb.checked && cb.getAttribute("data-kind") === kind;
       }).map(function (cb) { return cb.value; });
     }
-    function save() {
-      var r = roles();
-      var picks = {};
-      checks.forEach(function (cb) {
-        if (!cb.checked) return;
-        var name = cb.getAttribute("data-op-name");
-        var tile = opTile(name);
-        if (!tile) return;
-        slice(tile.querySelectorAll(".b-group")).forEach(function (g) {
-          var checked = g.querySelector("input:checked");
-          if (checked) picks[name + ":" + g.getAttribute("data-group")] = checked.value;
-        });
-      });
-      var state = { leaders: r.leaders, troopers: r.troopers, picks: picks,
-        equipment: { faction: equipment("faction"), common: equipment("common") } };
-      try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
-    }
-    function load() {
-      try {
-        var state = JSON.parse(localStorage.getItem(key) || "null");
-        if (!state || typeof state !== "object") return;
-        (state.leaders || []).concat(state.troopers || []).forEach(function (name) {
-          checks.forEach(function (cb) {
-            if (cb.getAttribute("data-op-name") === name) cb.checked = true;
-          });
-        });
-        checks.forEach(function (cb) {
-          var name = cb.getAttribute("data-op-name");
-          if (!cb.checked) return;
-          var tile = opTile(name);
-          if (!tile) return;
-          slice(tile.querySelectorAll(".b-group")).forEach(function (g) {
-            var idx = g.getAttribute("data-group");
-            var val = (state.picks || {})[name + ":" + idx];
-            if (val == null) return;
-            var radio = g.querySelector('input[value="' + String(val).replace(/"/g, '\\"') + '"]');
-            if (radio) radio.checked = true;
-          });
-        });
-        eqChips.forEach(function (cb) {
-          var arr = (state.equipment || {})[cb.getAttribute("data-kind")] || [];
-          cb.checked = arr.indexOf(cb.value) >= 0;
-        });
-      } catch (e) {}
-    }
 
     function renderSummary() {
-      var r = roles();
-      var leaderNames = r.leaders, trooperNames = r.troopers;
-      var countsText = "领袖 " + leaderNames.length + "/" + leadersNeed + " · 队员 " + trooperNames.length + "/" + troopersNeed;
-      var full = (leaderNames.length >= leadersNeed && trooperNames.length >= troopersNeed);
-      if (countL) countL.textContent = String(leaderNames.length);
-      if (countT) countT.textContent = String(trooperNames.length);
-      if (fullBadge) fullBadge.hidden = !full;
-
-      // 屏幕摘要
-      if (summaryEl) {
-        var html = "";
-        if (!leaderNames.length && !trooperNames.length) {
-          html = '<div class="bs-empty">尚未选择特工。左侧勾选领袖与队员后，这里会列出编队。</div>';
-        } else {
-          html += '<div class="bs-sec">领袖 ' + leaderNames.length + "/" + leadersNeed + "</div>";
-          leaderNames.forEach(function (name) { html += summaryLine(name); });
-          html += '<div class="bs-sec">队员 ' + trooperNames.length + "/" + troopersNeed + "</div>";
-          trooperNames.forEach(function (name) { html += summaryLine(name); });
-        }
-        var fac = equipment("faction"), com = equipment("common");
-        if (fac.length) {
-          html += '<div class="bs-sec">阵营装备</div>';
-          html += '<div class="bs-line">' + esc(fac.join("、")) + "</div>";
-        }
-        if (com.length) {
-          html += '<div class="bs-sec">通用装备</div>';
-          html += '<div class="bs-line">' + esc(com.join("、")) + "</div>";
-        }
-        summaryEl.innerHTML = html;
+      var leaders = instancesOfRole("leader");
+      var troopers = instancesOfRole("trooper");
+      var faction = factionLines();
+      var missingFaction = [];
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest(".b-faction-row");
+        if (row && !row.hidden && !sel.value) missingFaction.push(sel.getAttribute("data-label") || "");
+      });
+      var eqFaction = equipmentValues("faction");
+      var eqCommon = equipmentValues("common");
+      if (sumCount) sumCount.textContent = String(leaders.length + troopers.length) + "/" + String(leadersNeed + troopersNeed);
+      var html = "";
+      if (faction.length) {
+        html += '<div class="bs-sec">阵营规则选择</div>';
+        faction.forEach(function (item) {
+          html += '<div class="bs-line"><b>' + esc(item.label) + "</b><span class=\"bs-opt\">" + esc(item.value) + "</span></div>";
+        });
       }
-      // 打印摘要（只在打印时显示）
+      if (missingFaction.length) {
+        html += '<div class="bs-warn">待选：' + esc(missingFaction.join("、")) + "</div>";
+      }
+      if (!leaders.length && !troopers.length) {
+        html += '<div class="bs-empty">尚未选择特工。点特工卡片右侧「＋」加入，再选择装备选项。</div>';
+      } else {
+        html += '<div class="bs-sec">领袖 ' + leaders.length + "/" + leadersNeed
+          + (leaders.length < leadersNeed ? '<span class="bs-missing">还差 ' + (leadersNeed - leaders.length) + " 名</span>" : "")
+          + "</div>";
+        leaders.forEach(function (inst) { html += summaryLine(inst); });
+        html += '<div class="bs-sec">队员 ' + troopers.length + "/" + troopersNeed
+          + (troopers.length < troopersNeed ? '<span class="bs-missing">还差 ' + (troopersNeed - troopers.length) + " 名</span>" : "")
+          + "</div>";
+        troopers.forEach(function (inst) { html += summaryLine(inst); });
+      }
+      if (eqFaction.length) {
+        html += '<div class="bs-sec">阵营装备</div><div class="bs-line">' + esc(eqFaction.join("、")) + "</div>";
+      }
+      if (eqCommon.length) {
+        html += '<div class="bs-sec">通用装备</div><div class="bs-line">' + esc(eqCommon.join("、")) + "</div>";
+      }
+      if (summaryEl) summaryEl.innerHTML = html;
+
       if (printEl) {
+        var emptyPrint = !leaders.length && !troopers.length && !faction.length && !eqFaction.length && !eqCommon.length;
+        if (emptyPrint) printEl.setAttribute("data-empty", "1");
+        else printEl.removeAttribute("data-empty");
         var ph = '<div class="bp-title">' + esc(teamName()) + " · 编队</div>";
-        if (!leaderNames.length && !trooperNames.length) {
-          ph += '<div class="bp-empty">（尚未选择；在页面上勾选后打印）</div>';
-        } else {
-          ph += '<div class="bp-sec">领袖 ' + leaderNames.length + "/" + leadersNeed + "</div>";
-          leaderNames.forEach(function (name) { ph += printLines(name); });
-          ph += '<div class="bp-sec">队员 ' + trooperNames.length + "/" + troopersNeed + "</div>";
-          trooperNames.forEach(function (name) { ph += printLines(name); });
-          var fac2 = equipment("faction"), com2 = equipment("common");
-          if (fac2.length) ph += '<div class="bp-sec">阵营装备</div><div class="bp-line">' + esc(fac2.join("、")) + "</div>";
-          if (com2.length) ph += '<div class="bp-sec">通用装备</div><div class="bp-line">' + esc(com2.join("、")) + "</div>";
+        if (faction.length) {
+          ph += '<div class="bp-sec">阵营规则选择</div>';
+          faction.forEach(function (item) {
+            ph += '<div class="bp-line">' + esc(item.label + "：" + item.value) + "</div>";
+          });
         }
+        if (missingFaction.length) {
+          ph += '<div class="bp-line">· 待选：' + esc(missingFaction.join("、")) + "</div>";
+        }
+        if (!leaders.length && !troopers.length) {
+          ph += '<div class="bp-empty">（尚未选择；在页面上选择后打印）</div>';
+        } else {
+          ph += '<div class="bp-sec">领袖 ' + leaders.length + "/" + leadersNeed + "</div>";
+          leaders.forEach(function (inst) { ph += printLines(inst); });
+          ph += '<div class="bp-sec">队员 ' + troopers.length + "/" + troopersNeed + "</div>";
+          troopers.forEach(function (inst) { ph += printLines(inst); });
+        }
+        if (eqFaction.length) ph += '<div class="bp-sec">阵营装备</div><div class="bp-line">' + esc(eqFaction.join("、")) + "</div>";
+        if (eqCommon.length) ph += '<div class="bp-sec">通用装备</div><div class="bp-line">' + esc(eqCommon.join("、")) + "</div>";
         printEl.innerHTML = ph;
       }
-      var r2 = roles();
-      checks.forEach(function (cb) {
-        var role = cb.getAttribute("data-role");
-        var need = role === "leader" ? leadersNeed : troopersNeed;
-        var count = role === "leader" ? r2.leaders.length : r2.troopers.length;
-        if (!cb.checked && count >= need) cb.disabled = true;
-        else cb.disabled = false;
-        var tile = opTile(cb.getAttribute("data-op-name"));
-        if (tile) tile.classList.toggle("is-selected", cb.checked);
-      });
-      save();
-    }
-    function summaryLine(name) {
-      var opts = tileOptions(name);
-      var line = '<div class="bs-line"><b>' + esc(name) + "</b>";
-      opts.forEach(function (o) {
-        line += '<span class="bs-opt">' + esc((o.label ? o.label + "：" : "") + o.value) + "</span>";
-      });
-      return line + "</div>";
-    }
-    function printLines(name) {
-      var opts = tileOptions(name);
-      var line = '<div class="bp-line">' + esc(name) + "</div>";
-      opts.forEach(function (o) {
-        line += '<div class="bp-line" style="padding-left:4mm">· ' + esc((o.label ? o.label + "：" : "") + o.value) + "</div>";
-      });
-      return line;
+      if (!restoring) save();
     }
 
-    checks.forEach(function (cb) {
-      on(cb, "change", function () {
-        var role = cb.getAttribute("data-role");
-        var r = roles();
-        if (cb.checked) {
-          var need = role === "leader" ? leadersNeed : troopersNeed;
-          var count = role === "leader" ? r.leaders.length : r.troopers.length;
-          if (count > need) {
-            cb.checked = false;
-            toast(role === "leader" ? "领袖名额已满（" + need + " 名）" : "队员名额已满（" + need + " 名）");
-          } else if (role === "leader" && need === 1) {
-            // 一个领袖名额：选中即替换其它领袖
-            checks.forEach(function (other) {
-              if (other !== cb && other.getAttribute("data-role") === "leader") other.checked = false;
+    function summaryLine(inst) {
+      var name = inst.getAttribute("data-op-name");
+      var html = '<div class="bs-line"><b>' + esc(name) + "</b>";
+      instanceParts(inst).forEach(function (part) {
+        html += '<span class="bs-opt">' + esc((part.label ? part.label + "：" : "") + part.value) + "</span>";
+      });
+      var missing = missingChoice(inst);
+      if (missing) html += '<span class="bs-warn">待选 ' + esc(missing) + "</span>";
+      return html + "</div>";
+    }
+    function printLines(inst) {
+      var name = inst.getAttribute("data-op-name");
+      var html = '<div class="bp-line">' + esc(name) + "</div>";
+      instanceParts(inst).forEach(function (part) {
+        html += '<div class="bp-line" style="padding-left:4mm">· '
+          + esc((part.label ? part.label + "：" : "") + part.value) + "</div>";
+      });
+      var missing = missingChoice(inst);
+      if (missing) html += '<div class="bp-line" style="padding-left:4mm">· 待选 ' + esc(missing) + "</div>";
+      return html;
+    }
+
+    function collectState() {
+      var state = { v: 2, faction: {}, leaders: [], troopers: [], equipment: { faction: [], common: [] } };
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest(".b-faction-row");
+        if (!row || row.hidden) return;
+        var cid = sel.getAttribute("data-choice");
+        if (cid && sel.value) state.faction[cid] = sel.value;
+      });
+      ["leader", "trooper"].forEach(function (role) {
+        var bucket = role === "leader" ? state.leaders : state.troopers;
+        instancesOfRole(role).forEach(function (inst) {
+          var opts = {};
+          slice(inst.querySelectorAll(".b-group")).forEach(function (group) {
+            var checked = group.querySelector("input:checked");
+            if (checked) opts[group.getAttribute("data-group")] = checked.value;
+          });
+          var choices = {};
+          slice(inst.querySelectorAll(".b-op-choice select")).forEach(function (sel) {
+            var cid = sel.getAttribute("data-choice");
+            if (cid && sel.value) choices[cid] = sel.value;
+          });
+          bucket.push({ op: inst.getAttribute("data-op-name"), opts: opts, choices: choices });
+        });
+      });
+      eqChips.forEach(function (cb) {
+        if (!cb.checked) return;
+        var kind = cb.getAttribute("data-kind");
+        if (state.equipment[kind]) state.equipment[kind].push(cb.value);
+      });
+      return state;
+    }
+    function save() {
+      try { localStorage.setItem(key, JSON.stringify(collectState())); } catch (e) {}
+    }
+
+    function restore(state) {
+      if (!state || state.v !== 2) return false;
+      restoring = true;
+      factionSelects.forEach(function (sel) {
+        var cid = sel.getAttribute("data-choice") || "";
+        var value = (state.faction || {})[cid];
+        if (value) { sel.value = value; updateFactionLink(sel); }
+      });
+      var eq = state.equipment || {};
+      eqChips.forEach(function (cb) {
+        var arr = eq[cb.getAttribute("data-kind")] || [];
+        cb.checked = arr.indexOf(cb.value) >= 0;
+      });
+      ["leaders", "troopers"].forEach(function (bucket) {
+        (state[bucket] || []).forEach(function (spec) {
+          if (!spec || !spec.op) return;
+          var tile = tilesByName[spec.op];
+          if (!tile) return;
+          var inst = addInstance(tile, true, true);
+          if (!inst) return;
+          var opts = spec.opts || {};
+          Object.keys(opts).forEach(function (gi) {
+            var group = inst.querySelector('.b-group[data-group="' + gi + '"]');
+            if (!group) return;
+            var radios = slice(group.querySelectorAll("input"));
+            radios.forEach(function (radio) {
+              if (radio.value === String(opts[gi])) radio.checked = true;
             });
-          }
-        }
+          });
+          var choices = spec.choices || {};
+          Object.keys(choices).forEach(function (cid) {
+            var sel = inst.querySelector('.b-op-choice[data-choice-id="' + cid + '"] select');
+            if (!sel) return;
+            sel.value = String(choices[cid]);
+            updateChoiceLink(sel);
+          });
+        });
+      });
+      restoring = false;
+      updateConditionalChoices();
+      refreshTiles();
+      renderSummary();
+      return true;
+    }
+
+    function jumpRule(ref) {
+      if (!ref) return;
+      var target = null;
+      slice(doc.querySelectorAll(".rule-group[data-rule-names]")).forEach(function (group) {
+        if (target) return;
+        var names = (group.getAttribute("data-rule-names") || "").split("|");
+        if (names.indexOf(ref) >= 0) target = group;
+      });
+      if (!target) target = byId("sec-rules");
+      if (!target) return;
+      revealTarget(target);
+      requestAnimationFrame(function () {
+        try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { target.scrollIntoView(); }
+        target.classList.remove("flash");
+        void target.offsetWidth;
+        target.classList.add("flash");
+        setTimeout(function () { target.classList.remove("flash"); }, 1700);
+      });
+    }
+
+    /* 事件绑定 */
+    slice(root.querySelectorAll(".b-add")).forEach(function (btn) {
+      on(btn, "click", function (e) {
+        e.preventDefault();
+        addInstance(btn.closest(".b-op"), false, false);
         renderSummary();
       });
     });
-    var optionRadios = slice(root.querySelectorAll(".b-pick"));
-    optionRadios.forEach(function (radio) { on(radio, "change", renderSummary); });
+    factionSelects.forEach(function (sel) {
+      on(sel, "change", function () { updateFactionLink(sel); renderSummary(); });
+    });
     eqChips.forEach(function (cb) { on(cb, "change", renderSummary); });
+    root.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest(".b-rule-link") : null;
+      if (!link) return;
+      e.preventDefault();
+      jumpRule(link.getAttribute("data-rule-ref"));
+    });
+    if (sumToggle) {
+      on(sumToggle, "click", function () {
+        var folded = sumCard ? sumCard.classList.toggle("is-folded") : false;
+        sumToggle.setAttribute("aria-expanded", folded ? "false" : "true");
+        sumToggle.textContent = folded ? "展开" : "收起";
+      });
+    }
 
     on(byId("builder-clear"), "click", function () {
-      checks.forEach(function (cb) { cb.checked = false; });
-      optionRadios.forEach(function (radio) { radio.checked = false; });
+      slice(root.querySelectorAll(".b-inst")).forEach(function (inst) { inst.remove(); });
       eqChips.forEach(function (cb) { cb.checked = false; });
-      lsDel(key);
+      factionSelects.forEach(function (sel) { sel.value = ""; updateFactionLink(sel); });
+      updateConditionalChoices();
+      refreshTiles();
       renderSummary();
       toast("已清空编队");
     });
     on(byId("builder-copy"), "click", function () {
-      var r = roles();
+      var leaders = instancesOfRole("leader");
+      var troopers = instancesOfRole("trooper");
       var lines = ["【" + teamName() + " · 编队】"];
-      lines.push("领袖 " + r.leaders.length + "/" + leadersNeed + "：" + (r.leaders.length ? "" : "（未选）"));
-      r.leaders.forEach(function (name) {
-        lines.push("  " + name);
-        tileOptions(name).forEach(function (o) { lines.push("    · " + (o.label ? o.label + "：" : "") + o.value); });
+      factionLines().forEach(function (item) { lines.push(item.label + "：" + item.value); });
+      lines.push("领袖 " + leaders.length + "/" + leadersNeed);
+      leaders.forEach(function (inst) {
+        lines.push("  " + inst.getAttribute("data-op-name"));
+        instanceParts(inst).forEach(function (part) {
+          lines.push("    · " + (part.label ? part.label + "：" : "") + part.value);
+        });
+        var missing = missingChoice(inst);
+        if (missing) lines.push("    · 待选 " + missing);
       });
-      lines.push("队员 " + r.troopers.length + "/" + troopersNeed + "：" + (r.troopers.length ? "" : "（未选）"));
-      r.troopers.forEach(function (name) {
-        lines.push("  " + name);
-        tileOptions(name).forEach(function (o) { lines.push("    · " + (o.label ? o.label + "：" : "") + o.value); });
+      lines.push("队员 " + troopers.length + "/" + troopersNeed);
+      troopers.forEach(function (inst) {
+        lines.push("  " + inst.getAttribute("data-op-name"));
+        instanceParts(inst).forEach(function (part) {
+          lines.push("    · " + (part.label ? part.label + "：" : "") + part.value);
+        });
+        var missing = missingChoice(inst);
+        if (missing) lines.push("    · 待选 " + missing);
       });
-      var fac = equipment("faction"), com = equipment("common");
-      if (fac.length) lines.push("阵营装备：" + fac.join("、"));
-      if (com.length) lines.push("通用装备：" + com.join("、"));
-      var text = lines.join("\n");
+      var eqFaction = equipmentValues("faction");
+      var eqCommon = equipmentValues("common");
+      if (eqFaction.length) lines.push("阵营装备：" + eqFaction.join("、"));
+      if (eqCommon.length) lines.push("通用装备：" + eqCommon.join("、"));
+      copyText(lines.join("\n"));
+    });
+    function copyText(text) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(function () { toast("已复制编队摘要"); }, function () { fallbackCopy(text); });
@@ -937,7 +1554,7 @@
           fallbackCopy(text);
         }
       } catch (e) { fallbackCopy(text); }
-    });
+    }
     function fallbackCopy(text) {
       var ok = false;
       try {
@@ -951,7 +1568,6 @@
         doc.body.removeChild(ta);
       } catch (e) { ok = false; }
       if (ok) { toast("已复制编队摘要"); return; }
-      // 剪贴板被浏览器拒绝时的兜底：弹出已选中的摘要文本框，用户 Ctrl+C 即可
       try {
         var box = doc.createElement("textarea");
         box.className = "copy-fallback-text";
@@ -975,8 +1591,16 @@
         toast("复制失败，请手动选择文本");
       }
     }
-    load();
-    renderSummary();
+
+    /* 初始化：恢复本机状态 */
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { saved = null; }
+    if (!(saved && restore(saved))) {
+      updateConditionalChoices();
+      refreshTiles();
+      renderSummary();
+    }
+    factionSelects.forEach(updateFactionLink);
     on(window, "beforeprint", renderSummary);
   });
 

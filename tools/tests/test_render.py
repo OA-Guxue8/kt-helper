@@ -179,6 +179,103 @@ def test_in_place_ability_hierarchy_preserves_rules_and_source_runs():
     assert r.refs == 1 and r.total == len(blocks)
 
 
+# ---------------------------------------------------------------- 折叠与编队
+
+def test_section_shell_fold_markup():
+    closed = build.section_shell("sec-rules", "02", "阵营规则",
+                                 '<span class="sec-page">PDF p.2</span>', "<p>x</p>", "FACTION RULES")
+    assert '<section class="sec is-folded" id="sec-rules"' in closed
+    assert 'aria-expanded="false"' in closed and 'aria-controls="sec-rules-body"' in closed
+    assert '<div class="sec-body" id="sec-rules-body">' in closed
+    opened = build.section_shell("sec-overview", "01", "概览", "", "<p>x</p>", open_=True)
+    assert '<section class="sec" id="sec-overview"' in opened
+    assert 'is-folded' not in opened and 'aria-expanded="true"' in opened
+
+
+def test_nav_markup_has_fold_button():
+    html = build.nav_markup([("sec-overview", "01", "概览"), ("sec-rules", "02", "阵营规则")])
+    assert "nav-row" in html and 'id="nav-fold"' in html
+    assert 'data-target="sec-rules"' in html and "阵营规则" in html
+
+
+def test_render_rules_groups_preserve_blocks_and_refs():
+    import tempfile
+    r = build.Renderer(tempfile.mkdtemp())
+    blocks = [
+        {"k": "h3", "text": "混沌印记", "page": 2},
+        {"k": "p", "text": "选择关键词。", "page": 2},
+        {"k": "h3", "text": "恐虐"},
+        {"k": "h3", "text": "狂怒攻势"},
+        {"k": "p", "text": "此特工的近战武器拥有严重规则。"},
+        {"k": "ref", "text": "严重：规则原文。"},
+        {"k": "h2", "text": "标识/指示物"},
+        {"k": "p", "text": "说明。"},
+    ]
+    html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则")
+    assert r.total == len(blocks)          # 每个块只渲染一次
+    assert r.refs == 1
+    assert html.count('class="rule-group"') == 3
+    assert 'data-rule-names="恐虐|狂怒攻势"' in html
+    assert 'class="rg-eyebrow"' in html and "恐虐" in html
+    assert 'data-kind="ref"' in html
+
+
+def test_render_operatives_switcher_and_accordion():
+    import tempfile
+    r = build.Renderer(tempfile.mkdtemp())
+    sec = {"items": [
+        {"name": "甲", "name_en": "A", "blocks": [{"k": "p", "text": "能力。", "page": 1}]},
+        {"name": "乙", "name_en": "B", "blocks": []},
+    ]}
+    html = build.render_operatives(sec, r, "operatives", {"甲": "leader", "乙": "trooper"})
+    assert '<nav class="op-switch"' in html
+    assert 'data-op-target="op-2"' in html and '<span class="op-chip-role">领袖</span>甲' in html
+    assert 'class="op card is-folded"' in html and 'class="op-head-main"' in html
+    assert 'aria-controls="op-1-body"' in html and 'class="op-fold-body" id="op-1-body"' in html
+    assert '<span class="op-role">领袖</span>' in html
+
+
+def test_render_builder_v2_instances_and_faction_choices():
+    builder = {
+        "schema": "kt-zh-builder/2",
+        "composition": {"leaders": 1, "troopers": 2},
+        "faction_choices": [
+            {"id": "chapter_primary", "label": "主要战团战术",
+             "options": ["1.猛攻", "2.决斗家"], "rule_ref": "战团战术"},
+            {"id": "chapter_sergeant", "label": "士官额外战团战术",
+             "options": ["1.猛攻"], "rule_ref": "战团战术",
+             "show_if_leader_ability": "战团老兵"},
+        ],
+        "operative_choices": [
+            {"id": "mark", "label": "混沌印记", "options": ["恐虐", "无分"],
+             "required": True, "rule_ref": "混沌印记", "exclude": {"甲": ["恐虐"]}},
+        ],
+        "operatives": [
+            {"name": "甲", "role": "leader", "max": 1, "groups": []},
+            {"name": "乙", "role": "trooper", "max": 2, "option_distinct": True,
+             "groups": [
+                 {"label": "选项1", "mode": "pick_one", "choices": [["枪A"], ["枪B"]]},
+                 {"label": "替代", "mode": "pick_one", "choices": [["子弹A"]], "exclusive": True},
+             ]},
+        ],
+        "equipment": {"faction": [{"name": "装备A"}], "common": ["1X 弹药储备"]},
+    }
+    html, has = build.render_builder(builder, "demo", {"甲": ["战团老兵"]})
+    assert has
+    assert 'data-max="2"' in html and 'data-option-distinct="1"' in html
+    assert 'data-exclusive="1"' in html
+    assert 'data-abilities="战团老兵"' in html
+    assert 'data-show-if-leader-ability="战团老兵"' in html
+    assert 'data-choice-id="chapter_primary"' in html
+    assert 'id="sec-builder"' in html and "builder-summary-card" in html
+    assert "b-op-check" not in html
+    # 被 exclude 的「恐虐」不能出现在甲的实例选择里
+    idx = html.index('data-op-name="甲"')
+    segment = html[idx:html.index('data-op-name="乙"')]
+    assert ">恐虐<" not in segment and ">无分<" in segment
+    assert 'data-required="1"' in segment
+
+
 # ---------------------------------------------------------------- 运行
 
 if __name__ == "__main__":
