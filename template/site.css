@@ -376,7 +376,8 @@ details.roster-fold[open]>summary::after{transform:rotate(180deg)}
 details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top:1px dashed var(--line);margin-bottom:0}
 @media print{details.roster-fold{border:none;background:none;padding:0;margin:0 0 2mm}
   details.roster-fold>summary{display:none}
-  details.roster-fold .roster-blocks{margin-top:0;padding-top:0;border-top:none}}
+  details.roster-fold .roster-blocks{margin-top:0;padding-top:0;border-top:none}
+  details.cover-fold>summary::after{display:none}}
 
 /* ---------- 正文块（契约 §4 字号层级） ---------- */
 .blocks>*:first-child{margin-top:0}
@@ -939,6 +940,12 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
 .sr-empty{color:var(--ink-3);font-size:.84rem;padding:1.1rem;text-align:center}
 .search-tip{font-size:.68rem;color:var(--ink-3);padding:.5rem 1.1rem;border-top:1px solid var(--line);letter-spacing:.02em}
 /* 打印面板 */
+.print-target{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem .6rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.print-target .print-orient-label{flex:0 0 100%;margin:0 0 .1rem}
+.print-target .seg{padding:.28rem .72rem;font-size:.78rem}
+.print-tip{margin:0;padding:.45rem 1.1rem;font-size:.72rem;line-height:1.6;color:var(--ink-3);border-bottom:1px dashed var(--line);letter-spacing:.01em}
+.print-summary{margin:0;padding:.5rem 1.1rem;font-size:.8rem;font-weight:700;color:var(--accent-2);background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.print-warn{margin:0;padding:.45rem 1.1rem;font-size:.8rem;font-weight:700;color:var(--red);background:var(--red-bg);border-bottom:1px solid var(--line)}
 .print-orient{display:flex;align-items:center;gap:.5rem;padding:.7rem 1.1rem .6rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .print-orient-label{font-size:.72rem;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;font-weight:700;margin-right:.15rem}
 .seg{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:999px;padding:.32rem .85rem;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--ink-2);background:var(--card);user-select:none}
@@ -1031,6 +1038,8 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   .wrap{width:100%;max-width:none}
   .sec{break-before:page;page-break-before:always;margin:0 0 .5rem;scroll-margin-top:0}
   .sec.print-first{break-before:auto;page-break-before:auto}
+  /* 无 JS 时不会写 print-first：第一个板块与页眉同页，避免首页只剩页眉 */
+  main>section.sec:first-of-type{break-before:auto;page-break-before:auto}
   .sec.print-skip{display:none !important}
   /* 页眉：只在第一页（浏览器打印无法可靠地为每页自定义页眉/页脚，见打印菜单说明） */
   #print-head{display:block !important;margin:0 0 5mm;padding:0 0 4px;border-bottom:1.5px solid #333}
@@ -1040,8 +1049,9 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   #print-head .ph-legal{font-size:7.4pt;color:#666;margin:3px 0 0}
   /* 卡片 / 图片 / 标注 / 规则说明 / 记录表：不跨页切开（概览文字块允许顺排，避免整页留白） */
   .ov-block{break-inside:auto;page-break-inside:auto}
+  .ov-proto,.ov-cover{break-inside:avoid;page-break-inside:avoid}
   .intro-blocks,.item,.rule-group,.op-card,.op-kw,.op-art,.blk-fig,.blk-note,.blk-faq,.blk-update,.blk-warn,.blk-ref,.rules-note,.rules-note-body{break-inside:avoid;page-break-inside:avoid}
-  .blk-p,.blk-li,.blk-h2,.blk-h3{break-inside:avoid;page-break-inside:avoid}
+  .blk-p,.blk-li,.blk-h2,.blk-h3{break-inside:avoid;page-break-inside:avoid;orphans:2;widows:2}
   /* 标题跟着下一段；卡头/卡图与正文同页开始 */
   .sec-head,.item-head,.rule-group-head,.op-head,.op-head-main,.op-media,.blk-h2,.blk-h3,.rules-note-title{break-after:avoid;page-break-after:avoid}
   /* 规则组：打印成“浅底卡”，组头浅色 */
@@ -1123,8 +1133,26 @@ mark.jump{background:color-mix(in srgb,var(--accent) 32%,transparent);color:var(
   .kw{border-bottom:none !important;background:transparent !important;color:inherit !important}
   .fallback-notice{display:block !important;border:1px solid #999 !important;background:#f5f0ec !important;color:#111 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .fallback-notice b{color:#8a3416 !important}
-  /* 横向打印：概览的封面说明整块移到下一页，避免只溢出两行形成近空白页 */
-  html[data-print-orient="landscape"] .ov-cover{break-before:page;page-break-before:always}
+  /* 输出目标：打印到纸 = 省墨模式——大色块改白底，保留彩色左边框/文字；插图缩小，文字保持深色 */
+  html[data-print-target="paper"] .blk-note,
+  html[data-print-target="paper"] .blk-faq,
+  html[data-print-target="paper"] .blk-update,
+  html[data-print-target="paper"] .blk-warn,
+  html[data-print-target="paper"] .blk-ref,
+  html[data-print-target="paper"] .rules-note,
+  html[data-print-target="paper"] .fallback-notice{background:#fff !important}
+  html[data-print-target="paper"] .blk-note{border-left-color:#1e5a26 !important}
+  html[data-print-target="paper"] .blk-faq,html[data-print-target="paper"] .blk-warn{border-left-color:#8f1f17 !important}
+  html[data-print-target="paper"] .blk-update{border-left-color:#4c2e8f !important}
+  html[data-print-target="paper"] .blk-ref,html[data-print-target="paper"] .rules-note{border-left-color:#b42318 !important}
+  html[data-print-target="paper"] .rule-group-head,
+  html[data-print-target="paper"] .item-head{background:#fff !important}
+  html[data-print-target="paper"] .op-card img{max-height:44mm !important}
+  html[data-print-target="paper"] .op-art img{max-height:42mm !important}
+  html[data-print-target="paper"] .blk-fig img{max-height:80mm !important}
+  html[data-print-target="paper"] .op-kw img{max-height:6mm !important}
+  /* 横向打印：概览块整块不拆页；不再强制封面换页（旧规则会在概览长时留下近空白页） */
+  html[data-print-orient="landscape"] .ov-cover{break-inside:avoid;page-break-inside:avoid}
   /* 打印方向：横向时装备/计谋用两列卡片网格，其余整行 */
   html[data-print-orient="landscape"] .item-list{column-count:2;column-gap:6mm;display:block}
   html[data-print-orient="landscape"] .item{break-inside:avoid;page-break-inside:avoid;display:block;width:100%}

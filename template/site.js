@@ -521,19 +521,32 @@
     });
   });
 
-  /* ---------------- 打印：板块自选 ---------------- */
+  /* ---------------- 打印：板块自选 + 输出目标（纸 / PDF 自适应） ----------------
+     浏览器无法得知用户最终打到纸还是存 PDF，所以给两个输出目标：
+       pdf   = 保留彩色标注，适合「另存为 PDF」或彩色打印；
+       paper = 去掉大色块、缩小插图，适合普通纸张打印（省墨、文字保持深色）。 */
   safe(function () {
     var menu = byId("print-menu");
     if (!menu) return;
+    /* 原生 details（PDF 编成原文 / 封面说明）在 HTML 里默认 open：保证无 JS 时打印/阅读内容完整；
+       有 JS 时恢复成折叠，打印前 beforeprint 再自动展开。 */
+    slice(doc.querySelectorAll("details.cover-fold, details.roster-fold")).forEach(function (d) {
+      if (d.open) d.open = false;
+    });
     var units = PAGE.printUnits || [];
     var key = "kt2:print:" + (PAGE.kind || "site") + ":" + (PAGE.slug || "site");
+    var TARGET_KEY = "kt2:print-target";
     var boxes = byId("print-opts");
     var all = byId("print-all");
     var none = byId("print-none");
     var go = byId("print-go");
     var openBtn = byId("print-btn");
     var closeBtn = byId("print-close");
+    var warnEl = byId("print-warn");
+    var summaryEl = byId("print-summary");
+    var targetHint = byId("print-target-hint");
     var sel = null;
+    var currentTarget = lsGet(TARGET_KEY, "pdf") === "paper" ? "paper" : "pdf";
 
     function defaults() {
       return units.filter(function (u) { return !u.empty; }).map(function (u) { return u.id; });
@@ -550,6 +563,36 @@
       } catch (e) { return defaults(); }
     }
     function save() { try { localStorage.setItem(key, JSON.stringify(sel)); } catch (e) {} }
+
+    function targetHintText() {
+      return currentTarget === "paper"
+        ? "打印到纸：在打印对话框里选择打印机；自动去掉大色块、缩小插图以省墨，文字保持深色可读。"
+        : "保存为 PDF：在打印对话框把「目标」改为「另存为 PDF」；保留彩色标注，关键词链接在 PDF 里仍可点击。";
+    }
+
+    function updateSummary() {
+      if (!summaryEl) return;
+      var count = units.filter(function (u) { return !u.empty && sel.indexOf(u.id) >= 0; }).length;
+      var orientTxt = currentOrient === "landscape" ? "A4 横向" : "A4 纵向";
+      var targetTxt = currentTarget === "paper" ? "打印到纸（省墨）" : "保存为 PDF（彩色）";
+      summaryEl.textContent = "将输出：" + orientTxt + " · " + count + " 个板块 · " + targetTxt;
+      if (warnEl && count > 0) warnEl.hidden = true;
+    }
+
+    function applyPrintTarget(t) {
+      currentTarget = t === "paper" ? "paper" : "pdf";
+      root.setAttribute("data-print-target", currentTarget);
+      var pdf = byId("target-pdf");
+      var paper = byId("target-paper");
+      if (pdf) pdf.checked = currentTarget === "pdf";
+      if (paper) paper.checked = currentTarget === "paper";
+      var pdfLabel = byId("target-pdf-label");
+      var paperLabel = byId("target-paper-label");
+      if (pdfLabel) pdfLabel.classList.toggle("on", currentTarget === "pdf");
+      if (paperLabel) paperLabel.classList.toggle("on", currentTarget === "paper");
+      if (targetHint) targetHint.textContent = targetHintText();
+      updateSummary();
+    }
 
     function apply() {
       var byIdMap = {};
@@ -573,6 +616,7 @@
         var labels = units.filter(function (u) { return !u.empty && sel.indexOf(u.id) >= 0; }).map(function (u) { return u.label; });
         scope.textContent = labels.length ? labels.join("、") : "无（请在打印菜单中选择板块）";
       }
+      updateSummary();
     }
 
     function renderMenu() {
@@ -593,19 +637,36 @@
           if (cb.checked) { if (sel.indexOf(id) < 0) sel.push(id); }
           else { sel = sel.filter(function (x) { return x !== id; }); }
           save();
+          updateSummary();
         });
       });
+      updateSummary();
     }
 
-    function open() { sel = load(); renderMenu(); applyPrintOrientation(currentOrient); menu.hidden = false; }
+    function open() {
+      sel = load();
+      renderMenu();
+      applyPrintOrientation(currentOrient);
+      applyPrintTarget(currentTarget);
+      if (warnEl) warnEl.hidden = true;
+      updateSummary();
+      menu.hidden = false;
+    }
     function close() { menu.hidden = true; }
     sel = load();
     renderMenu();
+    applyPrintTarget(currentTarget);
     on(byId("orient-portrait"), "change", function () {
-      if (this.checked) { applyPrintOrientation("portrait"); lsSet(ORIENT_KEY, "portrait"); }
+      if (this.checked) { applyPrintOrientation("portrait"); lsSet(ORIENT_KEY, "portrait"); updateSummary(); }
     });
     on(byId("orient-landscape"), "change", function () {
-      if (this.checked) { applyPrintOrientation("landscape"); lsSet(ORIENT_KEY, "landscape"); }
+      if (this.checked) { applyPrintOrientation("landscape"); lsSet(ORIENT_KEY, "landscape"); updateSummary(); }
+    });
+    on(byId("target-pdf"), "change", function () {
+      if (this.checked) { applyPrintTarget("pdf"); lsSet(TARGET_KEY, "pdf"); }
+    });
+    on(byId("target-paper"), "change", function () {
+      if (this.checked) { applyPrintTarget("paper"); lsSet(TARGET_KEY, "paper"); }
     });
 
     on(openBtn, "click", open);
@@ -614,13 +675,19 @@
     on(all, "click", function () { sel = defaults(); save(); renderMenu(); });
     on(none, "click", function () { sel = []; save(); renderMenu(); });
     on(go, "click", function () {
+      if (!sel.length) {
+        if (warnEl) warnEl.hidden = false;
+        return;
+      }
       applyPrintOrientation(currentOrient);
+      applyPrintTarget(currentTarget);
       apply();
       close();
       setTimeout(function () { try { window.print(); } catch (e) {} }, 60);
     });
     on(window, "beforeprint", function () {
       applyPrintOrientation(currentOrient);
+      applyPrintTarget(currentTarget);
       apply();
     });
     on(doc, "keydown", function (e) { if (e.key === "Escape" && !menu.hidden) close(); });
