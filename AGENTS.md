@@ -53,6 +53,7 @@ python tools/extract_art.py           # 英文 PDF -> assets/art-NN.png，写 op
 python tools/extract_gw_weapons.py    # 英文 PDF 文字层 -> gw-weapons.json
 python tools/build.py --all           # -> dist/site
 python tools/verify.py                # 核对本次网页、素材与 PDF
+python tools/verify.py --quick --team 队名片段   # 试做陌生 PDF：只查这一支，缺图/编队只算警告
 python tools/extract_zh.py --force-fallback 队名片段   # 在实验副本执行，会写入队伍数据
 ```
 

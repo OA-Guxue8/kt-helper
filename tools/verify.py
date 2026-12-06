@@ -2,8 +2,9 @@
 """整站/整库自检：逐页文本完整性、结构完整、素材存在、站点产物、禁用话术。
 
 用法：
-  python tools/verify.py            # 全量
-  python tools/verify.py --quick    # 跳过与 PDF 的逐页重比对（只查 JSON 与站点）
+  python tools/verify.py                      # 全量
+  python tools/verify.py --quick              # 跳过与 PDF 的逐页重比对（只查 JSON 与站点）
+  python tools/verify.py --quick --team 队名片段  # 只查一支（试做陌生 PDF 时用；样例缺素材算警告）
 """
 from __future__ import annotations
 
@@ -27,6 +28,20 @@ SECTION_TITLES = ["概览", "阵营规则", "阵营装备", "战略计谋", "交
 
 errors: list[str] = []
 warnings: list[str] = []
+# 发布范围（config/site-teams.json 登记的队伍）与本次校验范围（--team 片段筛选）
+REGISTERED: set[str] = set()
+SCOPE: set[str] = set()
+
+
+def load_registered() -> set[str]:
+    """发布范围：site-teams.json 里登记的 slug。未登记 = 试做/草稿队伍，要求可放宽。"""
+    path = os.path.join(ROOT, "config", "site-teams.json")
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            data = json.load(f)
+    except OSError:
+        return set()
+    return {str(t["slug"]) for t in data.get("teams", []) if t.get("slug")}
 
 
 def load_config() -> dict:
@@ -115,22 +130,25 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
             errors.append(f"[{slug}] 特工卡 {op.get('name')} 缺卡图")
         if not op.get("blocks"):
             warnings.append(f"[{slug}] 特工卡 {op.get('name')} 没有能力文字")
-    # 素材存在性
+    # 素材存在性：整目录缺失 = 干净检出/还没抽取，只警告；目录在但引用文件缺 = 错误
     assets_dir = os.path.join(TEAMS, slug, "assets")
-    missing = 0
-    for b in iter_blocks(team):
-        if b.get("k") == "img":
-            if not os.path.exists(os.path.join(assets_dir, b["file"])):
+    if not os.path.isdir(assets_dir):
+        warnings.append(f"[{slug}] 素材目录不存在（干净检出/未抽取时正常，跑 extract_zh.py 生成）")
+    else:
+        missing = 0
+        for b in iter_blocks(team):
+            if b.get("k") == "img":
+                if not os.path.exists(os.path.join(assets_dir, b["file"])):
+                    missing += 1
+        for op in ops:
+            for card in op.get("card", []):
+                if not os.path.exists(os.path.join(assets_dir, card["file"])):
+                    missing += 1
+            kw = op.get("keywords_img")
+            if kw and not os.path.exists(os.path.join(assets_dir, kw["file"])):
                 missing += 1
-    for op in ops:
-        for card in op.get("card", []):
-            if not os.path.exists(os.path.join(assets_dir, card["file"])):
-                missing += 1
-        kw = op.get("keywords_img")
-        if kw and not os.path.exists(os.path.join(assets_dir, kw["file"])):
-            missing += 1
-    if missing:
-        errors.append(f"[{slug}] 有 {missing} 个引用图片不存在（先跑 extract_zh.py）")
+        if missing:
+            errors.append(f"[{slug}] 有 {missing} 个引用图片不存在（先跑 extract_zh.py）")
     # 全身模型图（抽不到不算致命，但要在警告里看到）
     art_missing = 0
     for op in ops:
@@ -142,10 +160,13 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
             art_missing += 1
     if art_missing:
         warnings.append(f"[{slug}] 有 {art_missing}/{len(ops)} 张特工缺全身图（跑 extract_art.py）")
-    # 编队数据
+    # 编队数据：登记队伍必须有；试做/草稿队伍缺编队只算警告（一档交付）
     builder_path = os.path.join(TEAMS, slug, "builder.json")
     if not os.path.exists(builder_path):
-        errors.append(f"[{slug}] 缺少 builder.json（编队数据）")
+        if slug in REGISTERED:
+            errors.append(f"[{slug}] 缺少 builder.json（编队数据）")
+        else:
+            warnings.append(f"[{slug}] 缺少 builder.json（编队工具暂不显示；补齐后即二档成品）")
     else:
         try:
             b = json.load(open(builder_path, encoding="utf-8"))
@@ -337,22 +358,25 @@ def check_loader_feedback(html: str, label: str) -> None:
 
 def verify_site() -> None:
     if not os.path.isdir(DIST):
-        warnings.append("dist/site 不存在（还没构建）")
+        warnings.append("dist/site 不存在（还没构建；预览单队用 python tools/build.py <slug>）")
         return
-    index = os.path.join(DIST, "index.html")
-    if not os.path.exists(index):
-        errors.append("缺少 dist/site/index.html")
-    else:
-        try:
-            with open(index, encoding="utf-8") as f:
-                index_html = f.read()
-            check_loader_feedback(index_html, "index.html")
-        except OSError as e:
-            errors.append(f"[站点] index.html 读取失败：{e}")
+    if not SCOPE:
+        index = os.path.join(DIST, "index.html")
+        if not os.path.exists(index):
+            errors.append("缺少 dist/site/index.html")
+        else:
+            try:
+                with open(index, encoding="utf-8") as f:
+                    index_html = f.read()
+                check_loader_feedback(index_html, "index.html")
+            except OSError as e:
+                errors.append(f"[站点] index.html 读取失败：{e}")
     with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
         team_index = json.load(f)
     for row in team_index:
         slug = row["slug"]
+        if SCOPE and slug not in SCOPE:
+            continue
         path = os.path.join(DIST, f"{slug}.html")
         if not os.path.exists(path):
             errors.append(f"[站点] 缺少 {slug}.html")
@@ -369,7 +393,10 @@ def verify_site() -> None:
                 errors.append(f"[站点] {slug}.html 缺少板块文字「{title}」")
         # 折叠阅读版：6 个板块头 + 编队工具并入概览；编队摘要仍在打印中输出
         if 'id="builder"' not in html:
-            errors.append(f"[站点] {slug}.html 缺少编队工具（#builder）")
+            if slug in REGISTERED:
+                errors.append(f"[站点] {slug}.html 缺少编队工具（#builder）")
+            else:
+                warnings.append(f"[站点] {slug}.html 没有编队工具（草稿队伍缺 builder.json 时正常）")
         sec_count = len(re.findall(r'data-sec="sec-', html))
         if sec_count != 6:
             warnings.append(f"[站点] {slug}.html 板块数 {sec_count}（预期 6）")
@@ -467,14 +494,75 @@ def verify_site() -> None:
 
 
 
+def _team_matches(slug: str, meta: dict, source: dict, filters: list[str]) -> bool:
+    hay = " ".join([slug, str(meta.get("name_zh") or ""), str(meta.get("name_en") or ""),
+                    str((source or {}).get("file") or "")])
+    return any(f and f in hay for f in filters)
+
+
+def _parse_team_filters(argv: list[str]) -> list[str]:
+    filters = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--team" and i + 1 < len(argv):
+            filters.append(argv[i + 1])
+            i += 2
+            continue
+        if a.startswith("--team="):
+            filters.append(a.split("=", 1)[1])
+        i += 1
+    return [f.strip() for f in filters if f.strip()]
+
+
 def main() -> None:
     quick = "--quick" in sys.argv
     cfg = load_config()
     with open(os.path.join(TEAMS, "index.json"), encoding="utf-8") as f:
         index = json.load(f)
-    print(f"检查 {len(index)} 支队伍…")
-    for row in index:
-        verify_team(row["slug"], cfg, quick)
+    global REGISTERED, SCOPE
+    REGISTERED = load_registered()
+    filters = _parse_team_filters(sys.argv)
+    if filters:
+        SCOPE = {row["slug"] for row in index
+                 if _team_matches(row["slug"], row, row, filters)}
+        if not SCOPE:
+            for name in sorted(os.listdir(TEAMS)):
+                if name.startswith("_"):
+                    continue
+                team_json = os.path.join(TEAMS, name, "team.json")
+                if not os.path.isfile(team_json):
+                    continue
+                try:
+                    data = json.load(open(team_json, encoding="utf-8"))
+                except Exception:
+                    continue
+                if _team_matches(name, data.get("meta") or {}, data.get("source") or {}, filters):
+                    SCOPE.add(name)
+        if not SCOPE:
+            raise SystemExit("--team 没有匹配到队伍：" + " / ".join(filters))
+        print(f"检查 {len(SCOPE)} 支队伍（--team {' / '.join(filters)}）…")
+        covered = set()
+        for row in index:
+            if row["slug"] not in SCOPE:
+                continue
+            covered.add(row["slug"])
+            verify_team(row["slug"], cfg, quick)
+        for slug in sorted(SCOPE - covered):
+            team_json = os.path.join(TEAMS, slug, "team.json")
+            try:
+                data = json.load(open(team_json, encoding="utf-8"))
+            except Exception as e:
+                errors.append(f"[{slug}] team.json 解析失败：{e}")
+                continue
+            if data.get("schema") == "kt-zh-team-fallback/1":
+                warnings.append(f"[{slug}] 按页兜底队伍：跳过六板块数据校验（页面为按页美化版）")
+            else:
+                verify_team(slug, cfg, quick)
+    else:
+        print(f"检查 {len(index)} 支队伍…")
+        for row in index:
+            verify_team(row["slug"], cfg, quick)
     verify_site()
     print()
     if warnings:
@@ -490,7 +578,8 @@ def main() -> None:
         if len(errors) > 120:
             print(f"  … 其余 {len(errors) - 120} 条省略")
         raise SystemExit(1)
-    print(f"\n✓ 全部通过（{len(index)} 队；警告 {len(warnings)} 条）")
+    label = len(SCOPE) if SCOPE else len(index)
+    print(f"\n✓ 全部通过（{label} 队；警告 {len(warnings)} 条）")
 
 
 if __name__ == "__main__":
