@@ -1541,39 +1541,74 @@ def norm_text(text: str) -> str:
 
 
 def fallback_team(pdf: str, reason: object) -> dict:
-    """版式识别失败时的兜底：按页保留全部文字（不丢内容），页面标注“未识别版式”。"""
+    """版式识别失败时的兜底：按页保留全部文字与插图（不丢内容），页面标注“未识别版式”。
+
+    只做「按页顺序 + 图片按纵向位置插入」，不猜板块结构；文字与图片都进页面，
+    保证换任何汉化组的奇怪排版时，仍是一张样式统一、可折叠、可打印的美化阅读页。
+    """
     import hashlib
     import pymupdf
     base = os.path.basename(pdf)
     m = re.search(r"v(\d+\.\d+)", base)
     version = "v" + m.group(1) if m else ""
     name_zh = re.split(r"\s+官中修订版|\s+v\d", base)[0].strip()
+    slug = SLUG_OVERRIDES.get(base) or re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team"
+    out_dir = os.path.join(OUT_BASE, slug)
+    assets_dir = os.path.join(out_dir, "assets")
+    os.makedirs(assets_dir, exist_ok=True)
+    for old in os.listdir(assets_dir):
+        if old.startswith("fig-"):
+            try:
+                os.remove(os.path.join(assets_dir, old))
+            except OSError:
+                pass
     doc = pymupdf.open(pdf)
+    sink = AssetSink(doc, assets_dir)
     pages = []
     total = 0
     images = 0
+    kept = 0
     for pno, page in enumerate(doc):
-        blocks = []
-        for bi, b in enumerate(page.get_text("blocks")):
+        entries = []
+        for b in page.get_text("blocks"):
             if b[6] != 0:
                 continue
             t = (b[4] or "").strip()
             if not t:
                 continue
-            blocks.append({"k": "p", "text": t.replace("\n", ""), "runs": [], "page": pno + 1})
-            total += len(t.replace("\n", ""))
-        images += len(page.get_images(full=True))
-        pages.append({"page": pno + 1, "blocks": blocks})
+            text = t.replace("\n", "")
+            total += len(text)
+            entries.append((b[1], 0, {"k": "p", "text": text, "runs": [], "page": pno + 1}))
+        seen: set[tuple] = set()
+        for info in page.get_image_info(xrefs=True):
+            x0, y0, x1, y1 = [round(v, 1) for v in info["bbox"]]
+            w, h = round(x1 - x0, 1), round(y1 - y0, 1)
+            if w < 36 or h < 8:
+                continue
+            key = (info["xref"], x0, y0, x1, y1)
+            if key in seen:
+                continue
+            seen.add(key)
+            images += 1
+            try:
+                fn = sink.save({"xref": info["xref"]}, "fig")
+            except Exception:
+                continue
+            kept += 1
+            entries.append((y0, 1, {"k": "img", "role": "figure", "file": fn, "page": pno + 1,
+                                    "w": info["width"], "h": info["height"]}))
+        entries.sort(key=lambda e: (e[0], e[1]))
+        pages.append({"page": pno + 1, "blocks": [b for _, _, b in entries]})
     sha = hashlib.sha256(open(pdf, "rb").read()).hexdigest()
     return {
         "schema": "kt-zh-team-fallback/1",
-        "slug": re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team",
+        "slug": slug,
         "meta": {"name_zh": name_zh, "name_en": "", "version": version,
                  "subtitle": "", "fallback": True},
         "source": {"kind": "人工汉化小队规则", "file": base, "sha256": sha, "pages": len(doc)},
         "pages": pages,
         "audit": {"fallback": True, "reason": str(reason), "text_pages": len(doc),
-                  "text_chars": total, "images_in_pdf": images, "images_kept": 0,
+                  "text_chars": total, "images_in_pdf": images, "images_kept": kept,
                   "page_char_mismatch": []},
     }
 
@@ -1640,7 +1675,8 @@ def main() -> None:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         a = data["audit"]
         if data.get("schema") == "kt-zh-team-fallback/1":
-            print(f"   {data['slug']}: [按页兜底] {a['text_chars']}字 {a['text_pages']}页", flush=True)
+            print(f"   {data['slug']}: [按页兜底] {a['text_chars']}字 {a['text_pages']}页 "
+                  f"{a.get('images_kept', 0)}图", flush=True)
         else:
             secs = data["sections"]
             print(f"   {data['slug']}: {a['text_chars']}字 {a['images_kept']}/{a['images_in_pdf']}图 "

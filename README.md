@@ -49,6 +49,17 @@ python tools/build.py raveners
 
 用浏览器打开 `dist/site/raveners.html`，试试顶栏字号、板块折叠/展开全部、点按词条打开释义窗、特工区切换条与编队选项。未生成本地图片时，构建会列出缺少的素材；可预览文字与交互。逐字核对、卡图和打印质量须在准备好源 PDF 后另行验收。
 
+## 只有一份新的汉化 PDF？
+
+不用改代码：把 PDF 放进中文目录、填好 `config/paths.local.json` 的 `zh_team_dir`，然后
+
+```bash
+python tools/extract_zh.py "队名片段"   # 输出里会给出 <slug>
+python tools/build.py <slug>            # -> dist/site/<slug>.html
+```
+
+版式能识别时直接出六板块美化版；认不出时自动转「按页阅读」美化版（文字 + 插图 + 词条浮层 + 折叠 + 打印都在，不会白屏）。完整判断标准与零基础提示词见[零基础接手指南 §6.6](docs/10-零基础接手指南.md)，兜底机制见[版式兼容与兜底](docs/06-版式兼容与兜底.md)。
+
 ## 从 PDF 重建完整站点
 
 1. 准备与[队伍清单](config/site-teams.json)文件名相符的人工汉化 PDF，以及与[全身图映射](config/art-map.json)相符的 GW 官方英文 PDF。

@@ -1750,10 +1750,17 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
                       "ids": [sid], "empty": not blocks})
         section_html.append(section_shell(sid, f"{idx:02d}", title, page_hint, body, open_=(idx == 1)))
 
+    img_count = 0
+    for page in pages:
+        for b in (page.get("blocks") or []):
+            if isinstance(b, dict) and b.get("k") == "img":
+                img_count += 1
+    preserved = "文字" + ("与 " + str(img_count) + " 张插图" if img_count else "")
     notice = (
         '<div class="fallback-notice" role="status">'
-        '<b>该 PDF 的版式未被抽取器识别，已按页原样呈现。</b>'
-        "<span>请更新抽取规则（tools/extract_zh.py）后重新生成；当前页面不保证板块分类。</span>"
+        '<b>该 PDF 的版式未被抽取器识别，已改为按页阅读。</b>'
+        "<span>本页" + preserved + "都按 PDF 页顺序保留，可折叠、搜索与打印；"
+        "只是暂未分成六板块。若需要六板块美化版，按 docs/06 更新抽取规则（tools/extract_zh.py）后重新生成。</span>"
         "</div>"
     )
     nav_html = nav_markup(nav_items, "按页导航")
