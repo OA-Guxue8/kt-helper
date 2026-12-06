@@ -875,6 +875,8 @@ def render_overview(team: dict, r: Renderer, builder_html: str = "",
 def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
     items = sec.get("items") or []
     parts = []
+    # 根据 section key 确定类型（strategic/firefight/equipment）
+    item_type = {"strategic": "strategic", "firefight": "firefight", "equipment": "equipment"}.get(sid, "")
     for i, it in enumerate(items):
         if not isinstance(it, dict):
             continue
@@ -887,7 +889,8 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str) -> str:
         if name:
             name_html = ('<h3 id="' + iid + '-name" data-search data-kind="' + esc_attr(label) + '">'
                          + esc(name) + "</h3>")
-        parts.append('<article class="item card" id="' + iid + '">')
+        type_attr = ' data-type="' + esc_attr(item_type) + '"' if item_type else ""
+        parts.append('<article class="item card"' + type_attr + ' id="' + iid + '">')
         parts.append('<header class="item-head"><span class="item-idx">' + f"{i + 1:02d}" + "</span>"
                      + name_html + page_html
                      + '<button class="fold-btn item-toggle" type="button" aria-expanded="true"'
