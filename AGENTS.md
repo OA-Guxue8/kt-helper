@@ -20,7 +20,7 @@
 
 如果你已经读过零基础指南，或者你是熟悉本项目的开发者：
 
-在仓库根目录先运行 `python -X utf8 tools/tests/test_data.py`。此项只用标准库，无需 PDF、素材或本机配置。安装依赖后，用 `python tools/tests/run_all.py` 跑渲染与数据契约，再用 `python tools/build.py raveners` 预览单队。缺图预览和完整验收的区别见 [README](README.md)。
+在仓库根目录先运行 `python -X utf8 tools/tests/test_data.py`。此项只用标准库，无需 PDF、素材或本机配置（总规逐字数据 `data/core/` 与悬浮词条的可复现性也在其中校验）。安装依赖后，用 `python tools/tests/run_all.py` 跑渲染与数据契约，再用 `python tools/build.py raveners` 预览单队。缺图预览和完整验收的区别见 [README](README.md)。
 
 ### 完整抽取环境
 
@@ -33,6 +33,7 @@ python -m pip install -r requirements.txt
 - `zh_team_dir`：中文人工汉化小队 PDF 所在目录
 - `en_team_dir`：官方英文 PDF 目录（全身图、特工属性、武器表）
 - `site_dir`：站点仓库目录（GitHub Pages 克隆，`--push` 时用）
+- `core_rules_pdf`：人工汉化总规 PDF（**只有总规出新版、重建悬浮词条时才需要**；日常构建用仓库里的 `data/core/core-rules.json`）
 
 Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
 
@@ -42,6 +43,7 @@ Windows 控制台乱码：`$env:PYTHONIOENCODING='utf-8'`。
 
 ```powershell
 python tools/make_site.py              # 单测 → 中文抽取 → 全身图 → 英文武器表 → 构建 → 自检（--push 发布）
+python tools/make_site.py --core       # 总规出新版：在中文抽取后追加总规逐字数据 + 悬浮词条重建，再走后续步骤
 ```
 
 单独跑：
@@ -49,6 +51,8 @@ python tools/make_site.py              # 单测 → 中文抽取 → 全身图 �
 ```powershell
 python tools/tests/run_all.py          # 渲染 + 数据契约测试（改 build.py / 数据后必跑）
 python tools/extract_zh.py            # PDF -> team.json（含审计 + 本队词条）
+python tools/extract_core.py          # 总规 PDF -> data/core/core-rules.json（逐页审计，异常页 0 才通过）
+python tools/build_core_terms.py      # 总规逐字数据 -> data/glossary/core-terms.json（悬浮词条，禁止手改）
 python tools/extract_art.py           # 英文 PDF -> assets/art-NN.png，写 operatives[].art
 python tools/extract_gw_weapons.py    # 英文 PDF 文字层 -> gw-weapons.json
 python tools/build.py --all           # -> dist/site
@@ -64,7 +68,9 @@ python tools/extract_zh.py --force-fallback 队名片段   # 在实验副本执�
 ## 3. 当前范围
 
 `config/site-teams.json` 登记的 **6 支样例**：raveners / angels-of-death / legionaries / exaction-squad / plague-marines / nemesis-claw。
-不在范围：总规页面、全部小队、比赛记录表、骰子计分、规则裁决。编队只做 PDF 写明的名单、数量上限、选项与必选关键词适配；不做计谋联动/计分等深层合法性校验。
+**总规数据在范围内**：`data/core/core-rules.json`（总规 v12.1 逐字数据）与 `data/glossary/core-terms.json`（88 条悬浮词条）只服务队伍页的悬浮词条，均由工具生成。
+**总规页面仍不在范围**：不生成总规阅读页；总规正文只作词条来源。
+不在范围：全部小队、比赛记录表、骰子计分、规则裁决。编队只做 PDF 写明的名单、数量上限、选项与必选关键词适配；不做计谋联动/计分等深层合法性校验。
 
 ---
 
@@ -75,9 +81,14 @@ data/teams/<slug>/team.json     正文（逐字）+ 卡图 + overview + 6 板块
 data/teams/<slug>/builder.json  编队数据（PDF 记录表逐字：特工/选项/装备；v2 加 max/阵营规则选择/特工选择）
 data/teams/<slug>/assets/       卡图、插图、art-NN.png（不入库，可重建）
 data/teams/_fallback-demo/      版式兜底演示（不入 index）
-data/glossary/core-terms.json   总规逐字词条（悬浮查询专用）
+data/glossary/core-terms.json   悬浮词条（build_core_terms.py 从 core-rules.json 生成，禁止手改）
+data/core/core-rules.json       总规 v12.1 逐字数据（extract_core.py 生成；词条原文与页码依据）
+data/core/assets/               总规插图导出（不入库，可重建）
 config/art-map.json             当前特工名 -> 英文全身图 slug（新增队伍补这里）
+config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总规 PDF；不入库）
 ```
+
+生成关系：总规 PDF → `tools/extract_core.py` → `data/core/core-rules.json` → `tools/build_core_terms.py` → `data/glossary/core-terms.json` → 页面悬浮词条。总规正文只作词条来源，不生成总规页面。
 
 块类型：`h2/h3/p/li/note/faq/update/warn/ref/img`。
 - `ref` = PDF 条目下的规则解释；模板必须 inline 显示（打印用）。
@@ -105,6 +116,9 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 - 抽取审计异常：改抽取器；禁止手改 team.json 正文。
 - 全身图抽错/缺失：`config/art-map.json` 映射或 `extract_art.py` 的选人页匹配；卡图本身才是权威。
 - 悬浮词条过多/过少：词条来自 PDF ref 与总规词库；`priority=1` 的通用词建议每节只标一次。
+- **总规词条禁止手改**：`data/glossary/core-terms.json` 只能由 `build_core_terms.py` 从 `data/core/core-rules.json` 生成；`test_data.py` 会重建比对，手改必红。要改词条范围/合并规则，改生成器再重跑。
+- **总规出新版**：放新 PDF → 改 `config/paths.local.json` 的 `core_rules_pdf` → `python tools/extract_core.py`（看逐页审计 0 异常、版本号自动识别）→ `python tools/build_core_terms.py`（看词条数/分组/priority）→ 单测/`verify.py` → 提交 `core-rules.json` + `core-terms.json`；或直接 `python tools/make_site.py --core`。
+- **sha 与页码核对**：`core-rules.json.source.sha256` 是抽取时 PDF 指纹，`verify.py` 会核对配置的 `core_rules_pdf` 是不是同一份；词条 `source.page` 是总规 PDF 实物页码（含封面），新版页码会整体后移，别沿用旧页码。
 - 打印发虚：打印必须强制浅色（深色主题变量会把打印变成浅底浅字）。
 - 打印跨页：卡片/图/表格/ref 组 `break-inside: avoid`。
 - 编队选项对不上：builder 的选项/装备必须来自记录表逐字行；阵营规则选择（战团战术/混沌印记）的选项必须来自阵营规则标题/正文，构建会校验。
@@ -124,6 +138,7 @@ config/art-map.json             当前特工名 -> 英文全身图 slug（新增
 - [ ] 所有登记特工的全身图全部显示、无破图、手机不溢出
 - [ ] 首屏加载反馈：慢网下有百分比/阶段/已载入图片数，进度不倒退，解析完才 100% 并淡出；无 JS 不显示、打印隐藏
 - [ ] 悬浮词条：抽 10 条与 JSON/PDF 原文一致；打印时不影响排版
+- [ ] 总规数据：`extract_core.py` 审计 0 异常；`core-terms.json` 由 `build_core_terms.py` 重新生成无差异（单测重建比对）；`verify.py` 无 `[总规]` 错误
 - [ ] 编队：可满编、数量上限/可重复、战团战术/混沌印记、选项互斥、复制摘要、刷新保留
 - [ ] 特工区：切换条吸顶、上一张/下一张、手风琴一次一张、深链展开正确
 - [ ] A4 纵向/横向各打一份：无跨页截断、无空白页；打印到纸/保存为 PDF 两种输出目标都试；无 JS 打印内容完整

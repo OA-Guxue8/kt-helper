@@ -5,9 +5,10 @@
 在 site-teams.json 加一行，再跑本脚本。
 
 用法：
-    python tools/make_site.py                 # 抽取(登记队伍) -> 自检 -> 构建 5 队 + 总目录
+    python tools/make_site.py                 # 抽取(登记队伍) -> 自检 -> 构建 6 队 + 总目录
     python tools/make_site.py --push          # 再同步并推送到站点仓库
     python tools/make_site.py --skip-extract  # 只自检+构建（PDF 没更新时）
+    python tools/make_site.py --core          # 先重建总规逐字数据 + 悬浮词条（总规出新版时）
     python tools/make_site.py --team 瘟疫战士   # 只处理某队（文件名片段，可多个）
 
 每一步失败都会立刻停下并给出原因；不会带着错误继续生产。
@@ -34,6 +35,7 @@ def run(title: str, args: list[str]) -> None:
 def main() -> None:
     push = "--push" in sys.argv
     skip_extract = "--skip-extract" in sys.argv
+    rebuild_core = "--core" in sys.argv
     teams: list[str] = []
     argv = sys.argv[1:]
     i = 0
@@ -50,6 +52,13 @@ def main() -> None:
     if not skip_extract:
         args = [PY, os.path.join(ROOT, "tools", "extract_zh.py")] + teams
         run("② PDF -> 逐字数据（含逐页文本审计）", args)
+
+    if rebuild_core:
+        # 总规出新版时才需要：PDF -> 逐字数据（逐页审计） -> 悬浮词条
+        run("②b 总规 PDF -> 逐字数据（含逐页文本审计）",
+            [PY, os.path.join(ROOT, "tools", "extract_core.py")])
+        run("②c 总规数据 -> 悬浮词条 core-terms.json",
+            [PY, os.path.join(ROOT, "tools", "build_core_terms.py")])
 
     run("③ 全身模型图",
         [PY, os.path.join(ROOT, "tools", "extract_art.py")])

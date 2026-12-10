@@ -5,9 +5,13 @@
   python tools/verify.py                      # 全量
   python tools/verify.py --quick              # 跳过与 PDF 的逐页重比对（只查 JSON 与站点）
   python tools/verify.py --quick --team 队名片段  # 只查一支（试做陌生 PDF 时用；样例缺素材算警告）
+
+总规词条（data/core + data/glossary）每次都查：逐页审计、core-terms 与来源一致性、
+配置的 core_rules_pdf 指纹是否就是抽取时那份（总规更新后要先 python tools/make_site.py --core）。
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -53,6 +57,79 @@ def load_config() -> dict:
         )
     with open(CONFIG, encoding="utf-8-sig") as f:
         return json.load(f)
+
+
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_core(cfg: dict) -> None:
+    """总规词条数据：审计干净、core-terms 与 core-rules 同源、与配置的 PDF 同一份。"""
+    print("校验总规词条数据…")
+    core_path = os.path.join(ROOT, "data", "core", "core-rules.json")
+    terms_path = os.path.join(ROOT, "data", "glossary", "core-terms.json")
+    if not os.path.isfile(core_path):
+        errors.append("[总规] 缺少 data/core/core-rules.json（运行 python tools/extract_core.py）")
+        return
+    try:
+        core = json.load(open(core_path, encoding="utf-8"))
+    except ValueError as exc:
+        errors.append(f"[总规] core-rules.json 解析失败：{exc}")
+        return
+    src = core.get("source") or {}
+    audit = core.get("audit") or {}
+    bad = [m for m in (audit.get("page_char_mismatch") or []) if m]
+    if bad:
+        errors.append(f"[总规] 逐页审计异常 {len(bad)} 页（可能丢字，重跑 tools/extract_core.py）")
+    if not core.get("toc"):
+        errors.append("[总规] core-rules.json 缺书签目录（toc）")
+    if int(audit.get("text_chars") or 0) < 10000:
+        errors.append("[总规] core-rules 正文字数异常偏少，疑似抽取失败")
+
+    terms_doc: dict = {}
+    terms: list = []
+    tsrc: dict = {}
+    if not os.path.isfile(terms_path):
+        errors.append("[总规] 缺少 data/glossary/core-terms.json（运行 python tools/build_core_terms.py）")
+    else:
+        try:
+            terms_doc = json.load(open(terms_path, encoding="utf-8"))
+        except ValueError as exc:
+            errors.append(f"[总规] core-terms.json 解析失败：{exc}")
+            terms_doc = {}
+        tsrc = terms_doc.get("source") or {}
+        terms = terms_doc.get("terms") or []
+        if tsrc.get("version") != (core.get("meta") or {}).get("version"):
+            errors.append("[总规] core-terms 与 core-rules 的总规版本不一致（重跑 tools/build_core_terms.py）")
+        if tsrc.get("sha256") != src.get("sha256"):
+            errors.append("[总规] core-terms 与 core-rules 的来源 sha256 不一致")
+        if tsrc.get("pages") != src.get("pages"):
+            errors.append("[总规] core-terms 与 core-rules 的页数不一致")
+        pages = int(src.get("pages") or 0)
+        if len(terms) < 80:
+            warnings.append(f"[总规] 词条偏少（{len(terms)}），确认是否符合预期")
+        for t in terms:
+            page = (t.get("source") or {}).get("page")
+            if not isinstance(page, int) or not (1 <= page <= pages):
+                errors.append(f"[总规] 词条「{t.get('term')}」页码异常：{page}")
+            if not (t.get("full") or "").strip():
+                errors.append(f"[总规] 词条「{t.get('term')}」正文为空")
+
+    pdf = cfg.get("core_rules_pdf")
+    if pdf and os.path.isfile(pdf):
+        if src.get("sha256") and file_sha256(pdf) != src.get("sha256"):
+            errors.append("[总规] 配置的 core_rules_pdf 与 core-rules.json 来源不是同一份（PDF 更新了？"
+                          "请重跑 python tools/make_site.py --core）")
+    elif pdf:
+        errors.append(f"[总规] core_rules_pdf 指向的文件不存在：{pdf}")
+    else:
+        warnings.append("[总规] 未配置 core_rules_pdf，跳过 PDF 指纹校验（config/paths.local.json）")
+    print(f"  总规 {tsrc.get('version') or (core.get('meta') or {}).get('version')} · "
+          f"{len(terms)} 词条 · 审计异常 {len(bad)} 页")
 
 
 def norm(text: str) -> str:
@@ -593,6 +670,7 @@ def main() -> None:
         print(f"检查 {len(index)} 支队伍…")
         for row in index:
             verify_team(row["slug"], cfg, quick)
+    verify_core(cfg)
     verify_site()
     print()
     if warnings:

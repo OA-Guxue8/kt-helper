@@ -224,22 +224,104 @@ def test_builder_v2_contract():
                                   f"{slug}: operative_choices[{cid}] exclude[{op_name!r}] 的值 {value!r} 不是 options 子集")
 
 
-def test_glossary_core():
-    path = os.path.join(ROOT, "data", "glossary", "core-terms.json")
+CORE_PATH = os.path.join(ROOT, "data", "core", "core-rules.json")
+CORE_TERMS_PATH = os.path.join(ROOT, "data", "glossary", "core-terms.json")
+CORE_GROUPS = {"规则", "规则/武器规则", "武器规则", "通用装备"}
+
+
+def _load_json_checked(path, label):
     if not os.path.isfile(path):
-        failures.append("缺少 data/glossary/core-terms.json")
+        failures.append(f"缺少 {label}")
+        return None
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except ValueError as exc:
+        failures.append(f"{label} 不是合法 JSON：{exc}")
+        return None
+
+
+def test_core_rules_data():
+    """总规逐字数据：结构、页码、逐页审计必须干净（词条的来源与依据）。"""
+    d = _load_json_checked(CORE_PATH, "data/core/core-rules.json")
+    if d is None:
         return
-    d = json.load(open(path, encoding="utf-8"))
+    check(d.get("schema") == "kt-zh-core/1", "core-rules schema 错误")
+    src = d.get("source") or {}
+    for key in ("file", "version", "sha256", "pages"):
+        check(bool(src.get(key)), f"core-rules source 缺 {key}")
+    audit = d.get("audit") or {}
+    check(not (audit.get("page_char_mismatch") or []),
+          f"core-rules 逐页审计异常（{len(audit.get('page_char_mismatch') or [])} 页）")
+    check(int(audit.get("text_chars") or 0) > 10000, "core-rules 正文字数过少，疑似抽取失败")
+    sections = d.get("sections") or []
+    check(len(sections) >= 100, f"core-rules 板块过少（{len(sections)}）")
+    pages = int(src.get("pages") or 0)
+    for sec in sections:
+        check(bool(sec.get("title")), "core-rules 有板块缺标题")
+        page = sec.get("page")
+        check(isinstance(page, int) and 1 <= page <= pages, f"core-rules 板块「{sec.get('title')}」页码异常：{page}")
+        blocks = sec.get("blocks") or []
+        for b in blocks:
+            check(b.get("k") in BLOCK_KINDS, f"core-rules 块类型未知：{b.get('k')}")
+            if b.get("k") != "img":
+                check(bool(b.get("text")), f"core-rules 文字块为空（{sec.get('title')}）")
+
+
+def test_glossary_core():
+    d = _load_json_checked(CORE_TERMS_PATH, "data/glossary/core-terms.json")
+    if d is None:
+        return
     check(d.get("schema") == "kt-zh-glossary/1", "core-terms schema 错误")
-    terms = d.get("terms", [])
-    check(len(terms) >= 60, f"总规词条过少（{len(terms)}）")
+    src = d.get("source") or {}
+    for key in ("file", "version", "sha256", "pages"):
+        check(bool(src.get(key)), f"core-terms source 缺 {key}（应由 tools/build_core_terms.py 生成）")
+    terms = d.get("terms") or []
+    check(len(terms) >= 80, f"总规词条过少（{len(terms)}）")
+    pages = int(src.get("pages") or 0)
     seen = set()
+    seen_ids = set()
     for t in terms:
         key = (t.get("term"), t.get("group"))
         check(key not in seen, f"词条重复：{key}")
         seen.add(key)
-        check(t.get("full"), f"词条 {t.get('term')} 缺 full")
-        check(t.get("source", {}).get("page"), f"词条 {t.get('term')} 缺页码")
+        tid = t.get("id") or ""
+        check(bool(re.fullmatch(r"core-\d{3}", tid)), f"词条 {t.get('term')} 的 id 不合法：{tid!r}")
+        check(tid not in seen_ids, f"词条 id 重复：{tid}")
+        seen_ids.add(tid)
+        check(bool(t.get("full")), f"词条 {t.get('term')} 缺 full")
+        check(t.get("group") in CORE_GROUPS, f"词条 {t.get('term')} 分组未知：{t.get('group')}")
+        check(t.get("priority") in (0, 1), f"词条 {t.get('term')} priority 必须是 0/1")
+        check(t.get("teams") == ["all"], f"词条 {t.get('term')} teams 必须是 [\"all\"]")
+        check(isinstance(t.get("aliases"), list) and all(isinstance(a, str) and a for a in t["aliases"]),
+              f"词条 {t.get('term')} aliases 必须是非空字符串数组")
+        s = t.get("source") or {}
+        page = s.get("page")
+        check(bool(s.get("file")), f"词条 {t.get('term')} 缺来源文件")
+        check(isinstance(page, int) and 1 <= page <= pages, f"词条 {t.get('term')} 页码异常：{page}")
+    # 与 core-rules 来源必须一致
+    core = _load_json_checked(CORE_PATH, "data/core/core-rules.json")
+    if core:
+        cs = core.get("source") or {}
+        cm = core.get("meta") or {}
+        check(src.get("version") == cm.get("version"),
+              f"core-terms 版本 {src.get('version')} 与 core-rules {cm.get('version')} 不一致（未重跑 build_core_terms？）")
+        check(src.get("sha256") == cs.get("sha256"), "core-terms 与 core-rules 的 PDF sha256 不一致")
+        check(src.get("pages") == cs.get("pages"), "core-terms 与 core-rules 的页数不一致")
+
+
+def test_core_terms_reproducible():
+    """core-terms.json 必须能由 tools/build_core_terms.py 从 core-rules.json 确定性重建（禁止手改词条）。"""
+    if not (os.path.isfile(CORE_PATH) and os.path.isfile(CORE_TERMS_PATH)):
+        return
+    tools_dir = os.path.join(ROOT, "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import build_core_terms  # noqa: E402
+    core = json.load(open(CORE_PATH, encoding="utf-8"))
+    header, stats = build_core_terms.build(core)
+    check(not stats.get("problems"), f"词条重建自检失败：{stats.get('problems')}")
+    committed = json.load(open(CORE_TERMS_PATH, encoding="utf-8"))
+    check(header == committed, "core-terms.json 与 build_core_terms.py 重建结果不一致（词条禁止手改，请重跑工具）")
 
 
 def test_weapon_text_chinese_coverage():
