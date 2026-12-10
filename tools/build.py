@@ -140,6 +140,24 @@ def team_theme(slug: str) -> dict:
     return theme
 
 
+def load_team_textures(slug: str) -> dict:
+    """官方卡面材质贴图（extract_card_texture.py 生成）：黑卡头纹理 + 纸面纹理。"""
+    out = {}
+    base = os.path.join(TEAMS_DIR, slug, "assets")
+    for key, name in (("head", "card-tex-head.png"), ("paper", "card-tex-paper.png")):
+        path = os.path.join(base, name)
+        if not os.path.isfile(path):
+            continue
+        try:
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            continue
+        if data and len(data) <= 200_000:
+            out[key] = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+    return out
+
+
 def load_team_emblem(slug: str) -> tuple[str, str]:
     """官方阵营徽记（extract_faction_emblem.py 生成）：返回 (data URI, 主色)。
 
@@ -179,8 +197,8 @@ def _hex_rgb(color: str) -> tuple[int, int, int]:
         return 200, 80, 31
 
 
-def theme_css(theme: dict, emblem: str = "") -> str:
-    """把队伍主题注入成 CSS 变量（只覆盖视觉层；emblem = 官方阵营徽记 data URI）。"""
+def theme_css(theme: dict, emblem: str = "", textures: dict | None = None) -> str:
+    """把队伍主题注入成 CSS 变量（只覆盖视觉层；emblem=官方徽记，textures=官方卡面材质）。"""
     accent = str(theme.get("accent") or DEFAULT_THEME["accent"])
     r, g, b = _hex_rgb(accent)
     css = (
@@ -191,6 +209,10 @@ def theme_css(theme: dict, emblem: str = "") -> str:
     )
     if emblem:
         css += '--faction-emblem:url("' + emblem + '");'
+    textures = textures or {}
+    for key, var in (("head", "--tex-head"), ("paper", "--tex-paper")):
+        if textures.get(key):
+            css += var + ':url("' + str(textures[key]) + '");'
     css += "}\n"
     return css
 
@@ -1842,6 +1864,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     glossary_terms = load_glossary(slug, team)
     theme = team_theme(slug)
     emblem, emblem_color = load_team_emblem(slug)
+    textures = load_team_textures(slug)
     if emblem_color:
         # 有官方徽记时，卡册章节/卡头的强调色改用官方徽记主色（官方模板配色统一为橙系）
         theme = dict(theme)
@@ -1972,7 +1995,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "正文逐字取自人工汉化 PDF，非官方阅读版。"
 
     css, js, overlays = load_css_js()
-    css = css + theme_css(theme, emblem)
+    css = css + theme_css(theme, emblem, textures)
     if emblem:
         css += "/* 官方模板皮：标记该页使用官方徽记 */\n.sec--codex[data-emblem=\"1\"]{--codex-official:1;}\n"
     loader_js = load_loader_js()

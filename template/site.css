@@ -1957,3 +1957,26 @@ html[data-theme="dark"] .th-dark{display:inline}
 }
 .sec--codex .chapter-body .chapter-sub + .chapter-sub{margin-top:.9em}
 .sec--codex .chapter-body .chapter-intro{margin-bottom:.6em}
+
+/* ---------- v1.10 官方卡面材质：直接用从官方 PDF 抽的卡头黑纸/纸面纹理 ---------- */
+.sec--codex .rule-group-head,
+.sec--codex .item[data-type] .item-head,
+.sec--codex .item-head{
+  background-image:var(--tex-head),
+    radial-gradient(120% 200% at 14% -40%,rgba(240,94,37,.20),transparent 60%),
+    linear-gradient(178deg,#27221b 0%,#181511 66%,#11100d 100%);
+  background-size:120px 50px,auto,auto;
+  background-repeat:repeat,no-repeat,no-repeat;
+  background-blend-mode:soft-light,normal,normal;
+}
+.sec--codex .rule-group-body,
+.sec--codex .item > .fold-body{
+  background-image:var(--tex-paper),linear-gradient(180deg,#edeae1,#e4e0d5);
+  background-size:84px 96px,auto;
+  background-repeat:repeat,no-repeat;
+  background-blend-mode:multiply,normal;
+}
+@media print{
+  .sec--codex .rule-group-body,
+  .sec--codex .item > .fold-body{background:#fff !important}
+}
