@@ -85,10 +85,13 @@ data/glossary/core-terms.json   悬浮词条（build_core_terms.py 从 core-rule
 data/core/core-rules.json       总规 v12.1 逐字数据（extract_core.py 生成；词条原文与页码依据）
 data/core/assets/               总规插图导出（不入库，可重建）
 config/art-map.json             当前特工名 -> 英文全身图 slug（新增队伍补这里）
+config/team-themes.json         官方卡册风视觉主题（每队 accent 强调色 + glyph 徽记字；纯视觉层）
 config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总规 PDF；不入库）
 ```
 
 生成关系：总规 PDF → `tools/extract_core.py` → `data/core/core-rules.json` → `tools/build_core_terms.py` → `data/glossary/core-terms.json` → 页面悬浮词条。总规正文只作词条来源，不生成总规页面。
+
+**官方卡册风（CODEX）**：阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 四个板块是「黑底烫字章节带 + 牌面卡」的官方规则卡册观感，样式集中在 `template/site.css` 末尾的 CODEX 段；每队强调色与徽记字在 `config/team-themes.json`（缺省走 default）。章节头有「收起卡片/展开卡片」总开关（`site.js` 绑定 `.codex-fold-all`）。只改视觉，不改任何规则文字；卡内标题/页码/折叠/悬浮/打印契约保持原样。
 
 块类型：`h2/h3/p/li/note/faq/update/warn/ref/img`。
 - `ref` = PDF 条目下的规则解释；模板必须 inline 显示（打印用）。
@@ -125,6 +128,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 - 新版 PDF 的「FAQ 与勘误汇总」在文末：`extract_zh.py` 已把它从记录表拆到 `sections.rules.blocks` 末尾（页面可读、打印可读）；如果新队看不到 FAQ，检查 `split_faq_from_record` 的触发标题是否仍是「FAQ 与勘误汇总」。
 - **打印系统（自适应输出）**：方向用 `data-print-orient`、输出目标用 `data-print-target`（`pdf` 彩色 / `paper` 省墨）驱动打印 CSS；改 `site.css` 打印规则或打印菜单后，必须生成 A4 纵/横各一份，检查跨页截断、近空白页（尤其横向概览）、深色主题打印、无 JS 打印（details 在 HTML 默认 `open`、JS 初始化再收起），以及「纸/PDF」两种模式的底色差异。
 - **折叠交互回归**：改 build.py / site.js / site.css 后，必须过手机 390 与桌面 1440 截图，检查板块折叠、特工切换条、编队示例。
+- **卡册风视觉回归**：改 CODEX 段 CSS / 章节头 / 卡片结构后，必须看：① 桌面 1440 + 手机 390 四板块展开态（2 列 / 1 列）；② 深色主题；③ 每队强调色（章节徽记与烫线）；④ 「收起卡片/展开卡片」总开关与单卡折叠；⑤ 悬浮词条浮层不被卡片样式遮住；⑥ A4 纵/横打印必须压成浅色（黑底章节带打印成白底深字），不跨页、无空白页；⑦ `tools/tests/test_data.py` 校验 `config/team-themes.json`（accent 合法 HEX、glyph 非空）。
 - **首屏加载反馈**：进度条真不真取决于构建期写入的 `window.KT_BOOT`（`<img>` 在 gzip 传输流里的位置）。改模板/图片内联逻辑后，必须在 DevTools Slow 3G 下看：百分比单调上涨、阶段文案从「连接/接收/解析」走到 100%、无 JS 不显示、打印不出现。`tools/verify.py` 会核对 `KT_BOOT.imgs` 与实际图片数，缺了会报错/警告。
 - **换版式兜底**：`extract_zh.py --force-fallback` 可生成演示；页面应有提示条、按页渲染、不丢字**也不丢图**（文字块与 `fig-*.png` 插图按页序保留，构建时统一压成 WebP）。兜底 slug 由文件名 ascii 化：撞正式队伍加 `-fallback`，两份不同兜底 PDF 撞名加来源短哈希（`tools/fallback_slug.py`，绝不静默覆盖；同一 PDF 重抽幂等）；页面显示名会去掉文件名前导 ASCII 前缀。改这里跑 `tools/tests/test_extract.py`。
 
@@ -135,6 +139,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 - [ ] `tools/verify.py` 全绿（0 错误；警告逐条看过）
 - [ ] 6 板块（概览含编队工具），战略/交战略独立
 - [ ] 折叠：默认只展开概览；导航「展开/收起」、深链/搜索跳转自动展开；打印内容完整
+- [ ] 官方卡册风：四板块桌面/手机/深色截图看过，强调色生效，收起卡片总开关正常，打印强制浅色
 - [ ] 所有登记特工的全身图全部显示、无破图、手机不溢出
 - [ ] 首屏加载反馈：慢网下有百分比/阶段/已载入图片数，进度不倒退，解析完才 100% 并淡出；无 JS 不显示、打印隐藏
 - [ ] 悬浮词条：抽 10 条与 JSON/PDF 原文一致；打印时不影响排版

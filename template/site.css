@@ -1233,3 +1233,443 @@ html[data-theme="dark"] .th-dark{display:inline}
   .font-step{width:30px;height:30px}
   input[type=range].font-slider{width:2.4rem}
 }
+
+/* ==========================================================================
+   CODEX v1 · 官方卡册风（阵营规则 / 阵营装备 / 战略计谋 / 交战计谋）
+   设计语言参考官方队伍规则卡册：黑头卡面 + 阵营烫色 + 金属纸面 + 阵营水印
+   —— 只重排视觉，不改任何规则文字；折叠/悬浮/搜索/打印契约保持原样。
+   ========================================================================== */
+:root{
+  --codex-band:#171411;
+  --codex-band-2:#241f1a;
+  --codex-ivory:#f4eedd;
+  --codex-ivory-2:#cdc3ad;
+  --codex-orange:#e2541c;
+  --codex-paper:#efeade;
+  --codex-paper-2:#e6dfd0;
+  --codex-line:#c9bfa8;
+  --codex-line-2:#b3a78d;
+  --codex-muted:#6d6455;
+  --codex-serif:"Songti SC","STSong","SimSun","Noto Serif SC","Source Han Serif SC",serif;
+  --codex-mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+}
+:root[data-theme="dark"]{
+  --codex-paper:#1d1a16;
+  --codex-paper-2:#252119;
+  --codex-line:#453d2e;
+  --codex-line-2:#5a4f3a;
+  --codex-muted:#a79c86;
+  --codex-ivory-2:#b9ae97;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --codex-paper:#1d1a16;
+    --codex-paper-2:#252119;
+    --codex-line:#453d2e;
+    --codex-line-2:#5a4f3a;
+    --codex-muted:#a79c86;
+    --codex-ivory-2:#b9ae97;
+  }
+}
+
+/* ---------- 章节头：黑底烫字标题带 ---------- */
+.sec--codex{margin-top:2.6rem}
+.sec--codex .sec-head{
+  position:relative;display:flex;align-items:center;gap:.9rem;flex-wrap:nowrap;
+  margin:0;padding:.95rem 1.05rem 1rem 1.1rem;
+  color:var(--codex-ivory);
+  background:
+    radial-gradient(130% 190% at 6% -20%,rgba(var(--faction-rgb),.30),transparent 58%),
+    radial-gradient(90% 160% at 100% 0%,rgba(var(--faction-rgb),.12),transparent 62%),
+    linear-gradient(178deg,var(--codex-band-2) 0%,var(--codex-band) 62%,#100e0b 100%);
+  border:1px solid #080706;border-radius:16px 16px 3px 3px;
+  box-shadow:0 14px 32px rgba(20,17,12,.24),inset 0 1px 0 rgba(255,255,255,.07);
+  overflow:hidden;
+}
+.sec--codex .sec-head::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(112deg,rgba(255,255,255,.045) 0 1px,transparent 1px 10px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);
+}
+.sec--codex .sec-head::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:2;
+  background:linear-gradient(90deg,transparent 0,var(--faction) 16%,var(--codex-orange) 50%,var(--faction) 84%,transparent 100%);
+  opacity:.92;
+}
+.sec-crest{
+  position:relative;flex:0 0 auto;width:56px;height:62px;display:grid;place-items:center;z-index:1;
+  border:1px solid var(--faction-line);border-radius:10px;
+  background:
+    radial-gradient(90% 90% at 50% 0%,rgba(var(--faction-rgb),.34),transparent 70%),
+    linear-gradient(168deg,#2a241d,#14110d 72%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.08),0 0 20px rgba(var(--faction-rgb),.26);
+}
+.sec-crest::before,.sec-crest::after{
+  content:"";position:absolute;width:7px;height:7px;border:1px solid var(--faction-line);opacity:.7;
+}
+.sec-crest::before{left:-4px;top:-4px;border-right:0;border-bottom:0}
+.sec-crest::after{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.sec-crest-glyph{
+  font:900 2.05rem/1 var(--codex-serif);
+  color:var(--codex-ivory);
+  text-shadow:0 1px 0 #000,0 0 14px rgba(var(--faction-rgb),.55);
+}
+.sec-head-main{flex:1 1 auto;min-width:0;position:relative;z-index:1}
+.sec-kicker{
+  margin:0 0 .28rem;display:flex;align-items:center;gap:.5rem;
+  font:700 .63rem/1.2 var(--codex-mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--codex-ivory-2);
+}
+.sec-kicker .sec-num{
+  color:var(--faction);border:1px solid var(--faction-line);border-radius:4px;
+  padding:.08rem .34rem;font:700 .64rem/1.1 var(--codex-mono);letter-spacing:.1em;
+}
+.sec-kicker-sep{margin:0 .28rem;color:var(--faction);opacity:.9}
+.sec--codex .sec-head h2{
+  margin:0;display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;
+  font:800 clamp(1.42rem,2.4vw,1.95rem)/1.14 var(--codex-serif);
+  letter-spacing:.05em;color:var(--codex-ivory);text-shadow:0 1px 0 rgba(0,0,0,.65);
+}
+.sec--codex .sec-en{
+  font:700 .6rem/1 var(--codex-mono);letter-spacing:.28em;color:var(--faction);
+  -webkit-text-stroke:0;opacity:.95;
+}
+.sec-head-side{
+  margin-inline-start:auto;display:flex;align-items:center;gap:.55rem;flex:0 0 auto;
+  position:relative;z-index:1;
+}
+.sec--codex .sec-page{
+  font:600 .62rem/1 var(--codex-mono);letter-spacing:.12em;color:var(--codex-ivory-2);
+  border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:.3rem .45rem;white-space:nowrap;
+}
+.sec--codex .sec-toggle{
+  color:var(--codex-ivory);background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.24);border-radius:6px;min-height:2rem;
+}
+.sec--codex .sec-toggle:hover{background:rgba(var(--faction-rgb),.26);border-color:var(--faction-line);color:var(--codex-ivory)}
+.sec--codex .sec-count{color:var(--codex-ivory-2)}
+
+/* ---------- 章节纸面：金属灰纸 + 工程线 + 阵营水印 ---------- */
+.sec--codex .sec-body{
+  position:relative;margin-top:9px;padding:22px 18px 24px;
+  background:
+    radial-gradient(120% 90% at 88% -14%,rgba(var(--faction-rgb),.11),transparent 58%),
+    repeating-linear-gradient(133deg,rgba(24,20,14,.035) 0 1px,transparent 1px 15px),
+    linear-gradient(183deg,var(--codex-paper) 0%,var(--codex-paper-2) 100%);
+  border:1px solid var(--codex-line);border-radius:3px 3px 18px 18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 36px rgba(24,20,14,.11);
+  overflow:hidden;
+}
+.sec--codex .sec-body::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    linear-gradient(90deg,rgba(24,20,14,.05) 1px,transparent 1px),
+    linear-gradient(rgba(24,20,14,.04) 1px,transparent 1px);
+  background-size:46px 46px,46px 46px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 34%);
+  mask-image:linear-gradient(180deg,#000,transparent 34%);
+}
+.sec--codex .sec-body::after{
+  content:attr(data-glyph);
+  position:absolute;right:1.5%;bottom:-5%;z-index:0;
+  font:900 clamp(9rem,20vw,15rem)/1 var(--codex-serif);
+  color:rgba(var(--faction-rgb),.075);
+  pointer-events:none;user-select:none;
+}
+.sec--codex .sec-body > *{position:relative;z-index:1}
+
+/* ---------- 卡片网格（官方卡册 2 列） ---------- */
+.sec--codex .rule-groups,
+.sec--codex .item-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+}
+@media (max-width:900px){
+  .sec--codex .rule-groups,
+  .sec--codex .item-list{grid-template-columns:1fr}
+}
+.sec--codex .rule-group,
+.sec--codex .item{
+  position:relative;display:flex;flex-direction:column;margin:0;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 150px),
+    var(--card);
+  border:1px solid var(--codex-line);border-radius:13px 13px 10px 10px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 10px 24px rgba(24,20,14,.09);
+  overflow:hidden;
+}
+.sec--codex .rule-group::after,
+.sec--codex .item::after{
+  content:attr(data-glyph);
+  position:absolute;right:-.4rem;bottom:-1.2rem;z-index:0;
+  font:900 7.4rem/1 var(--codex-serif);
+  color:rgba(var(--faction-rgb),.06);
+  pointer-events:none;user-select:none;
+}
+.sec--codex .rule-group-head,
+.sec--codex .item-head{
+  position:relative;z-index:1;margin:0;
+  background:
+    radial-gradient(120% 180% at 16% -30%,rgba(var(--faction-rgb),.30),transparent 62%),
+    linear-gradient(178deg,#28231d 0%,#181511 68%,#12100d 100%);
+  color:var(--codex-ivory);
+  border-bottom:1px solid rgba(0,0,0,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.sec--codex .rule-group-head::after,
+.sec--codex .item-head::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,var(--faction),var(--codex-orange) 42%,transparent 88%);
+  opacity:.8;
+}
+.sec--codex .item-head{
+  display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;
+  padding:.74rem 3.05rem .8rem 1rem;
+}
+.sec--codex .item-kind,
+.sec--codex .rg-kind{
+  font:700 .58rem/1.15 var(--codex-mono);letter-spacing:.2em;text-transform:uppercase;
+  color:var(--codex-orange);opacity:.96;
+}
+.sec--codex .rg-kind{flex:0 0 100%;margin:0 0 .1rem}
+.sec--codex .rg-eyebrow{color:var(--codex-ivory-2);opacity:.9}
+.sec--codex .item-head h3{
+  margin:0;font:800 1.12rem/1.32 var(--codex-serif);letter-spacing:.03em;
+  color:var(--codex-ivory);text-shadow:0 1px 0 rgba(0,0,0,.6);
+}
+.sec--codex .item-idx{display:none}
+.sec--codex .item-page{
+  position:absolute;right:2.95rem;top:.68rem;margin:0;z-index:2;
+  color:var(--codex-ivory-2);font:600 .58rem/1 var(--codex-mono);letter-spacing:.1em;
+  border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:.18rem .34rem;white-space:nowrap;
+}
+.sec--codex .item-head .fold-btn{
+  position:absolute;right:.62rem;top:50%;transform:translateY(-50%);z-index:2;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:var(--codex-ivory);
+  border-radius:6px;
+}
+.sec--codex .item-head .fold-btn:hover{background:rgba(var(--faction-rgb),.28);border-color:var(--faction-line)}
+.sec--codex .rule-group-head{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .6rem;
+  padding:.72rem 3.05rem .72rem 1rem;
+}
+.sec--codex .rg-eyebrow{
+  flex:0 0 100%;font:700 .58rem/1 var(--codex-mono);letter-spacing:.22em;text-transform:uppercase;
+  color:var(--codex-orange);opacity:.95;
+}
+.sec--codex .rg-title{
+  margin:0;font:800 1.08rem/1.34 var(--codex-serif);letter-spacing:.03em;
+  color:var(--codex-ivory);
+}
+.sec--codex .rg-page{
+  color:var(--codex-ivory-2);font:600 .58rem/1 var(--codex-mono);letter-spacing:.1em;
+  border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:.18rem .34rem;white-space:nowrap;
+}
+.sec--codex .rule-group-head .fold-btn{
+  position:absolute;right:.62rem;top:50%;transform:translateY(-50%);
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:var(--codex-ivory);border-radius:6px;
+}
+.sec--codex .rule-group-head .fold-btn:hover{background:rgba(var(--faction-rgb),.28);border-color:var(--faction-line)}
+.sec--codex .rule-group-head{position:relative}
+
+/* ---------- 卡内正文排版 ---------- */
+.sec--codex .rule-group-body,
+.sec--codex .item > .fold-body{
+  position:relative;z-index:1;padding:1rem 1.05rem 1.1rem;
+}
+.sec--codex .rule-group.is-headless > .rule-group-body{padding-top:.9rem}
+.sec--codex .blk-p,
+.sec--codex .blk-li{line-height:1.88;color:var(--ink)}
+.sec--codex .blk-h2{
+  margin:1.05em 0 .45em;padding:.3rem .55rem;
+  background:linear-gradient(90deg,rgba(24,20,14,.12),rgba(24,20,14,.02));
+  border-left:3px solid var(--faction);border-radius:0 4px 4px 0;
+  font:800 .98rem/1.4 var(--codex-serif);letter-spacing:.03em;color:var(--ink);
+}
+.sec--codex .blk-h3{
+  margin:.95em 0 .35em;padding:.16rem .45rem;
+  background:linear-gradient(90deg,rgba(24,20,14,.09),transparent 88%);
+  border-left:3px solid var(--codex-orange);border-radius:0 3px 3px 0;
+  font:800 .93rem/1.4 var(--codex-serif);letter-spacing:.03em;color:var(--ink);
+}
+.sec--codex .blk-h2:first-child,.sec--codex .blk-h3:first-child{margin-top:0}
+.sec--codex .blk-note,
+.sec--codex .blk-faq,
+.sec--codex .blk-update,
+.sec--codex .blk-warn,
+.sec--codex .blk-ref{
+  border-radius:6px;box-shadow:none;
+}
+.sec--codex .blk-ref{
+  border:1px dashed var(--codex-line-2);border-left:3px solid var(--faction);
+  background:rgba(var(--faction-rgb),.055);padding:.55rem .7rem;
+}
+.sec--codex .blk-note{border-left:3px solid var(--ok);background:rgba(44,116,55,.07)}
+.sec--codex .blk-faq{border-left:3px solid var(--red);background:rgba(174,43,34,.06)}
+.sec--codex .blk-update{border-left:3px solid var(--purple);background:rgba(100,64,173,.06)}
+.sec--codex .blk-warn{border-left:3px solid var(--orange);background:rgba(176,90,30,.07)}
+.sec--codex .blk-ul{padding-left:1.05rem}
+.sec--codex .blk-li::marker{color:var(--faction)}
+
+/* 章节导语（PDF 原文的板块导语） */
+.sec--codex .intro-blocks{
+  margin:0 0 16px;padding:.9rem 1rem;position:relative;z-index:1;
+  background:rgba(255,255,255,.34);
+  border:1px dashed var(--codex-line-2);border-radius:8px;
+}
+.sec--codex .intro-blocks > :first-child{margin-top:0}
+.sec--codex .intro-blocks > :last-child{margin-bottom:0}
+
+/* 深色主题：卡片带一点冷色，避免整片糊成黑色 */
+:root[data-theme="dark"] .sec--codex .rule-group,
+:root[data-theme="dark"] .sec--codex .item{
+  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 150px),var(--card);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 26px rgba(0,0,0,.38);
+}
+:root[data-theme="dark"] .sec--codex .sec-body{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 36px rgba(0,0,0,.4);
+}
+
+/* 窄屏：章节头压缩成两行 */
+@media (max-width:640px){
+  .sec--codex .sec-head{padding:.8rem .8rem .85rem;gap:.65rem;flex-wrap:wrap}
+  .sec-crest{width:46px;height:52px}
+  .sec-crest-glyph{font-size:1.6rem}
+  .sec--codex .sec-head h2{font-size:1.3rem;gap:.4rem}
+  .sec--codex .sec-en{display:none}
+  .sec-head-side{width:100%;margin-inline-start:0;justify-content:flex-end}
+  .sec--codex .sec-body{padding:14px 10px 16px}
+  .sec--codex .item-list,.sec--codex .rule-groups{gap:14px}
+}
+
+/* ---------- 打印：统一压成浅色纸面（沿用项目“打印强制浅色”规则） ---------- */
+@media print{
+  .sec--codex .sec-head{
+    background:#fff !important;color:#111 !important;border:none !important;
+    border-bottom:1.6px solid #333 !important;border-radius:0 !important;
+    box-shadow:none !important;padding:0 0 1.6mm !important;gap:3mm !important;
+  }
+  .sec--codex .sec-head::before,.sec--codex .sec-head::after,
+  .sec--codex .sec-body::before,.sec--codex .sec-body::after,
+  .sec--codex .rule-group::after,.sec--codex .item::after{display:none !important}
+  .sec-crest{
+    width:11mm;height:12mm;border:1.2px solid #333 !important;border-radius:2px !important;
+    background:#fff !important;box-shadow:none !important;
+  }
+  .sec-crest-glyph{font-size:16pt !important;color:#111 !important;text-shadow:none !important}
+  .sec--codex .sec-kicker{color:#444 !important;font-size:6.6pt !important}
+  .sec-kicker .sec-num{color:#111 !important;border-color:#777 !important}
+  .sec--codex .sec-head h2{color:#111 !important;text-shadow:none !important;font-size:15pt !important}
+  .sec--codex .sec-en{color:#666 !important}
+  .sec--codex .sec-body{
+    background:#fff !important;border:none !important;box-shadow:none !important;
+    padding:2mm 0 0 !important;margin-top:0 !important;border-radius:0 !important;
+  }
+  .sec--codex .rule-groups,.sec--codex .item-list{display:block !important}
+  .sec--codex .rule-group,.sec--codex .item{
+    background:#fff !important;border:1px solid #bbb !important;border-radius:4px !important;
+    box-shadow:none !important;overflow:visible !important;margin:0 0 3mm !important;
+  }
+  .sec--codex .rule-group-head,.sec--codex .item-head{
+    background:#f4efe4 !important;color:#111 !important;border-bottom:1px solid #ccc !important;
+    padding:1.2mm 3mm !important;box-shadow:none !important;
+  }
+  .sec--codex .rule-group-head::after,.sec--codex .item-head::after{display:none !important}
+  .sec--codex .item-head{display:flex !important;flex-direction:row !important;align-items:center !important;gap:3mm !important}
+  .sec--codex .item-head::before{color:#8a4a1f !important;font-size:6.4pt !important;flex:0 0 auto}
+  .sec--codex .item-head h3,.sec--codex .rg-title{color:#111 !important;text-shadow:none !important;font-size:10.5pt !important}
+  .sec--codex .rg-eyebrow{color:#8a4a1f !important}
+  .sec--codex .rg-page,.sec--codex .item-page{
+    position:static !important;color:#555 !important;border-color:#bbb !important;margin-left:auto !important;
+  }
+  .sec--codex .fold-btn,.sec--codex .sec-toggle{display:none !important}
+  .sec--codex .rule-group-body,.sec--codex .item > .fold-body{padding:1.5mm 3mm 2mm !important}
+  .sec--codex .blk-h2{background:none !important;border-left:2px solid #8a4a1f !important;font-size:9.6pt !important}
+  .sec--codex .blk-h3{background:none !important;border-left:2px solid #b06a2a !important;font-size:9.2pt !important}
+  .sec--codex .blk-ref{background:#faf8f2 !important;border-color:#c9b993 !important}
+  .sec--codex .blk-note,.sec--codex .blk-faq,.sec--codex .blk-update,.sec--codex .blk-warn{background:#fff !important}
+  .sec--codex .intro-blocks{background:#fff !important;border:1px solid #ddd !important}
+}
+
+/* ---------- v1.1 修正：盖过旧类型色规则的优先级 ---------- */
+.sec--codex .item[data-type]{
+  border-top:1px solid var(--codex-line);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 150px),
+    var(--card);
+}
+.sec--codex .item[data-type] .item-head,
+.sec--codex .item[data-type] .item-head:hover{
+  background:
+    radial-gradient(120% 180% at 16% -30%,rgba(var(--faction-rgb),.30),transparent 62%),
+    linear-gradient(178deg,#28231d 0%,#181511 68%,#12100d 100%);
+}
+.sec--codex .item[data-type] .item-head::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,var(--faction),var(--codex-orange) 42%,transparent 88%);
+  opacity:.8;border-radius:0;
+}
+.sec--codex .item[data-type] .item-idx{display:none}
+.sec--codex .item[data-type] .item-head h3{
+  font:800 1.18rem/1.3 var(--codex-serif);letter-spacing:.03em;color:var(--codex-ivory);
+}
+.sec--codex .sec-head h2 .sec-en{margin-inline-start:0}
+.sec--codex .rules-note{
+  margin:.9rem 0 0;padding:.65rem .75rem;background:rgba(var(--faction-rgb),.05);
+  border:1px dashed var(--codex-line-2);border-radius:7px;
+}
+.sec--codex .rules-note-title{font:800 .66rem/1 var(--codex-mono);letter-spacing:.18em;color:var(--faction);margin:0 0 .45rem;text-transform:uppercase}
+.sec--codex .rules-note-body .blk-ref{border:none;background:none;padding:0;border-left:0}
+
+/* ---------- v1.2 章节头「卡片总开关」 ---------- */
+.sec--codex .codex-fold-all{
+  flex:0 0 auto;min-height:2rem;padding:.22rem .6rem;
+  font:700 .66rem/1.2 var(--codex-mono);letter-spacing:.06em;
+  color:var(--codex-ivory);background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.22);border-radius:6px;cursor:pointer;
+}
+.sec--codex .codex-fold-all:hover{background:rgba(var(--faction-rgb),.26);border-color:var(--faction-line)}
+@media print{.sec--codex .codex-fold-all{display:none !important}}
+
+/* ---------- v1.3 卡面细节修正 ---------- */
+.sec--codex .item{padding:0}
+.sec--codex .item.is-folded{padding-bottom:0}
+.sec--codex .rule-group-body .blk-fig{margin:.7rem 0 .3rem}
+.sec--codex .rule-group-body .blk-fig img{width:100%;height:auto;border-radius:6px}
+.sec--codex .rules-note-body{display:flex;flex-direction:column;gap:.35rem}
+
+/* ---------- v1.4 QA 修正 ---------- */
+/* 标题里的关键词高亮（span.kw）会把 h2 拆成多个 flex 子项，出现「阵营 装备」假断字：
+   标题改为块级排版，并去掉标题里关键词的下划线（悬停功能保留）。 */
+.sec--codex .sec-head h2{display:block}
+.sec--codex .sec-head h2 .sec-en{display:inline-block;margin-inline-start:.7rem;vertical-align:baseline}
+.sec--codex .sec-head h2 .kw{text-decoration:none;border-bottom:0;background:none}
+/* 横向打印：概览「版本与校对说明」整块不拆页，避免第二页只剩一段近空白 */
+@media print{
+  html[data-print-orient="landscape"] .ov-cover{break-inside:avoid;page-break-inside:avoid}
+}
+
+/* ---------- v1.5 打印排页：横向卡册两列按列填满（不做等高平衡），减少短卡被挤到近空白页 ---------- */
+@media print{
+  html[data-print-orient="landscape"] .sec--codex .item-list,
+  html[data-print-orient="landscape"] .sec--codex .rule-groups{
+    column-count:2;column-gap:6mm;display:block;column-fill:auto;
+  }
+}
+
+/* ---------- v1.6 打印更紧凑：卡册卡片压缩内边距/行距，避免短卡被挤成近空白页 ---------- */
+@media print{
+  .sec--codex .rule-group-head,
+  .sec--codex .item-head{padding:.9mm 2.6mm !important}
+  .sec--codex .item-head{gap:1.2mm !important}
+  .sec--codex .item-head h3,
+  .sec--codex .rg-title{font-size:9.6pt !important;line-height:1.25 !important}
+  .sec--codex .rg-kind,.sec--codex .rg-eyebrow,.sec--codex .item-kind{font-size:6pt !important}
+  .sec--codex .rule-group-body,
+  .sec--codex .item > .fold-body{padding:1.2mm 2.8mm 1.5mm !important}
+  .sec--codex .blk-p,
+  .sec--codex .blk-li{font-size:8.4pt !important;line-height:1.48 !important;margin:.12em 0 !important}
+  .sec--codex .blk-h2,.sec--codex .blk-h3{font-size:9pt !important;margin:.45em 0 .16em !important}
+  .sec--codex .blk-note,.sec--codex .blk-faq,.sec--codex .blk-update,
+  .sec--codex .blk-warn,.sec--codex .blk-ref{font-size:8pt !important;line-height:1.42 !important;padding:.3rem .5rem !important}
+}

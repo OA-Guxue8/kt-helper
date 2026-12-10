@@ -277,6 +277,22 @@
       });
     });
 
+    /* 卡册板块：一键收起/展开本板块所有卡片（阵营规则/装备/计谋） */
+    slice(doc.querySelectorAll(".codex-fold-all")).forEach(function (btn) {
+      var sec = btn.closest(".sec");
+      if (!sec) return;
+      on(btn, "click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var boxes = slice(sec.querySelectorAll(".rule-group, .item"));
+        if (!boxes.length) return;
+        var anyOpen = boxes.some(function (b) { return !b.classList.contains("is-folded"); });
+        boxes.forEach(function (b) { b.classList.toggle("is-folded", anyOpen); updateFoldBtn(b); });
+        btn.textContent = anyOpen ? "展开卡片" : "收起卡片";
+        btn.setAttribute("aria-expanded", anyOpen ? "false" : "true");
+      });
+    });
+
     /* 展开任意目标的所有祖先折叠容器（搜索/深链/规则链接） */
     revealTarget = function (el) {
       if (!el) return false;

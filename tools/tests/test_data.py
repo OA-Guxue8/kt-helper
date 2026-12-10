@@ -309,6 +309,35 @@ def test_glossary_core():
         check(src.get("pages") == cs.get("pages"), "core-terms 与 core-rules 的页数不一致")
 
 
+def test_team_themes_config():
+    """官方卡册风主题：强调色是合法 HEX、徽记字非空；登记队伍可选覆盖，缺省不算错。"""
+    path = os.path.join(ROOT, "config", "team-themes.json")
+    if not os.path.isfile(path):
+        return
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except ValueError as exc:
+        failures.append(f"config/team-themes.json 不是合法 JSON：{exc}")
+        return
+    check(isinstance(data, dict), "config/team-themes.json 顶层必须是对象")
+    for slug, theme in (data or {}).items():
+        if slug.startswith("_"):
+            continue
+        check(isinstance(theme, dict), f"主题 {slug} 必须是对象")
+        if not isinstance(theme, dict):
+            continue
+        accent = str(theme.get("accent") or "")
+        check(bool(re.fullmatch(r"#[0-9a-fA-F]{6}", accent)),
+              f"主题 {slug} 的 accent 不是 6 位 HEX：{accent!r}")
+        glyph = str(theme.get("glyph") or "")
+        check(0 < len(glyph) <= 2, f"主题 {slug} 的 glyph 应为 1-2 个字符：{glyph!r}")
+    for slug in _registered_slugs():
+        if slug in data:
+            continue
+        # 没写主题的登记队伍会走 default，允许；但提示式校验 config 里至少要有 default
+    check(isinstance(data.get("default"), dict), "config/team-themes.json 缺少 default 主题")
+
+
 def test_core_terms_reproducible():
     """core-terms.json 必须能由 tools/build_core_terms.py 从 core-rules.json 确定性重建（禁止手改词条）。"""
     if not (os.path.isfile(CORE_PATH) and os.path.isfile(CORE_TERMS_PATH)):

@@ -1,0 +1,31 @@
+{
+    "_comment": "队伍视觉主题：accent=阵营强调色（章节徽记/标题烫色/卡面光晕），glyph=章节徽记字（单字）。纯展示层，不改任何规则文字。",
+    "default": {
+        "accent": "#c8501f",
+        "glyph": "◆"
+    },
+    "raveners": {
+        "accent": "#7d8f43",
+        "glyph": "蛇"
+    },
+    "angels-of-death": {
+        "accent": "#b23a2e",
+        "glyph": "翼"
+    },
+    "legionaries": {
+        "accent": "#9b7b45",
+        "glyph": "军"
+    },
+    "exaction-squad": {
+        "accent": "#4c7396",
+        "glyph": "征"
+    },
+    "plague-marines": {
+        "accent": "#6e8b4e",
+        "glyph": "瘟"
+    },
+    "nemesis-claw": {
+        "accent": "#9a4557",
+        "glyph": "爪"
+    }
+}
