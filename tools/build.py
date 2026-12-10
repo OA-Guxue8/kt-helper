@@ -68,6 +68,10 @@ SECTION_EN = {
 }
 FALLBACK_SCHEMA = "kt-zh-team-fallback/1"
 
+# 卡册风各板块的卡片默认折叠：规则正文量大，先给「卡名索引」，点开再读；
+# 装备/计谋是速查卡，默认展开。要调整只改这里（true/false）。
+CODEX_FOLD_DEFAULT = {"rules": True, "equipment": False, "strategic": False, "firefight": False}
+
 # 图片预算 / 压缩档位（首档即满足"宽<=1100、质量<=82"；超预算时逐档降）
 TEAM_BUDGET = 2_350_000
 TEAM_TIERS = [(1100, 82), (1040, 78), (980, 74), (900, 68), (820, 62), (720, 56), (640, 50)]
@@ -919,7 +923,8 @@ def count_ref_blocks(team: dict) -> int:
 
 def section_shell(sid: str, num: str, title: str, page: str, body: str,
                   en: str = "", count: str = "", open_: bool = False,
-                  codex: bool = False, glyph: str = "", faction: str = "") -> str:
+                  codex: bool = False, glyph: str = "", faction: str = "",
+                  cards_folded: bool = False) -> str:
     num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
     en_html = '<span class="sec-en">' + esc(en) + "</span>" if en else ""
     count_html = '<span class="sec-count">' + esc(count) + "</span>" if count else ""
@@ -948,7 +953,8 @@ def section_shell(sid: str, num: str, title: str, page: str, body: str,
             "</div>"
             '<div class="sec-head-side">'
             + '<button class="codex-fold-all" type="button" data-codex-sec="' + esc_attr(sid)
-            + '" aria-expanded="true">收起卡片</button>'
+            + '" aria-expanded="' + ("false" if cards_folded else "true") + '">'
+            + ("展开卡片" if cards_folded else "收起卡片") + "</button>"
             + count_html + page + toggle_html + "</div>"
             "</div>"
         )
@@ -1031,7 +1037,8 @@ def render_overview(team: dict, r: Renderer, builder_html: str = "",
     return "\n".join(parts)
 
 
-def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", faction: str = "") -> str:
+def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", faction: str = "",
+                folded: bool = False) -> str:
     items = sec.get("items") or []
     parts = []
     # 根据 section key 确定类型（strategic/firefight/equipment）
@@ -1050,13 +1057,16 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", 
                          + esc(name) + "</h3>")
         type_attr = ' data-type="' + esc_attr(item_type) + '"' if item_type else ""
         glyph_attr = ' data-glyph="' + esc_attr(glyph) + '"' if glyph else ""
-        parts.append('<article class="item card"' + type_attr + glyph_attr + ' id="' + iid + '">')
+        fold_cls = " is-folded" if folded else ""
+        parts.append('<article class="item card' + fold_cls + '"' + type_attr + glyph_attr + ' id="' + iid + '">')
         kind_extra = (esc(faction) + "◆ · " if faction else "")
+        expanded = "false" if folded else "true"
+        fold_label = "展开条目" if folded else "收起条目"
         parts.append('<header class="item-head"><span class="item-kind">' + kind_extra + esc(label) + "</span>"
                      + '<span class="item-idx">' + f"{i + 1:02d}" + "</span>"
                      + name_html + page_html
-                     + '<button class="fold-btn item-toggle" type="button" aria-expanded="true"'
-                     + ' aria-controls="' + esc_attr(body_id) + '" aria-label="收起条目">'
+                     + '<button class="fold-btn item-toggle" type="button" aria-expanded="' + expanded + '"'
+                     + ' aria-controls="' + esc_attr(body_id) + '" aria-label="' + fold_label + '">'
                      + '<span class="fold-ico" aria-hidden="true"></span></button>'
                      + "</header>")
         parts.append('<div class="fold-body blocks" id="' + esc_attr(body_id) + '">'
@@ -1160,7 +1170,8 @@ def split_rule_groups(blocks):
     return intro, groups
 
 
-def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", glyph: str = "", faction: str = "") -> str:
+def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", glyph: str = "",
+                 faction: str = "", folded: bool = False) -> str:
     """阵营规则：h2/h3 分组折叠（每张卡标题逐字来自 PDF）。"""
     intro, groups = split_rule_groups(sec.get("blocks") or [])
     parts = []
@@ -1207,12 +1218,16 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                 extra_cls += " is-chapter"
             if len(body) > 14:
                 extra_cls += " is-long"
+            if folded and body:
+                extra_cls += " is-folded"
             card = ['<section class="rule-group' + extra_cls + '" id="'
                     + gid + '" data-rule-names="' + esc_attr("|".join(names)) + '"' + glyph_attr + ">",
                     '<div class="rule-group-head">' + kind_html + "".join(head_parts)]
             if body:
-                card.append('<button class="fold-btn rg-toggle" type="button" aria-expanded="true"'
-                            ' aria-controls="' + esc_attr(body_id) + '" aria-label="收起规则">'
+                expanded = "false" if folded else "true"
+                fold_label = "展开规则" if folded else "收起规则"
+                card.append('<button class="fold-btn rg-toggle" type="button" aria-expanded="' + expanded + '"'
+                            ' aria-controls="' + esc_attr(body_id) + '" aria-label="' + fold_label + '">'
                             '<span class="fold-ico" aria-hidden="true"></span></button>')
             card.append("</div>")
             if body:
@@ -1715,16 +1730,19 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         title = label
         page = pages_hint(sec.get("pages"))
         codex = key in ("rules", "equipment", "strategic", "firefight")
+        cards_folded = bool(CODEX_FOLD_DEFAULT.get(key)) if codex else False
         codex_count = ""
         if key == "rules":
-            body = render_rules(sec, r, key, label, glyph=theme["glyph"], faction=name_zh)
+            body = render_rules(sec, r, key, label, glyph=theme["glyph"], faction=name_zh,
+                                folded=cards_folded)
             codex_count = str(len(split_rule_groups(sec.get("blocks") or [])[1])) + " 条"
         elif key in ("equipment", "strategic", "firefight"):
             chunks = []
             intro = sec.get("intro") or []
             if intro:
                 chunks.append('<div class="panel blocks intro-blocks">' + r.render_blocks(intro, key) + "</div>")
-            chunks.append(render_items(sec, r, key, label, glyph=theme["glyph"], faction=name_zh))
+            chunks.append(render_items(sec, r, key, label, glyph=theme["glyph"], faction=name_zh,
+                                       folded=cards_folded))
             codex_count = str(len(sec.get("items") or [])) + " 条"
             body = "".join(chunks)
         else:  # operatives
@@ -1737,7 +1755,8 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         count_text = str(len(sec["items"])) + " 名" if key == "operatives" else codex_count
         section_html.append(section_shell(section_id, num, title, page, body, SECTION_EN[key],
                                           count_text, codex=codex, glyph=theme["glyph"],
-                                          faction=name_zh if codex else ""))
+                                          faction=name_zh if codex else "",
+                                          cards_folded=cards_folded))
 
     # 块数校验：渲染块数必须与 JSON 完全一致（防止丢块）
     expect = team_block_counts(team)

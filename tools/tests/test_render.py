@@ -260,6 +260,24 @@ def test_render_rules_chapter_grouping():
     assert faq_html.index("26.8 勘误") < faq_html.index("1.6 更新")
 
 
+def test_render_rules_default_folded():
+    """规则卡可默认收起：给新手先看卡名索引；打印/无 JS 仍会展开。"""
+    import tempfile
+    r = build.Renderer(tempfile.mkdtemp())
+    blocks = [
+        {"k": "h2", "text": "FAQ 与勘误汇总", "page": 15},
+        {"k": "p", "text": "汇总说明。", "page": 15},
+        {"k": "h3", "text": "26.8 勘误", "page": 15},
+        {"k": "p", "text": "勘误正文。", "page": 15},
+    ]
+    html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则", folded=True)
+    assert "is-folded" in html
+    assert 'aria-expanded="false"' in html
+    assert "展开规则" in html
+    # 无 JS 时内容直接可见（只有 .kt-js 下才隐藏），ensure 正文仍在 HTML 里
+    assert "勘误正文。" in html
+
+
 def test_render_operatives_switcher_and_accordion():
     import tempfile
     r = build.Renderer(tempfile.mkdtemp())
