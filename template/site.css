@@ -1764,7 +1764,6 @@ html[data-theme="dark"] .th-dark{display:inline}
 .sec--codex .rule-group,
 .sec--codex .item[data-type],
 .sec--codex .item{
-  display:flex;flex-direction:column;
   border:1px dashed #b6ad9b;border-radius:9px;overflow:hidden;
   background:#e9e5db;
   box-shadow:0 2px 8px rgba(24,20,14,.05);
@@ -1822,18 +1821,20 @@ html[data-theme="dark"] .th-dark{display:inline}
   background:linear-gradient(180deg,#edeae1,#e4e0d5);
 }
 .sec--codex .card-name-band{
-  position:relative;z-index:2;display:flex;flex-direction:column;gap:.08rem;
+  position:relative;z-index:2;display:block;
   margin:0;padding:.4rem .7rem .42rem;
   background:linear-gradient(90deg,#4f4940,#5a5348 55%,#48423a);
   border-bottom:1px solid rgba(0,0,0,.28);
   color:#f5f0e4;
 }
 .sec--codex .card-name-band .rg-eyebrow{
-  order:1;margin:0;padding:0;border:0;background:none;
+  display:block;flex:none;width:auto;min-height:0;
+  margin:0 0 .12rem;padding:0;border:0;background:none;
   font:700 .55rem/1.1 var(--codex-mono);letter-spacing:.18em;color:#ffb68a;opacity:.95;
 }
 .sec--codex .card-name-band .rg-title{
-  order:2;margin:0;padding:0;border:0;background:none;
+  display:block;flex:none;width:auto;min-height:0;
+  margin:0;padding:0;border:0;background:none;
   font:800 .97rem/1.34 var(--codex-serif);letter-spacing:.03em;color:#f7f2e6;
 }
 .sec--codex .card-name-band .rg-title .kw{text-decoration:none;border-bottom:0}
@@ -1921,12 +1922,6 @@ html[data-theme="dark"] .th-dark{display:inline}
   .sec--codex .card-blocks{padding:1.4mm 2.6mm 1.8mm !important}
   .sec--codex .codex-wm-card{display:none !important}
 }
-
-/* 同一行卡片等高（官方牌面是等大小卡），卡体填满剩余高度 */
-.sec--codex .item-list,.sec--codex .rule-groups{align-items:stretch}
-.sec--codex .item > .fold-body,.sec--codex .rule-group-body{flex:1 1 auto;display:flex;flex-direction:column}
-.sec--codex .item > .fold-body > .card-blocks,
-.sec--codex .rule-group-body > .card-blocks{flex:1 1 auto}
 
 /* 规则卡头：板块名左对齐（旧 CSS 让它是 100% 宽的居中块） */
 .sec--codex .rg-kind{
