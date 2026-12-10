@@ -91,7 +91,9 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 
 生成关系：总规 PDF → `tools/extract_core.py` → `data/core/core-rules.json` → `tools/build_core_terms.py` → `data/glossary/core-terms.json` → 页面悬浮词条。总规正文只作词条来源，不生成总规页面。
 
-**官方卡册风（CODEX）**：阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 四个板块是「黑底烫字章节带 + 牌面卡」的官方规则卡册观感，样式集中在 `template/site.css` 末尾的 CODEX 段；每队强调色与徽记字在 `config/team-themes.json`（缺省走 default）。章节头有「收起卡片/展开卡片」总开关（`site.js` 绑定 `.codex-fold-all`）。只改视觉，不改任何规则文字；卡内标题/页码/折叠/悬浮/打印契约保持原样。
+**官方卡册风（CODEX）**：阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 四个板块是「黑底烫字章节带 + 牌面卡」的官方规则卡册观感，样式集中在 `template/site.css` 末尾的 CODEX 段；每队强调色与徽记字在 `config/team-themes.json`（缺省走 default）。章节头有「收起卡片/展开卡片」总开关（`site.js` 绑定 `.codex-fold-all`）。
+
+**阵营规则的卡粒度（别改回「每个标题一张卡」）**：`split_rule_groups()` 按章卡切分——**h2 是章**（如「FAQ 与勘误汇总」「标识/指示物」），整章合成一张卡，章内 h3 小节（勘误/版本更新/问答等）留在卡内按顺序连续阅读；没有 h2 的部分才按 h3 逐项成卡，章下带编号的小节（如「战团战术」下的「1.猛攻…」）用 eyebrow 标回所属章名。只改视觉，不改任何规则文字；卡内标题/页码/折叠/悬浮/打印契约保持原样。
 
 块类型：`h2/h3/p/li/note/faq/update/warn/ref/img`。
 - `ref` = PDF 条目下的规则解释；模板必须 inline 显示（打印用）。

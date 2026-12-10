@@ -1673,3 +1673,33 @@ html[data-theme="dark"] .th-dark{display:inline}
   .sec--codex .blk-note,.sec--codex .blk-faq,.sec--codex .blk-update,
   .sec--codex .blk-warn,.sec--codex .blk-ref{font-size:8pt !important;line-height:1.42 !important;padding:.3rem .5rem !important}
 }
+
+/* ---------- v1.7 章卡：h2 章节（FAQ 与勘误汇总 / 标识/指示物）整章一张卡 ---------- */
+/* 章卡占满整行，章内 h3 小节从上到下连续阅读，不再被两列网格拆散 */
+.sec--codex .rule-group.is-chapter{grid-column:1 / -1}
+.sec--codex .rule-group.is-chapter .rule-group-head{
+  background:
+    radial-gradient(120% 190% at 12% -30%,rgba(var(--faction-rgb),.34),transparent 60%),
+    linear-gradient(178deg,#2d261e 0%,#1a1611 66%,#12100d 100%);
+}
+.sec--codex .rule-group.is-chapter .rg-title{font-size:1.22rem}
+.sec--codex .rule-group.is-chapter .rule-group-body{padding:1.05rem 1.2rem 1.2rem}
+.sec--codex .rule-group.is-chapter .blk-h3{
+  margin:1.15em 0 .4em;padding:.22rem .55rem;
+  background:linear-gradient(90deg,rgba(24,20,14,.13),rgba(24,20,14,.02));
+  border-left:3px solid var(--faction);border-radius:0 4px 4px 0;
+  font:800 .95rem/1.4 var(--codex-serif);
+}
+.sec--codex .rule-group.is-chapter .blk-h3:not(:first-child){
+  margin-top:1.35em;border-top:1px dashed rgba(24,20,14,.22);padding-top:.6em;
+}
+:root[data-theme="dark"] .sec--codex .rule-group.is-chapter .blk-h3:not(:first-child){
+  border-top-color:rgba(255,255,255,.16);
+}
+/* 长章卡允许打印顺排分页（整卡超过一页时不硬撑） */
+@media print{
+  .sec--codex .rule-group.is-long{break-inside:auto !important;page-break-inside:auto !important}
+  .sec--codex .rule-group.is-long .blk-h3{break-after:avoid;page-break-after:avoid}
+  .sec--codex .rule-group.is-chapter .rule-group-body{padding:1.5mm 3mm 2mm !important}
+  .sec--codex .rule-group.is-chapter .blk-h3{margin:.9em 0 .3em !important;padding:.1em .4em !important}
+}

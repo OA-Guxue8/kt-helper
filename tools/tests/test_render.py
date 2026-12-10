@@ -216,10 +216,48 @@ def test_render_rules_groups_preserve_blocks_and_refs():
     html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则")
     assert r.total == len(blocks)          # 每个块只渲染一次
     assert r.refs == 1
-    assert html.count('class="rule-group"') == 3
+    # h2 是章（「标识/指示物」整章一张卡），h3 规则项各自成卡，共 3 张
+    assert html.count('<section class="rule-group') == 3
+    assert 'class="rule-group is-chapter"' in html
     assert 'data-rule-names="恐虐|狂怒攻势"' in html
     assert 'class="rg-eyebrow"' in html and "恐虐" in html
     assert 'data-kind="ref"' in html
+    # 章卡内正文留在卡内，不被拆出去
+    chapter = html[html.index("is-chapter"):]
+    assert "标识/指示物" in chapter and "说明。" in chapter
+
+
+def test_render_rules_chapter_grouping():
+    """h2 章（FAQ/标识）整章一张卡；章下编号小节标注所属章名。"""
+    import tempfile
+    r = build.Renderer(tempfile.mkdtemp())
+    blocks = [
+        {"k": "h3", "text": "战团战术", "page": 2},
+        {"k": "p", "text": "选择战团战术。", "page": 2},
+        {"k": "h3", "text": "1.猛攻", "page": 2},
+        {"k": "p", "text": "撕裂。", "page": 2},
+        {"k": "h3", "text": "2.决斗家", "page": 2},
+        {"k": "p", "text": "残暴。", "page": 2},
+        {"k": "h2", "text": "FAQ 与勘误汇总", "page": 15},
+        {"k": "p", "text": "汇总说明。", "page": 15},
+        {"k": "h3", "text": "26.8 勘误", "page": 15},
+        {"k": "p", "text": "勘误正文。", "page": 15},
+        {"k": "h3", "text": "1.6 更新", "page": 15},
+        {"k": "p", "text": "更新正文。", "page": 15},
+    ]
+    html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则")
+    assert r.total == len(blocks)
+    assert html.count('<section class="rule-group') == 4   # 战团战术 + 1/2 战术 + FAQ 章卡
+    assert html.count('<section class="rule-group is-chapter') == 1
+    # 编号小节卡带所属章名 eyebrow
+    first = html[html.index("1.猛攻") - 400:html.index("1.猛攻")]
+    assert "战团战术" in first
+    # FAQ 章卡内的小节保留在同一张卡里（按出现顺序、不拆卡）
+    faq_start = html.index("FAQ 与勘误汇总")
+    faq_html = html[faq_start:]
+    for needle in ("汇总说明。", "26.8 勘误", "勘误正文。", "1.6 更新", "更新正文。"):
+        assert needle in faq_html
+    assert faq_html.index("26.8 勘误") < faq_html.index("1.6 更新")
 
 
 def test_render_operatives_switcher_and_accordion():
