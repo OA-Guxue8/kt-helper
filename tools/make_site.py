@@ -62,6 +62,8 @@ def main() -> None:
 
     run("③ 全身模型图",
         [PY, os.path.join(ROOT, "tools", "extract_art.py")])
+    run("③b 官方阵营徽记（卡册模板皮；缺英文 PDF 时自动跳过）",
+        [PY, os.path.join(ROOT, "tools", "extract_faction_emblem.py")])
     run("④ GW 英文特工卡武器表", [PY, os.path.join(ROOT, "tools", "extract_gw_weapons.py")])
     run("⑤ 构建网页（单文件离线 + 总目录）",
         [PY, os.path.join(ROOT, "tools", "build.py"), "--all"])

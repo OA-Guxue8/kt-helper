@@ -91,7 +91,9 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 
 生成关系：总规 PDF → `tools/extract_core.py` → `data/core/core-rules.json` → `tools/build_core_terms.py` → `data/glossary/core-terms.json` → 页面悬浮词条。总规正文只作词条来源，不生成总规页面。
 
-**官方卡册风（CODEX）**：阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 四个板块是「黑底烫字章节带 + 牌面卡」的官方规则卡册观感，样式集中在 `template/site.css` 末尾的 CODEX 段；每队强调色与徽记字在 `config/team-themes.json`（缺省走 default）。章节头有「收起卡片/展开卡片」总开关（`site.js` 绑定 `.codex-fold-all`）。
+**官方卡册风（CODEX）**：阵营规则 / 阵营装备 / 战略计谋 / 交战计谋 四个板块**按官方队规 PDF 的牌面规格**做「小卡片」——黑卡头（阵营名橙字 + 板块名白色大字）、灰底卡名条、正文、大阵营纹章水印、虚线卡边；装备/计谋 3 列、规则 2 列，同行等高；规则卡默认收起时卡头显示卡名 chip 作索引。样式集中在 `template/site.css` 末尾的 CODEX 段（v1 基础 + v2 小卡片），章节头有「收起卡片/展开卡片」总开关（`site.js` 绑定 `.codex-fold-all`）。每队强调色/单字徽记在 `config/team-themes.json`（缺省走 default）。
+
+**官方小队模板皮**：`tools/extract_faction_emblem.py` 从各队官方英文队规 PDF 左上角抽取**专属阵营徽记**（透明 PNG → `data/teams/<slug>/assets/faction-emblem.png`，不入库可重建），章节徽记、章节/卡面水印优先用它（官方纹章），缺图自动退回 `team-themes.json` 的单字徽记。徽记配色/来源写在 `faction-emblem.json`（PDF/页码/主色）便于回溯。
 
 **卡片默认折叠**：`CODEX_FOLD_DEFAULT`（build.py）控制各板块卡片初始折叠——当前「阵营规则」默认收起（先给新手看卡名索引，点开再读），装备/计谋保持展开速查；章节头「展开卡片/收起卡片」一键全开/全收。打印与无 JS 一律强制展开，内容不丢。
 

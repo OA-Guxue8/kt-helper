@@ -140,6 +140,33 @@ def team_theme(slug: str) -> dict:
     return theme
 
 
+def load_team_emblem(slug: str) -> tuple[str, str]:
+    """官方阵营徽记（extract_faction_emblem.py 生成）：返回 (data URI, 主色)。
+
+    没有徽记时返回 ("", "")，页面退回单字徽记与 config 里的强调色。
+    """
+    path = os.path.join(TEAMS_DIR, slug, "assets", "faction-emblem.png")
+    if not os.path.isfile(path):
+        return "", ""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+    except OSError:
+        return "", ""
+    if not data or len(data) > 200_000:
+        return "", ""
+    color = ""
+    meta_path = os.path.join(TEAMS_DIR, slug, "assets", "faction-emblem.json")
+    try:
+        with open(meta_path, encoding="utf-8") as fh:
+            color = str((json.load(fh) or {}).get("color") or "")
+    except (OSError, ValueError):
+        color = ""
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        color = ""
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii"), color
+
+
 def _hex_rgb(color: str) -> tuple[int, int, int]:
     text = str(color or "").strip().lstrip("#")
     if len(text) == 3:
@@ -152,16 +179,20 @@ def _hex_rgb(color: str) -> tuple[int, int, int]:
         return 200, 80, 31
 
 
-def theme_css(theme: dict) -> str:
-    """把队伍主题注入成 CSS 变量（只覆盖视觉层）。"""
+def theme_css(theme: dict, emblem: str = "") -> str:
+    """把队伍主题注入成 CSS 变量（只覆盖视觉层；emblem = 官方阵营徽记 data URI）。"""
     accent = str(theme.get("accent") or DEFAULT_THEME["accent"])
     r, g, b = _hex_rgb(accent)
-    return (
+    css = (
         "\n/* ---- 队伍主题（config/team-themes.json，纯视觉层） ---- */\n"
         ":root{--faction:%s;--faction-rgb:%d,%d,%d;"
-        "--faction-soft:rgba(%d,%d,%d,.14);--faction-line:rgba(%d,%d,%d,.45);}\n"
+        "--faction-soft:rgba(%d,%d,%d,.14);--faction-line:rgba(%d,%d,%d,.45);"
         % (accent, r, g, b, r, g, b, r, g, b)
     )
+    if emblem:
+        css += '--faction-emblem:url("' + emblem + '");'
+    css += "}\n"
+    return css
 
 
 def _glossary_term(raw: dict, fallback_file: str = "") -> dict | None:
@@ -924,7 +955,7 @@ def count_ref_blocks(team: dict) -> int:
 def section_shell(sid: str, num: str, title: str, page: str, body: str,
                   en: str = "", count: str = "", open_: bool = False,
                   codex: bool = False, glyph: str = "", faction: str = "",
-                  cards_folded: bool = False) -> str:
+                  cards_folded: bool = False, emblem: str = "") -> str:
     num_html = '<span class="sec-num">' + esc(num) + "</span>" if num else ""
     en_html = '<span class="sec-en">' + esc(en) + "</span>" if en else ""
     count_html = '<span class="sec-count">' + esc(count) + "</span>" if count else ""
@@ -938,15 +969,23 @@ def section_shell(sid: str, num: str, title: str, page: str, body: str,
                    + '" aria-controls="' + esc_attr(body_id) + '"><span class="sec-toggle-label">'
                    + toggle_label + "</span></button>")
     glyph_attr = ' data-glyph="' + esc_attr(glyph or "◆") + '"' if codex else ""
+    if codex and emblem:
+        glyph_attr += ' data-emblem="1"'
     if codex:
         # 官方卡册风：章节头 = 黑底烫字标题带（阵营徽记 + 章节名 + 页脚信息）
         crest = esc(glyph or "◆")
+        if emblem:
+            # 徽记复用 CSS 变量 --faction-emblem（全页只内联一次，避免 data URI 重复撑大页面）
+            crest_inner = '<span class="sec-crest-emblem" aria-hidden="true"></span>'
+        else:
+            crest_inner = '<span class="sec-crest-glyph">' + crest + "</span>"
         head = (
             '<div class="sec-head">'
-            '<span class="sec-crest" aria-hidden="true"><span class="sec-crest-glyph">' + crest + "</span></span>"
+            '<span class="sec-crest" aria-hidden="true">' + crest_inner + "</span>"
             '<div class="sec-head-main">'
             '<p class="sec-kicker">' + num_html
-            + '<span class="sec-kicker-en">' + (esc(faction) + "◆ " if faction else "")
+            + '<span class="sec-kicker-en">'
+            + ('<span class="sec-kicker-faction">' + esc(faction) + "◆</span> " if faction else "")
             + "KILL TEAM<span class=\"sec-kicker-sep\">·</span>"
             + esc(en or title) + "</span></p>"
             '<h2 id="hd-' + sid + '" data-search data-kind="板块">' + esc(title) + en_html + "</h2>"
@@ -964,11 +1003,13 @@ def section_shell(sid: str, num: str, title: str, page: str, body: str,
                 + count_html + page + toggle_html
                 + "</div>")
     body_glyph = (' data-glyph="' + esc_attr(glyph or "◆") + '"') if codex else ""
+    wm = '<span class="codex-wm codex-wm-section" aria-hidden="true"></span>' if (codex and emblem) else ""
     return (
         '<section class="' + cls + '" id="' + sid + '" data-sec="' + sid
         + '" data-title="' + esc_attr(title) + '"' + glyph_attr + ">"
         + head
-        + '<div class="sec-body" id="' + esc_attr(body_id) + '"' + body_glyph + ">" + body + "</div></section>"
+        + '<div class="sec-body" id="' + esc_attr(body_id) + '"' + body_glyph + ">"
+        + wm + body + "</div></section>"
     )
 
 
@@ -1038,7 +1079,7 @@ def render_overview(team: dict, r: Renderer, builder_html: str = "",
 
 
 def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", faction: str = "",
-                folded: bool = False) -> str:
+                folded: bool = False, emblem: str = "") -> str:
     items = sec.get("items") or []
     parts = []
     # 根据 section key 确定类型（strategic/firefight/equipment）
@@ -1058,19 +1099,27 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", 
         type_attr = ' data-type="' + esc_attr(item_type) + '"' if item_type else ""
         glyph_attr = ' data-glyph="' + esc_attr(glyph) + '"' if glyph else ""
         fold_cls = " is-folded" if folded else ""
-        parts.append('<article class="item card' + fold_cls + '"' + type_attr + glyph_attr + ' id="' + iid + '">')
-        kind_extra = (esc(faction) + "◆ · " if faction else "")
         expanded = "false" if folded else "true"
         fold_label = "展开条目" if folded else "收起条目"
-        parts.append('<header class="item-head"><span class="item-kind">' + kind_extra + esc(label) + "</span>"
-                     + '<span class="item-idx">' + f"{i + 1:02d}" + "</span>"
-                     + name_html + page_html
+        faction_line = esc(faction) + "◆" if faction else ""
+        name_chip = ('<span class="card-name-chip">' + esc(name) + "</span>") if name else ""
+        parts.append('<article class="item card' + fold_cls + '"' + type_attr + glyph_attr + ' id="' + iid + '">')
+        parts.append('<header class="item-head">'
+                     '<span class="item-faction">' + faction_line + "</span>"
+                     '<span class="item-kind">' + esc(label) + "</span>"
+                     + name_chip + page_html
                      + '<button class="fold-btn item-toggle" type="button" aria-expanded="' + expanded + '"'
                      + ' aria-controls="' + esc_attr(body_id) + '" aria-label="' + fold_label + '">'
                      + '<span class="fold-ico" aria-hidden="true"></span></button>'
                      + "</header>")
-        parts.append('<div class="fold-body blocks" id="' + esc_attr(body_id) + '">'
-                     + r.render_item_blocks(it.get("blocks"), sid) + "</div>")
+        parts.append('<div class="fold-body blocks" id="' + esc_attr(body_id) + '">')
+        if emblem:
+            parts.append('<span class="codex-wm codex-wm-card" aria-hidden="true"></span>')
+        if name:
+            parts.append('<h3 class="card-name-band" id="' + iid + '-name" data-search data-kind="'
+                         + esc_attr(label) + '">' + r.render_text(name, None, sid) + "</h3>")
+        parts.append('<div class="card-blocks blocks">'
+                     + r.render_item_blocks(it.get("blocks"), sid) + "</div></div>")
         parts.append("</article>")
     if not parts:
         return ""
@@ -1171,7 +1220,7 @@ def split_rule_groups(blocks):
 
 
 def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", glyph: str = "",
-                 faction: str = "", folded: bool = False) -> str:
+                 faction: str = "", folded: bool = False, emblem: str = "") -> str:
     """阵营规则：h2/h3 分组折叠（每张卡标题逐字来自 PDF）。"""
     intro, groups = split_rule_groups(sec.get("blocks") or [])
     parts = []
@@ -1185,12 +1234,12 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
             gid = "rg-" + sid + "-" + str(gi)
             body_id = gid + "-body"
             names = []
-            head_parts = []
+            band_parts = []
+            page = heads[-1].get("page") if heads else None
             if group.get("eyebrow"):
                 eyebrow_text = str(group["eyebrow"])
                 names.append(eyebrow_text)
-                bid = gid + "-eyebrow"
-                head_parts.append('<span class="rg-eyebrow" id="' + bid
+                band_parts.append('<span class="rg-eyebrow" id="' + gid + '-eyebrow'
                                   + '" data-search data-kind="' + esc_attr(label) + '">'
                                   + esc(eyebrow_text) + "</span>")
             for hi, hb in enumerate(heads):
@@ -1199,20 +1248,15 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                 names.append(text)
                 rendered = r.render_text(text, hb.get("runs"), sid)
                 if hi == len(heads) - 1:
-                    page = hb.get("page")
                     tag = "h2" if hb.get("k") == "h2" else "h3"
-                    head_parts.append('<' + tag + ' class="rg-title" id="' + bid
+                    band_parts.append('<' + tag + ' class="rg-title" id="' + bid
                                       + '" data-search data-kind="' + esc_attr(label) + '">'
                                       + rendered + "</" + tag + ">")
-                    if page:
-                        head_parts.append('<span class="rg-page">p.' + esc(page) + "</span>")
                 else:
-                    head_parts.append('<span class="rg-eyebrow" id="' + bid
+                    band_parts.append('<span class="rg-eyebrow" id="' + bid
                                       + '" data-search data-kind="' + esc_attr(label) + '">'
                                       + rendered + "</span>")
             glyph_attr = ' data-glyph="' + esc_attr(glyph) + '"' if glyph else ""
-            kind_html = ('<span class="rg-kind">' + (esc(faction) + "◆ · " if faction else "")
-                         + esc(label) + "</span>") if faction else ""
             extra_cls = "" if body else " is-headless"
             if group.get("chapter"):
                 extra_cls += " is-chapter"
@@ -1220,9 +1264,16 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                 extra_cls += " is-long"
             if folded and body:
                 extra_cls += " is-folded"
+            faction_line = esc(faction) + "◆" if faction else ""
+            chip = esc(" / ".join(n for n in names if n))
+            page_html = '<span class="rg-page">p.' + esc(page) + "</span>" if page else ""
             card = ['<section class="rule-group' + extra_cls + '" id="'
                     + gid + '" data-rule-names="' + esc_attr("|".join(names)) + '"' + glyph_attr + ">",
-                    '<div class="rule-group-head">' + kind_html + "".join(head_parts)]
+                    '<div class="rule-group-head">'
+                    '<span class="rg-faction">' + faction_line + "</span>"
+                    '<span class="rg-kind">' + esc(label) + "</span>"
+                    + ('<span class="card-name-chip">' + chip + "</span>" if chip else "")
+                    + page_html]
             if body:
                 expanded = "false" if folded else "true"
                 fold_label = "展开规则" if folded else "收起规则"
@@ -1231,8 +1282,11 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                             '<span class="fold-ico" aria-hidden="true"></span></button>')
             card.append("</div>")
             if body:
-                card.append('<div class="rule-group-body blocks" id="' + esc_attr(body_id) + '">'
-                            + r.render_blocks(body, sid) + "</div>")
+                card.append('<div class="rule-group-body blocks" id="' + esc_attr(body_id) + '">')
+                if emblem:
+                    card.append('<span class="codex-wm codex-wm-card" aria-hidden="true"></span>')
+                card.append('<div class="card-name-band rg-nameband">' + "".join(band_parts) + "</div>")
+                card.append('<div class="card-blocks blocks">' + r.render_blocks(body, sid) + "</div></div>")
             card.append("</section>")
             cards.append("".join(card))
         parts.append('<div class="rule-groups">' + "".join(cards) + "</div>")
@@ -1688,6 +1742,11 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     builder_data = load_builder(team_dir)
     glossary_terms = load_glossary(slug, team)
     theme = team_theme(slug)
+    emblem, emblem_color = load_team_emblem(slug)
+    if emblem_color:
+        # 有官方徽记时，卡册章节/卡头的强调色改用官方徽记主色（官方模板配色统一为橙系）
+        theme = dict(theme)
+        theme["accent"] = emblem_color
     meta = team.get("meta") or {}
     source = team.get("source") or {}
     name_zh = meta.get("name_zh") or slug
@@ -1734,7 +1793,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         codex_count = ""
         if key == "rules":
             body = render_rules(sec, r, key, label, glyph=theme["glyph"], faction=name_zh,
-                                folded=cards_folded)
+                                folded=cards_folded, emblem=emblem)
             codex_count = str(len(split_rule_groups(sec.get("blocks") or [])[1])) + " 条"
         elif key in ("equipment", "strategic", "firefight"):
             chunks = []
@@ -1742,7 +1801,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
             if intro:
                 chunks.append('<div class="panel blocks intro-blocks">' + r.render_blocks(intro, key) + "</div>")
             chunks.append(render_items(sec, r, key, label, glyph=theme["glyph"], faction=name_zh,
-                                       folded=cards_folded))
+                                       folded=cards_folded, emblem=emblem))
             codex_count = str(len(sec.get("items") or [])) + " 条"
             body = "".join(chunks)
         else:  # operatives
@@ -1756,7 +1815,7 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         section_html.append(section_shell(section_id, num, title, page, body, SECTION_EN[key],
                                           count_text, codex=codex, glyph=theme["glyph"],
                                           faction=name_zh if codex else "",
-                                          cards_folded=cards_folded))
+                                          cards_folded=cards_folded, emblem=emblem if codex else ""))
 
     # 块数校验：渲染块数必须与 JSON 完全一致（防止丢块）
     expect = team_block_counts(team)
@@ -1814,7 +1873,9 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         "正文逐字取自人工汉化 PDF，非官方阅读版。"
 
     css, js, overlays = load_css_js()
-    css = css + theme_css(theme)
+    css = css + theme_css(theme, emblem)
+    if emblem:
+        css += "/* 官方模板皮：标记该页使用官方徽记 */\n.sec--codex[data-emblem=\"1\"]{--codex-official:1;}\n"
     loader_js = load_loader_js()
     tpl = read_text(os.path.join(TEMPLATE_DIR, "team.html.tpl"))
     page = fill_template(tpl, {

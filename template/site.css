@@ -1703,3 +1703,236 @@ html[data-theme="dark"] .th-dark{display:inline}
   .sec--codex .rule-group.is-chapter .rule-group-body{padding:1.5mm 3mm 2mm !important}
   .sec--codex .rule-group.is-chapter .blk-h3{margin:.9em 0 .3em !important;padding:.1em .4em !important}
 }
+
+/* ---------- v1.8 官方小队模板皮：官方阵营徽记 + 官方纹章水印 ---------- */
+.sec-crest-emblem{
+  width:84%;height:84%;display:block;
+  background:var(--faction-emblem) center/contain no-repeat;
+  filter:drop-shadow(0 0 10px rgba(var(--faction-rgb),.5));
+}
+.sec--codex .codex-wm{
+  position:absolute;pointer-events:none;user-select:none;z-index:0;
+  background:var(--faction-emblem) center/contain no-repeat;
+  opacity:.06;filter:grayscale(1) brightness(1.75);
+}
+.sec--codex .codex-wm-section{
+  right:1%;bottom:-3%;
+  width:clamp(220px,30vw,460px);height:clamp(240px,34vw,520px);
+}
+.sec--codex .codex-wm-card{
+  right:-6%;bottom:-12%;width:74%;height:88%;opacity:.055;
+}
+/* 有官方徽记时不再显示单字水印 */
+.sec--codex[data-emblem="1"] .sec-body::after{display:none}
+.sec--codex[data-emblem="1"] .rule-group::after,
+.sec--codex[data-emblem="1"] .item::after{display:none}
+/* 深色主题：水印提亮成浅灰 */
+:root[data-theme="dark"] .sec--codex .codex-wm{filter:grayscale(1) brightness(2.35);opacity:.10}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"] .sec--codex .codex-wm{filter:grayscale(1) brightness(2.35);opacity:.10}
+}
+@media print{
+  .sec--codex .codex-wm{display:none !important}
+  .sec-crest-emblem{filter:none !important}
+}
+
+/* ---------- v1.9 官方模板皮细节：章节头阵营名烫官方橙 ---------- */
+.sec--codex .sec-kicker-faction{
+  color:var(--codex-orange);font-weight:700;letter-spacing:.1em;
+}
+
+
+/* ==========================================================================
+   CODEX v2 · 官方小卡片（对齐官方队规 PDF 的牌面规格）
+   卡头：阵营名（橙）+ 板块名（白色大字） → 卡体：灰底 + 卡名灰条 + 正文 + 阵营纹章水印
+   ========================================================================== */
+/* 页面底：白纸 + 细工程线（不再整块大纸面） */
+.sec--codex .sec-body{
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+  padding:14px 0 6px;overflow:visible;
+}
+.sec--codex .codex-wm-section{display:none}
+/* 网格：3 列小卡；规则卡 2 列（内容长） */
+.sec--codex .item-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sec--codex .rule-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:1100px){.sec--codex .item-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){
+  .sec--codex .item-list,.sec--codex .rule-groups{grid-template-columns:1fr}
+  .sec--codex .sec-body{padding:10px 8px 12px}
+}
+/* 卡片：官方虚线小卡 */
+.sec--codex .rule-group,
+.sec--codex .item[data-type],
+.sec--codex .item{
+  display:flex;flex-direction:column;
+  border:1px dashed #b6ad9b;border-radius:9px;overflow:hidden;
+  background:#e9e5db;
+  box-shadow:0 2px 8px rgba(24,20,14,.05);
+}
+.sec--codex .rule-group:hover,
+.sec--codex .item:hover{box-shadow:0 7px 18px rgba(24,20,14,.10);border-color:#948a76}
+/* 卡头：黑底 + 阵营橙名 + 板块白字 */
+.sec--codex .rule-group-head,
+.sec--codex .item[data-type] .item-head,
+.sec--codex .item-head{
+  display:flex;flex-direction:column;align-items:flex-start;gap:.1rem;
+  position:relative;margin:0;padding:.6rem 2.6rem .58rem .8rem;min-height:0;
+  background:
+    radial-gradient(120% 200% at 14% -40%,rgba(240,94,37,.20),transparent 60%),
+    linear-gradient(178deg,#27221b 0%,#181511 66%,#11100d 100%);
+  border-bottom:1px solid #000;color:var(--codex-ivory);
+}
+.sec--codex .rule-group-head::after,
+.sec--codex .item[data-type] .item-head::after,
+.sec--codex .item-head::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#ff5a1c,#a83a12 62%,transparent);opacity:.9;
+}
+.sec--codex .item-faction,
+.sec--codex .rg-faction{
+  font:700 .55rem/1.2 var(--codex-mono);letter-spacing:.2em;text-transform:uppercase;
+  color:#ff5a1c;opacity:.98;
+}
+.sec--codex .item-kind,
+.sec--codex .rg-kind{
+  font:800 1.02rem/1.22 var(--codex-serif);letter-spacing:.06em;color:var(--codex-ivory);
+  text-shadow:0 1px 0 rgba(0,0,0,.55);
+}
+.sec--codex .card-name-chip{
+  display:none;margin-top:.1rem;
+  font:700 .76rem/1.32 var(--codex-serif);letter-spacing:.04em;color:#eae3d3;opacity:.9;
+}
+.sec--codex .is-folded .card-name-chip{display:block}
+.sec--codex .item-page,
+.sec--codex .rg-page{
+  position:absolute;right:2.45rem;top:.55rem;margin:0;
+  color:#c8bfa9;font:600 .55rem/1 var(--codex-mono);letter-spacing:.08em;
+  border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:.15rem .3rem;
+}
+.sec--codex .item-head .fold-btn,
+.sec--codex .rule-group-head .fold-btn{
+  position:absolute;right:.5rem;top:50%;transform:translateY(-50%);
+  width:1.7rem;height:1.7rem;border-radius:5px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:var(--codex-ivory);
+}
+/* 卡体：灰底 + 卡名灰条 + 正文 + 官方纹章水印 */
+.sec--codex .rule-group-body,
+.sec--codex .item > .fold-body{
+  position:relative;z-index:1;padding:0;
+  background:linear-gradient(180deg,#edeae1,#e4e0d5);
+}
+.sec--codex .card-name-band{
+  position:relative;z-index:2;display:flex;flex-direction:column;gap:.08rem;
+  margin:0;padding:.4rem .7rem .42rem;
+  background:linear-gradient(90deg,#4f4940,#5a5348 55%,#48423a);
+  border-bottom:1px solid rgba(0,0,0,.28);
+  color:#f5f0e4;
+}
+.sec--codex .card-name-band .rg-eyebrow{
+  order:1;margin:0;padding:0;border:0;background:none;
+  font:700 .55rem/1.1 var(--codex-mono);letter-spacing:.18em;color:#ffb68a;opacity:.95;
+}
+.sec--codex .card-name-band .rg-title{
+  order:2;margin:0;padding:0;border:0;background:none;
+  font:800 .97rem/1.34 var(--codex-serif);letter-spacing:.03em;color:#f7f2e6;
+}
+.sec--codex .card-name-band .rg-title .kw{text-decoration:none;border-bottom:0}
+.sec--codex .card-blocks{
+  position:relative;z-index:2;padding:.5rem .72rem .55rem;
+  font-size:.92rem;line-height:1.78;
+}
+.sec--codex .card-blocks > :first-child{margin-top:0}
+.sec--codex .card-blocks > :last-child{margin-bottom:0}
+.sec--codex .card-blocks .blk-p,
+.sec--codex .card-blocks .blk-li{font-size:.92rem;line-height:1.78}
+.sec--codex .card-blocks .blk-h2{font-size:.95rem;margin:.55em 0 .25em;padding:.18em .4em}
+.sec--codex .card-blocks .blk-h3{font-size:.9rem;margin:.5em 0 .2em;padding:.14em .36em}
+.sec--codex .card-blocks .blk-note,
+.sec--codex .card-blocks .blk-faq,
+.sec--codex .card-blocks .blk-update,
+.sec--codex .card-blocks .blk-warn{font-size:.85rem;line-height:1.62;padding:.3rem .45rem;margin:.4em 0}
+.sec--codex .card-blocks .blk-ref{font-size:.85rem;line-height:1.62;padding:.28rem .45rem;margin:.4em 0}
+.sec--codex .card-blocks .rules-note{margin:.5rem 0 0;padding:.4rem .45rem}
+.sec--codex .card-blocks .rules-note-title{font-size:.56rem;margin:0 0 .2rem}
+/* 卡内官方纹章水印 */
+.sec--codex .codex-wm-card{
+  position:absolute;right:0;bottom:-2%;z-index:0;
+  width:100%;height:98%;
+  background:var(--faction-emblem) center 58%/contain no-repeat;
+  opacity:.22;filter:grayscale(1) brightness(1.08);
+}
+:root[data-theme="dark"] .sec--codex .codex-wm-card{opacity:.13;filter:grayscale(1) brightness(2.2)}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"] .sec--codex .codex-wm-card{opacity:.13;filter:grayscale(1) brightness(2.2)}
+}
+/* 深色主题：页面底与卡体 */
+:root[data-theme="dark"] .sec--codex .sec-body{
+  background:transparent;border-color:transparent;
+}
+/* 深色主题：桌面变暗，但官方卡保持浅色纸面（黑头 + 灰名条 + 纹章水印），
+   像真卡放在深色桌垫上；卡内文字仍用深墨色。 */
+:root[data-theme="dark"] .sec--codex .rule-group,
+:root[data-theme="dark"] .sec--codex .item,
+:root[data-theme="dark"] .sec--codex .item[data-type]{
+  background:#e9e5db;border-color:#4b4436;
+}
+:root[data-theme="dark"] .sec--codex .rule-group-body,
+:root[data-theme="dark"] .sec--codex .item > .fold-body{
+  background:linear-gradient(180deg,#efebe2,#e5e0d4);
+}
+:root[data-theme="dark"] .sec--codex .card-blocks,
+:root[data-theme="dark"] .sec--codex .card-blocks .blk-p,
+:root[data-theme="dark"] .sec--codex .card-blocks .blk-li{color:#26221c}
+:root[data-theme="dark"] .sec--codex .card-name-band{background:linear-gradient(90deg,#4f4940,#5a5348 55%,#48423a)}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"] .sec--codex .rule-group,
+  :root[data-theme="auto"] .sec--codex .item,
+  :root[data-theme="auto"] .sec--codex .item[data-type]{background:#e9e5db;border-color:#4b4436}
+  :root[data-theme="auto"] .sec--codex .rule-group-body,
+  :root[data-theme="auto"] .sec--codex .item > .fold-body{background:linear-gradient(180deg,#efebe2,#e5e0d4)}
+  :root[data-theme="auto"] .sec--codex .card-blocks,
+  :root[data-theme="auto"] .sec--codex .card-blocks .blk-p,
+  :root[data-theme="auto"] .sec--codex .card-blocks .blk-li{color:#26221c}
+  :root[data-theme="auto"] .sec--codex .card-name-band{background:linear-gradient(90deg,#4f4940,#5a5348 55%,#48423a)}
+}
+@media (max-width:700px){
+  .sec--codex .rule-group-head,.sec--codex .item-head{padding:.55rem 2.4rem .52rem .7rem}
+  .sec--codex .item-kind,.sec--codex .rg-kind{font-size:.96rem}
+  .sec--codex .card-blocks{font-size:.9rem}
+}
+/* 打印：压成浅色纸面，水印不印 */
+@media print{
+  .sec--codex .item-list,.sec--codex .rule-groups{display:block !important}
+  .sec--codex .item[data-type],.sec--codex .item,.sec--codex .rule-group{
+    background:#fff !important;border:1px solid #bbb !important;border-radius:3px !important;
+    box-shadow:none !important;margin:0 0 3mm !important;
+  }
+  .sec--codex .item-head,.sec--codex .rule-group-head{
+    background:#f2ede1 !important;border-bottom:1px solid #ccc !important;padding:1.2mm 3mm !important;
+  }
+  .sec--codex .item-head::after,.sec--codex .rule-group-head::after{display:none !important}
+  .sec--codex .item-faction,.sec--codex .rg-faction{color:#8a3d17 !important}
+  .sec--codex .item-kind,.sec--codex .rg-kind{color:#111 !important;text-shadow:none !important;font-size:10pt !important}
+  .sec--codex .card-name-chip{display:none !important}
+  .sec--codex .card-name-band{background:#e9e3d6 !important;border-bottom:1px solid #ccc !important;padding:1mm 2.6mm !important}
+  .sec--codex .card-name-band .rg-title{color:#111 !important;font-size:9.6pt !important}
+  .sec--codex .card-name-band .rg-eyebrow{color:#8a4a1f !important}
+  .sec--codex .item-page,.sec--codex .rg-page{position:static !important;color:#555 !important;border-color:#bbb !important;margin-left:auto !important}
+  .sec--codex .card-blocks{padding:1.4mm 2.6mm 1.8mm !important}
+  .sec--codex .codex-wm-card{display:none !important}
+}
+
+/* 同一行卡片等高（官方牌面是等大小卡），卡体填满剩余高度 */
+.sec--codex .item-list,.sec--codex .rule-groups{align-items:stretch}
+.sec--codex .item > .fold-body,.sec--codex .rule-group-body{flex:1 1 auto;display:flex;flex-direction:column}
+.sec--codex .item > .fold-body > .card-blocks,
+.sec--codex .rule-group-body > .card-blocks{flex:1 1 auto}
+
+/* 规则卡头：板块名左对齐（旧 CSS 让它是 100% 宽的居中块） */
+.sec--codex .rg-kind{
+  flex:0 0 auto;width:auto;margin:0 0 .05rem;align-self:flex-start;text-align:left;
+}
+.sec--codex .item-kind{
+  flex:0 0 auto;width:auto;margin:0;align-self:flex-start;text-align:left;
+}
+.sec--codex .rg-faction,.sec--codex .item-faction{align-self:flex-start}

@@ -278,6 +278,28 @@ def test_render_rules_default_folded():
     assert "勘误正文。" in html
 
 
+def test_render_codex_official_emblem():
+    """官方阵营徽记：章节徽记/水印用官方图；没有徽记时退回单字。"""
+    import tempfile
+    emblem = "data:image/png;base64,AAAA"
+    sec = build.section_shell("sec-rules", "02", "阵营规则", "<span>p.2</span>", "<p>正文</p>",
+                              "FACTION RULES", codex=True, glyph="蛇", faction="蛇虫", emblem=emblem)
+    assert 'data-emblem="1"' in sec
+    assert 'class="sec-crest-emblem"' in sec
+    assert "codex-wm-section" in sec
+    r = build.Renderer(tempfile.mkdtemp())
+    html = build.render_rules({"blocks": [
+        {"k": "h3", "text": "钻地", "page": 2},
+        {"k": "p", "text": "正文。", "page": 2},
+    ]}, r, "rules", "阵营规则", faction="蛇虫", emblem=emblem)
+    assert "codex-wm-card" in html
+    # 无徽记 → 单字徽记/单字水印
+    sec2 = build.section_shell("sec-rules", "02", "阵营规则", "", "<p>正文</p>",
+                               codex=True, glyph="蛇", faction="蛇虫", emblem="")
+    assert 'class="sec-crest-glyph"' in sec2
+    assert "codex-wm" not in sec2
+
+
 def test_render_operatives_switcher_and_accordion():
     import tempfile
     r = build.Renderer(tempfile.mkdtemp())
