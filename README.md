@@ -22,7 +22,7 @@ python -X utf8 tools/tests/test_data.py
 
 ## 对 AI 协作者的快速开始（3 步）
 
-如果你是 AI 协作者，想快速验证项目能跑：
+如果你是 AI 协作者，想快速验证项目能跑（仓库不含 PDF，示例文件名只是示意；手上有哪份汉化 PDF 就用哪份，异版式按[零基础指南 §6.6](docs/10-零基础接手指南.md) 走）：
 
 1. **准备一份 PDF**（例如：`蛇虫 官中修订版 v11.3.pdf`）
 2. **复制 `config/paths.example.json` → `config/paths.local.json`**，填写 `zh_team_dir` 指向 PDF 所在目录

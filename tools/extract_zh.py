@@ -25,6 +25,9 @@ from collections import Counter
 import pymupdf as fitz
 from PIL import Image, ImageOps
 
+from fallback_slug import choose_slug as _choose_fallback_slug
+from fallback_slug import display_name as _fallback_display_name
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 OUT_BASE = os.path.join(ROOT, "data", "teams")
@@ -1553,18 +1556,15 @@ def fallback_team(pdf: str, reason: object) -> dict:
     base = os.path.basename(pdf)
     m = re.search(r"v(\d+\.\d+)", base)
     version = "v" + m.group(1) if m else ""
-    name_zh = re.split(r"\s+官中修订版|\s+v\d", base)[0].strip()
+    name_zh = _fallback_display_name(base)
+    sha = hashlib.sha256(open(pdf, "rb").read()).hexdigest()
     # 兜底页单独用「文件名 ascii 化」的 slug：不要复用 site-teams 里的登记 slug，
     # 否则 --force-fallback 一个已登记队伍会把它的正式 team.json 覆盖成按页数据。
-    slug = re.sub(r"[^a-z0-9]+", "-", base.lower()).strip("-")[:40] or "unknown-team"
-    if os.path.isfile(os.path.join(OUT_BASE, slug, "team.json")):
-        try:
-            with open(os.path.join(OUT_BASE, slug, "team.json"), encoding="utf-8") as f:
-                old_schema = (json.load(f) or {}).get("schema")
-        except (OSError, ValueError):
-            old_schema = ""
-        if old_schema != "kt-zh-team-fallback/1":
-            slug += "-fallback"   # 撞到正式队伍目录时另开一个，绝不覆盖正式数据
+    # 同目录下不同 PDF 撞名（都叫 …v1.0.pdf 的异版式文件很常见）时自动加短哈希，
+    # 绝不静默覆盖；原因会打印出来（见 tools/fallback_slug.py）。
+    slug, slug_note = _choose_fallback_slug(OUT_BASE, base, sha)
+    if slug_note:
+        print("   !! " + slug_note, flush=True)
     out_dir = os.path.join(OUT_BASE, slug)
     assets_dir = os.path.join(out_dir, "assets")
     os.makedirs(assets_dir, exist_ok=True)
@@ -1631,7 +1631,6 @@ def fallback_team(pdf: str, reason: object) -> dict:
             problems.append({"page": pno + 1, "pdf_chars": len(original),
                              "extracted_chars": len(extracted),
                              "char_diff": {ch: n for ch, n in list(diff.items())[:12]}})
-    sha = hashlib.sha256(open(pdf, "rb").read()).hexdigest()
     return {
         "schema": "kt-zh-team-fallback/1",
         "slug": slug,
@@ -1657,6 +1656,7 @@ def main() -> None:
             "\n"
             "注意：重新抽取会重写 data/teams/<slug>/team.json 与卡图；\n"
             "      art-*.png（extract_art.py 的全身图）与 team.json 里的全身图引用会被保留。\n"
+            "      按页兜底页的 slug 由文件名生成；不同 PDF 撞名时自动加来源短哈希并提示，不会互相覆盖。\n"
         )
         return
     cfg = load_config()

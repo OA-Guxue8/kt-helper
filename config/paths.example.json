@@ -1,5 +1,5 @@
 {
-    "_comment": "复制本文件为 paths.local.json，填写你本机的绝对路径。paths.local.json 不会入库。core_rules_pdf 只在总规更新（重建悬浮词条）时需要；日常构建用仓库里的数据即可。",
+    "_comment": "复制本文件为 paths.local.json，填写你本机的绝对路径。paths.local.json 不会入库。只有中文 PDF 时，en_team_dir / site_dir / core_rules_pdf 可以保留键并填 \"\"；core_rules_pdf 只在总规更新（重建悬浮词条）时需要。",
     "zh_team_dir": "/path/to/人工汉化小队规则PDF所在目录",
     "en_team_dir": "/path/to/官方英文PDF目录（仅用于全身图美术，可选）",
     "site_dir": "/path/to/站点仓库目录（如克隆的 GitHub Pages 仓库，--push 时使用）",

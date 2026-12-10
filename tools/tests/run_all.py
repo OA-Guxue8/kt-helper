@@ -29,6 +29,7 @@ if __name__ == "__main__":
         ("渲染单元测试", os.path.join(HERE, "test_render.py")),
         ("特工能力识别", os.path.join(HERE, "test_operative_abilities.py")),
         ("数据契约测试", os.path.join(HERE, "test_data.py")),
+        ("兜底命名/显示名", os.path.join(HERE, "test_extract.py")),
     ]
     results = []
     for label, path in tests:

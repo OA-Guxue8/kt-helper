@@ -126,7 +126,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 - **打印系统（自适应输出）**：方向用 `data-print-orient`、输出目标用 `data-print-target`（`pdf` 彩色 / `paper` 省墨）驱动打印 CSS；改 `site.css` 打印规则或打印菜单后，必须生成 A4 纵/横各一份，检查跨页截断、近空白页（尤其横向概览）、深色主题打印、无 JS 打印（details 在 HTML 默认 `open`、JS 初始化再收起），以及「纸/PDF」两种模式的底色差异。
 - **折叠交互回归**：改 build.py / site.js / site.css 后，必须过手机 390 与桌面 1440 截图，检查板块折叠、特工切换条、编队示例。
 - **首屏加载反馈**：进度条真不真取决于构建期写入的 `window.KT_BOOT`（`<img>` 在 gzip 传输流里的位置）。改模板/图片内联逻辑后，必须在 DevTools Slow 3G 下看：百分比单调上涨、阶段文案从「连接/接收/解析」走到 100%、无 JS 不显示、打印不出现。`tools/verify.py` 会核对 `KT_BOOT.imgs` 与实际图片数，缺了会报错/警告。
-- **换版式兜底**：`extract_zh.py --force-fallback` 可生成演示；页面应有提示条、按页渲染、不丢字**也不丢图**（文字块与 `fig-*.png` 插图按页序保留，构建时统一压成 WebP）。
+- **换版式兜底**：`extract_zh.py --force-fallback` 可生成演示；页面应有提示条、按页渲染、不丢字**也不丢图**（文字块与 `fig-*.png` 插图按页序保留，构建时统一压成 WebP）。兜底 slug 由文件名 ascii 化：撞正式队伍加 `-fallback`，两份不同兜底 PDF 撞名加来源短哈希（`tools/fallback_slug.py`，绝不静默覆盖；同一 PDF 重抽幂等）；页面显示名会去掉文件名前导 ASCII 前缀。改这里跑 `tools/tests/test_extract.py`。
 
 ---
 
