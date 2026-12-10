@@ -1126,10 +1126,87 @@ def render_items(sec: dict, r: Renderer, sid: str, label: str, glyph: str = "", 
     return '<div class="item-list">' + "\n".join(parts) + "</div>"
 
 
+_NUM_RULE_RE = re.compile(r"^\d+(?:\.\d+)?\s*[.、]")
+
+
+def _merge_rule_chapters(groups: list) -> list:
+    """把「章标题 + 多个子条目」合成一张章卡（规则小块别拆太碎）。
+
+    三种可用信号（都要求章标题本身有正文）：
+    1. 编号条目串：如死亡天使「战团战术」→「1.猛攻」…「8.攻城战专家」；
+    2. 同族标题：如蛇虫「钻地」→「钻地1AP」（子标题以章标题开头）；
+    3. 关键词章：如军团「混沌印记」→「恐虐/狂怒攻势」「纳垢/恼人生命力」…
+       （章正文出现「关键词」，子条目都是「关键词 + 能力名」两行标题，≥3 组）。
+    """
+    def last_title(g):
+        return (g["heads"][-1].get("text") or "").strip()
+
+    def merge(g, run):
+        return {
+            "heads": g["heads"],
+            "body": g["body"],
+            "chapter": True,
+            "subs": [{"heads": h["heads"], "body": h["body"]} for h in run],
+        }
+
+    out = []
+    i = 0
+    while i < len(groups):
+        g = groups[i]
+        title = last_title(g)
+        # 1) 编号条目串
+        if g.get("body") and len(g["heads"]) == 1 and not _NUM_RULE_RE.match(title):
+            j = i + 1
+            while j < len(groups):
+                h = groups[j]
+                if (len(h["heads"]) == 1 and h.get("body")
+                        and _NUM_RULE_RE.match(last_title(h))):
+                    j += 1
+                else:
+                    break
+            if j - i - 1 >= 2:
+                out.append(merge(g, groups[i + 1:j]))
+                i = j
+                continue
+        # 2) 同族标题（钻地 → 钻地1AP）
+        if g.get("body") and len(g["heads"]) == 1 and len(title) >= 2:
+            j = i + 1
+            while j < len(groups):
+                h = groups[j]
+                ht = last_title(h)
+                if (len(h["heads"]) == 1 and h.get("body") and ht.startswith(title)
+                        and len(ht) > len(title) and not _NUM_RULE_RE.match(ht)):
+                    j += 1
+                else:
+                    break
+            if j - i - 1 >= 1:
+                out.append(merge(g, groups[i + 1:j]))
+                i = j
+                continue
+        # 3) 关键词章（混沌印记 → 恐虐/狂怒攻势 ×5）
+        parent_text = " ".join(str(b.get("text") or "") for b in (g.get("body") or []))
+        if g.get("body") and len(g["heads"]) == 1 and "关键词" in parent_text:
+            j = i + 1
+            while j < len(groups):
+                h = groups[j]
+                if len(h["heads"]) >= 2 and h.get("body") and not _NUM_RULE_RE.match(last_title(h)):
+                    j += 1
+                else:
+                    break
+            if j - i - 1 >= 3:
+                out.append(merge(g, groups[i + 1:j]))
+                i = j
+                continue
+        out.append(g)
+        i += 1
+    return out
+
+
 def _split_h3_rules(blocks):
     """没有 h2 章节时：按 h3 切规则卡。
 
-    空 h3 标题并入下一张卡当 eyebrow（例如军团「恐虐」+「狂怒攻势」）。
+    空 h3 标题并入下一张卡当 eyebrow（例如军团「恐虐」+「狂怒攻势」）；
+    章标题+连续子条目会再合成一张章卡（见 _merge_rule_chapters）。
     """
     intro = []
     groups = []
@@ -1176,6 +1253,7 @@ def _split_h3_rules(blocks):
                 nxt.setdefault("eyebrow", title)
             else:
                 break
+    merged = _merge_rule_chapters(merged)
     return intro, merged
 
 
@@ -1231,6 +1309,9 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
         for gi, group in enumerate(groups):
             heads = group["heads"]
             body = group["body"]
+            subs = group.get("subs") or []
+            has_body = bool(body or subs)
+            total_blocks = len(body) + sum(len(s["heads"]) + len(s["body"]) for s in subs)
             gid = "rg-" + sid + "-" + str(gi)
             body_id = gid + "-body"
             names = []
@@ -1257,12 +1338,12 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                                       + '" data-search data-kind="' + esc_attr(label) + '">'
                                       + rendered + "</span>")
             glyph_attr = ' data-glyph="' + esc_attr(glyph) + '"' if glyph else ""
-            extra_cls = "" if body else " is-headless"
+            extra_cls = "" if has_body else " is-headless"
             if group.get("chapter"):
                 extra_cls += " is-chapter"
-            if len(body) > 14:
+            if total_blocks > 14:
                 extra_cls += " is-long"
-            if folded and body:
+            if folded and has_body:
                 extra_cls += " is-folded"
             faction_line = esc(faction) + "◆" if faction else ""
             chip = esc(" / ".join(n for n in names if n))
@@ -1274,19 +1355,37 @@ def render_rules(sec: dict, r: Renderer, sid: str, label: str = "阵营规则", 
                     '<span class="rg-kind">' + esc(label) + "</span>"
                     + ('<span class="card-name-chip">' + chip + "</span>" if chip else "")
                     + page_html]
-            if body:
+            if has_body:
                 expanded = "false" if folded else "true"
                 fold_label = "展开规则" if folded else "收起规则"
                 card.append('<button class="fold-btn rg-toggle" type="button" aria-expanded="' + expanded + '"'
                             ' aria-controls="' + esc_attr(body_id) + '" aria-label="' + fold_label + '">'
                             '<span class="fold-ico" aria-hidden="true"></span></button>')
             card.append("</div>")
-            if body:
+            if has_body:
                 card.append('<div class="rule-group-body blocks" id="' + esc_attr(body_id) + '">')
                 if emblem:
                     card.append('<span class="codex-wm codex-wm-card" aria-hidden="true"></span>')
                 card.append('<div class="card-name-band rg-nameband">' + "".join(band_parts) + "</div>")
-                card.append('<div class="card-blocks blocks">' + r.render_blocks(body, sid) + "</div></div>")
+                inner = []
+                if body:
+                    inner.append('<div class="chapter-intro">' + r.render_blocks(body, sid) + "</div>")
+                for sub in subs:
+                    sub_heads = sub["heads"]
+                    sub_parts = []
+                    for hi, hb in enumerate(sub_heads):
+                        if hi < len(sub_heads) - 1:
+                            bid = r.bump(sid)
+                            rendered = r.render_text(hb.get("text") or "", hb.get("runs"), sid)
+                            sub_parts.append('<span class="rg-eyebrow chapter-eyebrow" id="' + bid
+                                             + '" data-search data-kind="' + esc_attr(label) + '">'
+                                             + rendered + "</span>")
+                        else:
+                            sub_parts.append(r.render_blocks([hb], sid))
+                    if sub["body"]:
+                        sub_parts.append(r.render_blocks(sub["body"], sid))
+                    inner.append('<section class="chapter-sub">' + "".join(sub_parts) + "</section>")
+                card.append('<div class="card-blocks blocks chapter-body">' + "".join(inner) + "</div></div>")
             card.append("</section>")
             cards.append("".join(card))
         parts.append('<div class="rule-groups">' + "".join(cards) + "</div>")

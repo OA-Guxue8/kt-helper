@@ -247,11 +247,14 @@ def test_render_rules_chapter_grouping():
     ]
     html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则")
     assert r.total == len(blocks)
-    assert html.count('<section class="rule-group') == 4   # 战团战术 + 1/2 战术 + FAQ 章卡
-    assert html.count('<section class="rule-group is-chapter') == 1
-    # 编号小节卡带所属章名 eyebrow
-    first = html[html.index("1.猛攻") - 400:html.index("1.猛攻")]
-    assert "战团战术" in first
+    # 战团战术 + 1/2 战术合成一张章卡；FAQ 章卡 → 共 2 张
+    assert html.count('<section class="rule-group') == 2
+    assert html.count('<section class="rule-group is-chapter') == 2
+    # 战术作为章卡内的小节，仍按 PDF 顺序
+    first_card = html[html.index("战团战术"):html.index("FAQ 与勘误汇总")]
+    for needle in ("选择战团战术。", "1.猛攻", "撕裂。", "2.决斗家", "残暴。"):
+        assert needle in first_card
+    assert first_card.index("1.猛攻") < first_card.index("2.决斗家")
     # FAQ 章卡内的小节保留在同一张卡里（按出现顺序、不拆卡）
     faq_start = html.index("FAQ 与勘误汇总")
     faq_html = html[faq_start:]
@@ -298,6 +301,35 @@ def test_render_codex_official_emblem():
                                codex=True, glyph="蛇", faction="蛇虫", emblem="")
     assert 'class="sec-crest-glyph"' in sec2
     assert "codex-wm" not in sec2
+
+
+def test_render_rules_keyword_chapter_marks():
+    """混沌印记 + 关键词/能力小节 → 合成一张章卡，关键词作为小节眉标。"""
+    import tempfile
+    r = build.Renderer(tempfile.mkdtemp())
+    blocks = [
+        {"k": "h3", "text": "混沌印记", "page": 2},
+        {"k": "p", "text": "您必须选择以下一个关键词。", "page": 2},
+        {"k": "h3", "text": "恐虐"},
+        {"k": "h3", "text": "狂怒攻势"},
+        {"k": "p", "text": "严重武器。", "page": 2},
+        {"k": "h3", "text": "纳垢"},
+        {"k": "h3", "text": "恼人生命力"},
+        {"k": "p", "text": "受伤减免。", "page": 2},
+        {"k": "h3", "text": "色孽"},
+        {"k": "h3", "text": "超凡敏捷"},
+        {"k": "p", "text": "移动+1。", "page": 2},
+        {"k": "h3", "text": "阿斯塔特"},
+        {"k": "p", "text": "共享规则。", "page": 2},
+    ]
+    html = build.render_rules({"blocks": blocks}, r, "rules", "阵营规则")
+    assert r.total == len(blocks)
+    assert html.count('<section class="rule-group') == 2   # 混沌印记章卡 + 阿斯塔特
+    assert html.count("is-chapter") == 1
+    card = html[html.index("混沌印记"):html.index("阿斯塔特")]
+    assert card.count('class="chapter-sub"') == 3
+    for needle in ("恐虐", "狂怒攻势", "纳垢", "恼人生命力", "色孽", "超凡敏捷"):
+        assert needle in card
 
 
 def test_render_operatives_switcher_and_accordion():
