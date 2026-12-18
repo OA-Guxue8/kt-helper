@@ -161,20 +161,13 @@
   });
 
   /* ---------------- 折叠：板块 / 规则组 / 条目 / 特工卡 ----------------
-     服务端已给非概览板块渲染 is-folded；JS 按 localStorage 恢复板块状态。
+     每次进入小队页，所有顶层板块（包括概览）一律收起，不记忆、不恢复上次展开状态。
+     只有用户当次主动点板块头、导航、搜索或深链时才展开对应板块。
      没有 JS 时内容全部可见；.kt-js 由 <head> 提前加在 html 上。 */
-  var FOLD_KEY = "kt2:fold:v1";
   safe(function () {
     var sections = slice(doc.querySelectorAll("main section.sec[data-sec]"));
     if (!sections.length) return;
     var foldRoot = byId("nav-fold");
-    var stored = {};
-    try {
-      var raw = lsGet(FOLD_KEY, "");
-      stored = raw ? (JSON.parse(raw) || {}) : {};
-    } catch (e) { stored = {}; }
-
-    function secKey(sec) { return sec.getAttribute("data-sec") || sec.id || ""; }
     function isOpen(sec) { return !sec.classList.contains("is-folded"); }
 
     function setToggle(sec, open) {
@@ -185,12 +178,8 @@
       var label = btn.querySelector(".sec-toggle-label");
       if (label) label.textContent = open ? "收起" : "展开";
     }
-    sections.forEach(function (sec) {
-      var key = secKey(sec);
-      var openNow = !sec.classList.contains("is-folded");
-      var open = Object.prototype.hasOwnProperty.call(stored, key) ? !!stored[key] : openNow;
-      setToggle(sec, open);
-    });
+    /* 进入页面一律全收：不读取旧折叠缓存，也不写回。 */
+    sections.forEach(function (sec) { setToggle(sec, false); });
 
     function updateFoldButton() {
       if (!foldRoot) return;
@@ -202,13 +191,6 @@
       if (label) label.textContent = anyOpen ? "收起" : "展开";
       foldRoot.classList.toggle("is-open", anyOpen);
     }
-    function persist() {
-      var map = {};
-      sections.forEach(function (sec) { map[secKey(sec)] = isOpen(sec); });
-      lsSet(FOLD_KEY, JSON.stringify(map));
-      updateFoldButton();
-    }
-
     function updateNavHeight() {
       var nav = byId("nav");
       if (nav) doc.documentElement.style.setProperty("--nav-h", Math.round(nav.offsetHeight) + "px");
@@ -216,11 +198,11 @@
 
     function toggleSection(sec) {
       setToggle(sec, !isOpen(sec));
-      persist();
+      updateFoldButton();
     }
     function openSection(sec, scroll) {
       setToggle(sec, true);
-      persist();
+      updateFoldButton();
       if (scroll) {
         try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { sec.scrollIntoView(); }
       }
@@ -244,7 +226,7 @@
     on(foldRoot, "click", function () {
       var anyOpen = sections.some(isOpen);
       sections.forEach(function (sec) { setToggle(sec, !anyOpen); });
-      persist();
+      updateFoldButton();
     });
 
     /* 规则组 / 条目折叠（.is-folded 由 JS 切换，默认展开） */
@@ -314,7 +296,7 @@
       while (box && guard < 12) {
         guard++;
         if (box.classList.contains("sec")) {
-          if (!isOpen(box)) { setToggle(box, true); persist(); }
+          if (!isOpen(box)) { setToggle(box, true); updateFoldButton(); }
         } else if (box.classList.contains("rule-group") || box.classList.contains("item")) {
           if (box.classList.contains("is-folded")) toggleBox(box);
         }

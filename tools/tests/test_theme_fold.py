@@ -1,0 +1,142 @@
+# -*- coding: utf-8 -*-
+"""可读性 / 默认折叠 / 纸面材质质量闸门的回归测试（无需浏览器、无需 PDF）。
+
+覆盖 2026-12-19 的线上问题：
+  * 深色模式下官方卡面仍是浅纸，但标题/校注/规则说明/行内语义色继承了浅色 ink；
+  * 悬停标题带被通用 .kt-js 规则冲成浅底；
+  * 蛇虫纸面贴图混入深色图案，平铺成满卡片黑斑；
+  * 进入小队页概览默认展开、其他板块收起，且 localStorage 会恢复上次状态。
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.dirname(HERE)
+sys.path.insert(0, TOOLS)
+
+import build  # noqa: E402
+import texture_guard  # noqa: E402
+from PIL import Image  # noqa: E402
+
+
+def _tile(blob: bool = False) -> Image.Image:
+    im = Image.new("RGB", (74, 85), (228, 225, 218))
+    px = im.load()
+    for y in range(85):
+        for x in range(74):
+            v = ((x * 7 + y * 13) % 5) - 2
+            px[x, y] = (228 + v, 225 + v, 218 + v)
+    if blob:
+        # 模拟蛇虫脏材质：右上角带入一小角深色牌面图案（只占约 1.5% 像素）
+        for y in range(8):
+            for x in range(52, 74):
+                px[x, y] = (45, 30, 48)
+    return im
+
+
+def test_paper_texture_guard_rejects_dark_artifacts():
+    clean = _tile()
+    assert texture_guard.paper_texture_ok(clean.tobytes(), 3)
+    dirty = _tile(blob=True)
+    st = texture_guard.luma_stats(dirty.tobytes(), 3)
+    assert st["dark"] > 0 and st["min"] < 80
+    assert not texture_guard.paper_texture_ok(dirty.tobytes(), 3)
+    # 哪怕只有一个深色杂点也不能放行（平铺后会被放大成满屏斑点）
+    one = clean.copy()
+    one.putpixel((10, 10), (40, 40, 45))
+    assert not texture_guard.paper_texture_ok(one.tobytes(), 3)
+
+
+def test_build_textures_ignores_dirty_paper_but_keeps_clean():
+    old_teams = build.TEAMS_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        assets = os.path.join(tmp, "demo", "assets")
+        os.makedirs(assets)
+        _tile(blob=False).resize((20, 20)).save(os.path.join(assets, "card-tex-head.png"))
+        try:
+            build.TEAMS_DIR = tmp
+            _tile(blob=True).save(os.path.join(assets, "card-tex-paper.png"))
+            got = build.load_team_textures("demo")
+            assert "head" in got and "paper" not in got
+            _tile(blob=False).save(os.path.join(assets, "card-tex-paper.png"))
+            got = build.load_team_textures("demo")
+            assert "head" in got and "paper" in got
+        finally:
+            build.TEAMS_DIR = old_teams
+
+
+def test_all_top_sections_render_folded_by_default():
+    old_out = build.OUT_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        build.OUT_DIR = tmp
+        try:
+            build.build_team("raveners", quiet=True)
+            page = open(os.path.join(tmp, "raveners.html"), encoding="utf-8").read()
+        finally:
+            build.OUT_DIR = old_out
+    secs = re.findall(r'<section class="([^"]*)" id="(sec-[^"]+)"', page)
+    assert len(secs) == 6, [sid for _, sid in secs]
+    assert "sec-overview" in [sid for _, sid in secs]
+    for cls, sid in secs:
+        assert "is-folded" in cls.split(), sid + " 应在进入页面时默认收起"
+    toggles = re.findall(r'<button class="sec-toggle"[^>]*>.*?</button>', page)
+    assert len(toggles) == 6
+    for btn in toggles:
+        assert 'aria-expanded="false"' in btn and ">展开<" in btn, btn
+
+
+def test_js_does_not_restore_or_persist_section_folds():
+    _css, js, _overlays = build.load_css_js()
+    assert "kt2:fold:v1" not in js and "FOLD_KEY" not in js
+    assert "sections.forEach(function (sec) { setToggle(sec, false); });" in js
+    # 其他交互仍在：导航展开全部、点板块头切换、搜索/深链展开祖先
+    assert "on(foldRoot, \"click\"" in js
+    assert "revealTarget = function (el)" in js
+
+
+def test_css_has_palette_hover_and_texture_fallback_guards():
+    css, _js, _overlays = build.load_css_js()
+    for needle in (
+        "--tex-head:none;",
+        "--tex-paper:none;",
+        "--codex-faction-ink:",
+        ":root[data-theme=\"dark\"] .sec--codex .item > .fold-body{",
+        ".kt-js .sec--codex .sec-head:hover{",
+        ".kt-js .sec--codex .rule-group-head:hover,",
+        ".kt-js .sec--codex .item[data-type] .item-head:hover{",
+    ):
+        assert needle in css, needle
+    for sel in (':root[data-theme="dark"] .sec--codex .item > .fold-body{',
+                ':root[data-theme="auto"] .sec--codex .item > .fold-body{'):
+        idx = css.rindex(sel)   # 取末尾 v1.11 纸面调色板块
+        block = css[idx:css.index("}", idx)]
+        for var in ("--ink:#26221c", "--ok:#256a32", "--red:#ae2b22", "--purple:#6440ad",
+                    "--orange:#9c4d18", "--accent-2:#9a421d", "--ref-red:#b42318"):
+            assert var in block, (sel, var)
+    # 水印必须压淡，不能再以 .22 的透明度压在正文上
+    wm_blocks = [m.group(0) for m in re.finditer(r"\.sec--codex \.codex-wm-card\{[^}]*\}", css)]
+    assert any("opacity:.07" in b for b in wm_blocks), wm_blocks
+    assert ':root[data-theme="dark"] .sec--codex .codex-wm-card{opacity:.07' in css
+    assert ':root[data-theme="auto"] .sec--codex .codex-wm-card{opacity:.07' in css
+    # 深色导语条不再用浅色半透明底配浅字
+    assert 'background:rgba(255,255,255,.055)' in css
+
+
+if __name__ == "__main__":
+    import inspect
+    fns = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    passed = failed = 0
+    for fn in fns:
+        try:
+            fn()
+            passed += 1
+            print("  ✓ " + fn.__name__)
+        except Exception as exc:  # noqa: BLE001
+            failed += 1
+            print("  ✗ %s: %s" % (fn.__name__, exc))
+    print("\n%d passed, %d failed" % (passed, failed))
+    sys.exit(1 if failed else 0)

@@ -19,6 +19,8 @@ import sys
 
 import pymupdf as fitz
 
+from texture_guard import paper_texture_ok
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 ART_MAP = os.path.join(ROOT, "config", "art-map.json")
@@ -92,20 +94,6 @@ def render_pix(page, rect):
     return page.get_pixmap(clip=rect, dpi=DPI, alpha=False)
 
 
-def dark_ratio(pix):
-    """暗像素占比；纸面材质要求几乎全亮（<2%），避免把卡头边缘/深色装饰带进来。"""
-    data = pix.samples
-    step = pix.n
-    n = pix.width * pix.height
-    if not n:
-        return 1.0
-    dark = 0
-    for i in range(0, min(len(data), n * step), step):
-        if (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) // 1000 < 185:
-            dark += 1
-    return dark / n
-
-
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     cfg = load_json(CONFIG)
@@ -150,7 +138,9 @@ def main():
             if best is None:
                 continue
             head_rect = best[1]
-            # 抽纸面纹理：在卡身扫候选小方块，挑饱和度/亮度最均匀的
+            # 抽纸面纹理：在卡身扫候选小方块，挑饱和度/亮度最均匀的。
+            # 绝不接受任何深色杂像素：旧版允许 <2% 暗像素，蛇虫的纸面块混入了
+            # 一小角深色牌面图案，平铺后变成满卡片重复黑斑，压住正文。
             paper_rect = None
             paper_best = None
             for gx in (0.04, 0.10, 0.16, 0.72, 0.82):
@@ -158,9 +148,9 @@ def main():
                     rect = fitz.Rect(body.x0 + body.width * gx, body.y0 + body.height * gy,
                                      body.x0 + body.width * (gx + 0.10), body.y0 + body.height * (gy + 0.07))
                     pix = render_pix(page, rect)
-                    luma, sat = patch_stats(pix)
-                    if dark_ratio(pix) > 0.02:
+                    if not paper_texture_ok(pix.samples, pix.n):
                         continue
+                    luma, sat = patch_stats(pix)
                     score = sat + abs(luma - 232) * 0.5
                     if paper_best is None or score < paper_best[0]:
                         paper_best = (score, rect)

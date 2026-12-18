@@ -39,6 +39,7 @@ import zlib
 from PIL import Image, ImageOps
 
 from operative_abilities import ability_heading, split_ability_blocks
+from texture_guard import paper_texture_ok
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(ROOT, "template")
@@ -141,7 +142,11 @@ def team_theme(slug: str) -> dict:
 
 
 def load_team_textures(slug: str) -> dict:
-    """官方卡面材质贴图（extract_card_texture.py 生成）：黑卡头纹理 + 纸面纹理。"""
+    """官方卡面材质贴图（extract_card_texture.py 生成）：黑卡头纹理 + 纸面纹理。
+
+    纸面贴图会在卡身里平铺；注入前再过一次质量闸门，带深色杂点的旧素材
+    直接忽略（页面退回干净的 CSS 纸面），不能把黑斑带上线。
+    """
     out = {}
     base = os.path.join(TEAMS_DIR, slug, "assets")
     for key, name in (("head", "card-tex-head.png"), ("paper", "card-tex-paper.png")):
@@ -154,6 +159,15 @@ def load_team_textures(slug: str) -> dict:
         except OSError:
             continue
         if data and len(data) <= 200_000:
+            if key == "paper":
+                try:
+                    with Image.open(io.BytesIO(data)) as tile:
+                        if not paper_texture_ok(tile.convert("RGB").tobytes(), 3):
+                            print("    ! 纸面材质含深色杂点，已忽略：" + path)
+                            continue
+                except Exception:
+                    print("    ! 纸面材质无法解析，已忽略：" + path)
+                    continue
             out[key] = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
     return out
 
@@ -1901,7 +1915,8 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         nav_items.append(("sec-overview", "01", "概览"))
         units.append({"id": "overview", "label": "概览 · 编队", "num": "01",
                       "ids": ["sec-overview"], "empty": False})
-        section_html.append(section_shell("sec-overview", "01", "概览", "", overview_body, open_=True))
+        # 每次进入小队页，所有顶层板块（含概览）一律默认收起；点导航/深链再展开。
+        section_html.append(section_shell("sec-overview", "01", "概览", "", overview_body, open_=False))
 
     for idx, (key, label) in enumerate(SECTION_ORDER, start=2):
         sec = sections.get(key)
