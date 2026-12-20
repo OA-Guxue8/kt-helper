@@ -22,6 +22,17 @@
   "cards": 12
  },
  {
+  "slug": "hand-of-the-archon",
+  "name_zh": "执政官之手",
+  "name_en": "HAND OF THE ARCHON",
+  "version": "v11.1",
+  "subtitle": "黑暗灵族阴谋团猎队",
+  "file": "执政官之手 官中修订版 v11.1.pdf",
+  "pages": 14,
+  "chars": 7132,
+  "cards": 9
+ },
+ {
   "slug": "legionaries",
   "name_zh": "军团",
   "name_en": "LEGIONARY",

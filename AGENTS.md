@@ -1,6 +1,6 @@
 # AGENTS.md · 接手手册（工具优先）
 
-> 这是**工具/工厂**项目：6 支样例只是测试夹具，不要批量生产，不要为了页面好看而重写规则文字。
+> 这是**工具/工厂**项目：7 支登记队伍都是测试夹具，不要批量生产，不要为了页面好看而重写规则文字。
 
 ---
 
@@ -67,7 +67,7 @@ python tools/extract_zh.py --force-fallback 队名片段   # 在实验副本执�
 
 ## 3. 当前范围
 
-`config/site-teams.json` 登记的 **6 支样例**：raveners / angels-of-death / legionaries / exaction-squad / plague-marines / nemesis-claw。
+`config/site-teams.json` 登记的 **7 支样例**：raveners / angels-of-death / legionaries / exaction-squad / plague-marines / nemesis-claw / hand-of-the-archon。
 **总规数据在范围内**：`data/core/core-rules.json`（总规 v12.1 逐字数据）与 `data/glossary/core-terms.json`（88 条悬浮词条）只服务队伍页的悬浮词条，均由工具生成。
 **总规页面仍不在范围**：不生成总规阅读页；总规正文只作词条来源。
 不在范围：全部小队、比赛记录表、骰子计分、规则裁决。编队只做 PDF 写明的名单、数量上限、选项与必选关键词适配；不做计谋联动/计分等深层合法性校验。
@@ -120,7 +120,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 2. 在 `config/art-map.json` 补该队英文 PDF 名 + 特工名→全身图 slug（可先跑 `extract_art.py` 看抽取报告）；
 3. `python tools/make_site.py --team <文件名片段>`（只筛选中文抽取，后续步骤仍需全量输入）；
 4. 四关：审计 0 异常 → verify 全绿 → 悬浮词条/全身图/编队抽查 → A4 纵/横打印不跨页；
-5. 全过再留；队数保持小规模（当前 6 支）。
+5. 全过再留；队数保持小规模（当前 7 支）。若只有中文 PDF、没有英文官方队规，允许页面正常生成但必须在 verify 警告中标记缺少全身图/英文武器来源，不能伪造 GW 素材或武器表。
 
 **版式不一样**：先看是否触发 fallback（页面会按页呈现），再改 `extract_zh.py` 的版式规则；不要在 JSON/网页手写规则文字。
 
@@ -142,6 +142,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 - **折叠交互回归**：改 build.py / site.js / site.css 后，必须过手机 390 与桌面 1440 截图，检查板块折叠、特工切换条、编队示例。
 - **卡册风视觉回归**：改 CODEX 段 CSS / 章节头 / 卡片结构后，必须看：① 桌面 1440 + 手机 390 四板块展开态（2 列 / 1 列）；② 浅色、深色、跟随系统深色下正文/标题/行内标注/校注/规则说明都清晰可读，卡片纸面无平铺黑斑；③ 每队强调色（章节徽记与烫线）；④ 悬停章节头、规则卡头、条目卡头时仍为深底浅字；⑤ 「收起卡片/展开卡片」总开关与单卡折叠；⑥ 悬浮词条浮层不被卡片样式遮住；⑦ A4 纵/横打印必须压成浅色（黑底章节带打印成白底深字），不跨页、无空白页；⑧ `tools/tests/test_data.py` 校验 `config/team-themes.json`（accent 合法 HEX、glyph 非空）。
 - **首屏加载反馈**：进度条真不真取决于构建期写入的 `window.KT_BOOT`（`<img>` 在 gzip 传输流里的位置）。改模板/图片内联逻辑后，必须在 DevTools Slow 3G 下看：百分比单调上涨、阶段文案从「连接/接收/解析」走到 100%、无 JS 不显示、打印不出现。`tools/verify.py` 会核对 `KT_BOOT.imgs` 与实际图片数，缺了会报错/警告。
+- **图像 OCR 不是硬依赖**：卡名/关键词条 OCR 使用 Windows WinRT；WinRT 绑定或中文识别语言缺失时只能得到空 OCR。`ocr_image()` 必须返回空文本继续抽取，不能把整支正常文本 PDF 误判为版式兜底；卡名识别失败时，在卡数与完整 roster 名单数一致的情况下按同一 PDF 编成清单顺序回填。回归测试见 `test_extract.py`。
 - **换版式兜底**：`extract_zh.py --force-fallback` 可生成演示；页面应有提示条、按页渲染、不丢字**也不丢图**（文字块与 `fig-*.png` 插图按页序保留，构建时统一压成 WebP）。兜底 slug 由文件名 ascii 化：撞正式队伍加 `-fallback`，两份不同兜底 PDF 撞名加来源短哈希（`tools/fallback_slug.py`，绝不静默覆盖；同一 PDF 重抽幂等）；页面显示名会去掉文件名前导 ASCII 前缀。改这里跑 `tools/tests/test_extract.py`。
 
 ---
@@ -152,7 +153,7 @@ config/paths.local.json         本机路径（core_rules_pdf = 人工汉化总�
 - [ ] 6 板块（概览含编队工具），战略/交战略独立
 - [ ] 折叠：进入小队页所有顶层板块（含概览）默认全部收起、不恢复上次状态；导航「展开/收起」、深链/搜索跳转自动展开；打印内容完整
 - [ ] 官方卡册风：四板块桌面/手机/深色截图看过，强调色生效，收起卡片总开关正常，打印强制浅色
-- [ ] 所有登记特工的全身图全部显示、无破图、手机不溢出
+- [ ] 所有有英文 PDF 映射的登记特工全身图全部显示、无破图、手机不溢出；中文-only 队伍的缺图已在 verify 逐条说明
 - [ ] 首屏加载反馈：慢网下有百分比/阶段/已载入图片数，进度不倒退，解析完才 100% 并淡出；无 JS 不显示、打印隐藏
 - [ ] 悬浮词条：抽 10 条与 JSON/PDF 原文一致；打印时不影响排版
 - [ ] 总规数据：`extract_core.py` 审计 0 异常；`core-terms.json` 由 `build_core_terms.py` 重新生成无差异（单测重建比对）；`verify.py` 无 `[总规]` 错误

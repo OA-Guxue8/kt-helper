@@ -7,6 +7,7 @@ import os
 import shutil
 import sys
 import tempfile
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = os.path.join(ROOT, "tools")
@@ -94,6 +95,54 @@ def test_choose_slug_formal_team_collision():
         check(bool(note), "撞正式队伍时必须给出提示")
     finally:
         shutil.rmtree(tmp)
+
+
+def test_optional_windows_ocr_missing_does_not_abort():
+    """WinRT OCR 缺失时应跳过图像 OCR，不把整支文字 PDF 打成 fallback。"""
+    from extract_zh import ocr_image
+
+    real_import = __import__
+
+    def no_winrt(name, *args, **kwargs):
+        if name == "winrt" or name.startswith("winrt."):
+            raise ModuleNotFoundError("No module named 'winrt'")
+        return real_import(name, *args, **kwargs)
+
+    with patch("builtins.__import__", side_effect=no_winrt):
+        result = ocr_image("not-opened-because-winrt-is-missing.png")
+    check(result == "", "缺少可选 WinRT OCR 时必须返回空结果而不是抛异常")
+
+
+def test_operative_names_fall_back_to_complete_roster_text():
+    """卡图 OCR 空结果时，按同一 PDF 的完整 roster 顺序命名，不留“特工卡 N”。"""
+    from extract_zh import operative_names_from_roster, refine_operative_names
+
+    roster = [
+        {"k": "p", "text": "1 名执政官之手·大享乐者特工，装备有以下一种选项："},
+        {"k": "li", "text": "爆能手枪; 毒刃"},
+        {"k": "p", "text": "8 名执政官之手·特工，从以下列表中进行选择"},
+        {"k": "li", "text": "特使"},
+        {"k": "li", "text": "猩红决斗者"},
+        {"k": "li", "text": "叶琳德拉信徒"},
+        {"k": "li", "text": "酏剂师"},
+        {"k": "li", "text": "剥皮者"},
+        {"k": "li", "text": "炮手，装备有以下一种选项："},
+        {"k": "p", "text": "o 爆能枪；成套刀具"},
+        {"k": "li", "text": "重炮手，装备有以下一种选项："},
+        {"k": "p", "text": "o 暗黑光矛；成套刀具"},
+        {"k": "li", "text": "天裂刺客"},
+        {"k": "p", "text": "除了特使特工以外，上述特工只能被纳入一次。"},
+    ]
+    expected = ["大享乐者", "特使", "猩红决斗者", "叶琳德拉信徒", "酏剂师",
+                "剥皮者", "炮手", "重炮手", "天裂刺客"]
+    check(operative_names_from_roster(roster) == expected,
+          "roster 名称抽取错位：" + repr(operative_names_from_roster(roster)))
+    ops = [{"name": f"特工卡 {i + 1}", "keywords_img": None} for i in range(len(expected))]
+    refine_operative_names(ops, {"tables": []}, ".", roster)
+    actual = [op["name"] for op in ops]
+    check(actual == expected, "OCR 空结果时卡名回退失败：" + repr(actual))
+    check(all(op.get("name_source") == "roster" for op in ops),
+          "回退后的 name_source 未标记 roster")
 
 
 if __name__ == "__main__":

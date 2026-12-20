@@ -576,21 +576,25 @@ def ocr_engine():
 
 
 def ocr_image(path: str) -> str:
-    from winrt.windows.graphics.imaging import BitmapDecoder
-    from winrt.windows.storage import FileAccessMode, StorageFile
-
-    async def run():
-        engine = ocr_engine()
-        if engine is None:
-            return ""
-        f = await StorageFile.get_file_from_path_async(os.path.normpath(path))
-        stream = await f.open_async(FileAccessMode.READ)
-        decoder = await BitmapDecoder.create_async(stream)
-        bmp = await decoder.get_software_bitmap_async()
-        res = await engine.recognize_async(bmp)
-        return res.text or ""
-
     try:
+        # Windows OCR is an optional aid for image-only card labels. It is not a
+        # required dependency for the text-layer extraction pipeline; if WinRT
+        # bindings or the OS OCR engine are unavailable, keep extracting the PDF
+        # and let the normal text/record-table name matching continue.
+        from winrt.windows.graphics.imaging import BitmapDecoder
+        from winrt.windows.storage import FileAccessMode, StorageFile
+
+        async def run():
+            engine = ocr_engine()
+            if engine is None:
+                return ""
+            f = await StorageFile.get_file_from_path_async(os.path.normpath(path))
+            stream = await f.open_async(FileAccessMode.READ)
+            decoder = await BitmapDecoder.create_async(stream)
+            bmp = await decoder.get_software_bitmap_async()
+            res = await engine.recognize_async(bmp)
+            return res.text or ""
+
         return asyncio.run(run())
     except Exception:
         return ""
@@ -1207,6 +1211,42 @@ def _trim_record_name(text: str) -> str:
     return re.sub(r"[；;，,：:\s]+$", "", t).strip()
 
 
+def operative_names_from_roster(roster_blocks: list[dict]) -> list[str]:
+    """从 PDF 编成原文顺序提取领袖与可选特工名，作为图片 OCR 不可用时的回退。"""
+    if not isinstance(roster_blocks, list):
+        return []
+    names: list[str] = []
+    list_started = False
+    for block in roster_blocks:
+        if not isinstance(block, dict):
+            continue
+        text = str(block.get("text") or "").strip()
+        if not text:
+            continue
+        if not names:
+            m = re.search(r"\d+\s*名(.+?)特工", text)
+            if m:
+                leader = m.group(1).strip()
+                if "·" in leader:
+                    leader = leader.rsplit("·", 1)[-1].strip()
+                if leader:
+                    names.append(leader)
+                continue
+        if "从以下列表中进行选择" in text:
+            list_started = True
+            continue
+        if not list_started:
+            continue
+        if "除了" in text and "特工" in text:
+            break
+        if block.get("k") != "li":
+            continue
+        name = re.split(r"[，,；;]", text, maxsplit=1)[0].strip()
+        if name:
+            names.append(name)
+    return names
+
+
 def restore_operative_art(operatives: list[dict], out_dir: str) -> int:
     """重新抽取中文 PDF 时，保留 extract_art.py 写进旧 team.json 的字段（art / name_en）。
 
@@ -1247,8 +1287,11 @@ def restore_operative_art(operatives: list[dict], out_dir: str) -> int:
     return n
 
 
-def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str) -> None:
-    """名字定位：优先用 PDF 关键词条的结尾关键词去记录表里对出原文名；卡名 OCR 只作兜底。"""
+def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str,
+                           roster_blocks: list[dict] | None = None) -> None:
+    """名字定位：关键词/卡面 OCR 优先，完整 roster 列表按卡片顺序兜底。"""
+    roster_names = operative_names_from_roster(roster_blocks or [])
+    roster_aligned = len(roster_names) == len(operatives) and bool(operatives)
     cands: list[str] = []
     seen: set[str] = set()
     for table in record.get("tables", []):
@@ -1334,6 +1377,11 @@ def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str
                 best = None
         if best is not None and _norm_name(best) != n:
             name = best
+        if str(op.get("name") or "").startswith("特工卡") and roster_aligned:
+            # OCR 不可用时，按同一 PDF 的编成原文顺序回填可见卡名；不改正文/规则块。
+            op["name"] = roster_names[idx]
+            op["name_source"] = "roster"
+            continue
         op["name"] = name
         op["name_source"] = source
 
@@ -1402,7 +1450,7 @@ def extract_team(pdf_path: str, cfg: dict) -> dict:
     record, faq_blocks = split_faq_from_record(record)
     if faq_blocks:
         rules_blocks.extend(faq_blocks)
-    refine_operative_names(operatives, record, assets_dir)
+    refine_operative_names(operatives, record, assets_dir, roster_blocks)
     restored_art = restore_operative_art(operatives, out_dir)
     if restored_art:
         print(f"   保留 {restored_art} 名特工的全身图引用（extract_art.py 的产物）", flush=True)

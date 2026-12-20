@@ -89,6 +89,44 @@ def test_all_top_sections_render_folded_by_default():
         assert 'aria-expanded="false"' in btn and ">展开<" in btn, btn
 
 
+def test_registered_hand_of_archon_data_and_pdf_image_inventory():
+    """执政官之手新样例：14页 PDF 正文数据正式 schema，19张源图、9名 roster 卡名与 1+8 编队。"""
+    root = os.path.dirname(TOOLS)
+    team_dir = os.path.join(root, "data", "teams", "hand-of-the-archon")
+    team_path = os.path.join(team_dir, "team.json")
+    builder_path = os.path.join(team_dir, "builder.json")
+    assert os.path.isfile(team_path), "缺少执政官之手 team.json"
+    assert os.path.isfile(builder_path), "缺少执政官之手 builder.json"
+    with open(team_path, encoding="utf-8") as f:
+        team = __import__("json").load(f)
+    with open(builder_path, encoding="utf-8") as f:
+        builder = __import__("json").load(f)
+    assert team["schema"] == "kt-zh-team/1"
+    assert team["source"]["file"] == "执政官之手 官中修订版 v11.1.pdf"
+    assert team["source"]["pages"] == 14
+    assert not (team.get("audit", {}).get("page_char_mismatch") or [])
+    assert len(team["sections"]["rules"]["blocks"]) > 0
+    assert len(team["sections"]["equipment"]["items"]) == 4
+    assert len(team["sections"]["strategic"]["items"]) == 4
+    assert len(team["sections"]["firefight"]["items"]) == 4
+    ops = team["sections"]["operatives"]["items"]
+    expected = ["阴谋团大享乐者", "阴谋团特使", "阴谋团猩红决斗家", "阴谋团叶琳德拉信徒",
+                "阴谋团酏剂师", "阴谋团剥皮者", "阴谋团炮手", "阴谋团重炮手", "阴谋团天裂刺客"]
+    assert [x["name"] for x in ops] == expected
+    assert all(x.get("name_source") in ("keyword", "record", "roster", "ocr_card") for x in ops)
+    # 18 卡图/关键词条裁切 + 1 张 rules figure，全部来自用户 PDF 并由网页内联。
+    files = [x for x in os.listdir(os.path.join(team_dir, "assets")) if x.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
+    assert len(files) == 19, len(files)
+    comp = builder["composition"]
+    assert comp["leaders"] == 1 and comp["troopers"] == 8
+    assert len(builder["operatives"]) == 9
+    leader = builder["operatives"][0]
+    assert leader["role"] == "leader" and len(leader["groups"][0]["choices"]) == 5
+    emissary = next(x for x in builder["operatives"] if x["name"] == "阴谋团特使")
+    assert emissary["max"] == 8
+    assert len(builder["equipment"]["faction"]) == 4
+
+
 def test_js_does_not_restore_or_persist_section_folds():
     _css, js, _overlays = build.load_css_js()
     assert "kt2:fold:v1" not in js and "FOLD_KEY" not in js
