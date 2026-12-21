@@ -1231,7 +1231,7 @@ def operative_names_from_roster(roster_blocks: list[dict]) -> list[str]:
                     leader = leader.rsplit("·", 1)[-1].strip()
                 if leader:
                     names.append(leader)
-                continue
+                    continue
         if "从以下列表中进行选择" in text:
             list_started = True
             continue
@@ -1348,6 +1348,15 @@ def refine_operative_names(operatives: list[dict], record: dict, assets_dir: str
         if not name:
             name = parts[-1] if parts else f"特工卡 {idx + 1}"
             source = source or ("keyword" if parts else "none")
+        # 完整 roster 是同一 PDF 的名单原文。若 OCR 卡名/关键词名已经与名单吻合，
+        # 不让人工记录表里的异体字（例如“决斗者/决斗家”）把卡面原名改写掉。
+        if roster_aligned and not str(name).startswith("特工卡"):
+            nn = _norm_name(name)
+            rn_list = [_norm_name(x) for x in roster_names]
+            if any(rn and (nn == rn or nn.endswith(rn)) for rn in rn_list):
+                op["name"] = name
+                op["name_source"] = source
+                continue
         # 兜底：把 OCR 残留（如"…老兵短炸才"）收敛到记录表里的原文名
         n = _norm_name(name)
         best = None

@@ -145,6 +145,31 @@ def test_operative_names_fall_back_to_complete_roster_text():
           "回退后的 name_source 未标记 roster")
 
 
+def test_ocr_name_confirmed_by_roster_is_not_overwritten_by_record_variant():
+    """卡名/关键词读出“决斗者”且与 roster 一致时，不被记录表异体字“决斗家”模糊改写。"""
+    from extract_zh import refine_operative_names
+
+    roster = [
+        {"k": "p", "text": "1 名执政官之手·大享乐者特工"},
+        {"k": "p", "text": "2 名执政官之手·特工，从以下列表中进行选择"},
+        {"k": "li", "text": "猩红决斗者"},
+        {"k": "li", "text": "天裂刺客"},
+    ]
+    record = {"tables": [{"rows": [
+        {"k": "row", "text": "阴谋团猩红决斗家，装备毒晶手枪；剃刀链枷"},
+        {"k": "row", "text": "阴谋团天裂刺客"},
+    ]}]}
+    ops = [
+        {"name": "阴谋团大享乐者", "keywords_img": None, "blocks": []},
+        {"name": "阴谋团猩红决斗者", "keywords_img": None, "blocks": []},
+        {"name": "阴谋团天裂刺客", "keywords_img": None, "blocks": []},
+    ]
+    refine_operative_names(ops, record, ".", roster)
+    check(ops[1]["name"] == "阴谋团猩红决斗者", "roster 已确认的卡面名被记录表异体字改写：" + repr(ops[1]))
+    check(ops[1]["name_source"] == "ocr_card", "卡面 OCR 名称的来源应保留为 ocr_card")
+    check(ops[2]["name"] == "阴谋团天裂刺客", "其他特工名称不应被改动")
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

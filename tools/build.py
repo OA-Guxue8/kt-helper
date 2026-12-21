@@ -917,8 +917,32 @@ def load_loader_js() -> str:
     return read_text(os.path.join(TEMPLATE_DIR, "loader.js"))
 
 
-def footer_html(kind: str, extra: str = "") -> str:
-    legal = ("非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop")
+def team_source_copy(art_count: int, gw_weapon_count: int) -> dict:
+    """按页面实际附带的英文素材生成来源声明，素材缺失时不得沿用“来自 GW”的通用话术。"""
+    if art_count and gw_weapon_count:
+        return {
+            "legal": "非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop",
+            "detail": "全身模型图与可切换的武器文字版来自 GW 英文队规。",
+        }
+    if art_count:
+        return {
+            "legal": "非官方阅读版 · 中文正文来自人工汉化 PDF · 全身模型图来自 GW 队规 · 版权归 Games Workshop",
+            "detail": "全身模型图来自 GW 英文队规；本页未提供 GW 武器文字版。",
+        }
+    if gw_weapon_count:
+        return {
+            "legal": "非官方阅读版 · 中文正文来自人工汉化 PDF · 武器文字版数值对照来自 GW 队规 · 版权归 Games Workshop",
+            "detail": "可切换的武器文字版数值对照来自 GW 英文队规；本页未附全身模型图。",
+        }
+    return {
+        "legal": "非官方阅读版 · 中文正文与卡图来自人工汉化 PDF · 本页未附 GW 英文素材 · 版权归 Games Workshop",
+        "detail": "本页未附 GW 英文全身模型图或可切换的武器文字版，特工以中文 PDF 原卡图展示。",
+    }
+
+
+def footer_html(kind: str, extra: str = "", legal: str = "") -> str:
+    if not legal:
+        legal = "非官方阅读版 · 中文正文来自人工汉化 PDF · 部分队伍另含 GW 英文素材 · 版权归 Games Workshop"
     lines = [
         '<footer class="foot"><div class="wrap">',
         '<p class="lead-legal">' + legal + "</p>",
@@ -1603,6 +1627,14 @@ def _choices_text(choice) -> str:
     return str(choice)
 
 
+def _choice_items(choice) -> list[str]:
+    """编队选项拆成逐项装备名，供跨特工数量上限计数（不改显示文本）。"""
+    if isinstance(choice, (list, tuple)):
+        return [str(x).strip() for x in choice if str(x).strip()]
+    text = str(choice).strip()
+    return [text] if text else []
+
+
 def render_builder(builder: dict | None, slug: str,
                    abilities: dict | None = None) -> tuple[str, bool]:
     """编队工具 v2：数量上限/可重复、特工实例、阵营规则选项、每名特工选择、装备、摘要。
@@ -1634,8 +1666,30 @@ def render_builder(builder: dict | None, slug: str,
     ability_map = abilities or {}
     faction_choices = [c for c in (builder.get("faction_choices") or [])
                        if isinstance(c, dict) and c.get("options")]
+    team_choices = [c for c in (builder.get("team_choices") or [])
+                    if isinstance(c, dict) and c.get("options")]
     operative_choices = [c for c in (builder.get("operative_choices") or [])
                          if isinstance(c, dict) and c.get("options")]
+    limits = []
+    for lim in builder.get("limits") or []:
+        if not isinstance(lim, dict):
+            continue
+        try:
+            cap = int(lim.get("max") or 0)
+        except (TypeError, ValueError):
+            cap = 0
+        choices_hit = [str(x).strip() for x in (lim.get("choices") or []) if str(x).strip()]
+        if lim.get("id") and lim.get("label") and cap > 0 and choices_hit:
+            limits.append({"id": str(lim["id"]), "label": str(lim["label"]), "max": cap, "choices": set(choices_hit)})
+
+    def choice_limit_counts(choice) -> dict:
+        items = _choice_items(choice)
+        counts = {}
+        for lim in limits:
+            n = sum(1 for item in items if item in lim["choices"])
+            if n:
+                counts[lim["id"]] = n
+        return counts
 
     def op_max(op: dict) -> int:
         try:
@@ -1667,14 +1721,23 @@ def render_builder(builder: dict | None, slug: str,
         cond = ""
         hidden = ""
         if choice.get("show_if_leader_ability"):
-            cond = (' data-show-if-leader-ability="'
-                    + esc_attr(str(choice["show_if_leader_ability"])) + '"')
+            cond += (' data-show-if-leader-ability="'
+                     + esc_attr(str(choice["show_if_leader_ability"])) + '"')
             hidden = " hidden"
+        if choice.get("show_if_operative"):
+            cond += (' data-show-if-operative="'
+                     + esc_attr(str(choice["show_if_operative"])) + '"')
+            hidden = " hidden"
+        required = bool(choice.get("required"))
+        if required:
+            cond += ' data-required="1"'
         return ('<div class="b-faction-row" data-choice-id="' + esc_attr(cid) + '"' + cond + hidden + ">"
                 '<div class="b-faction-label"><label for="bf-' + esc_attr(cid) + '">' + esc(label)
+                + ('<span class="b-req">必选</span>' if required else '')
                 + "</label>" + rule_link(ref) + "</div>"
                 '<select class="b-faction-select" id="bf-' + esc_attr(cid) + '" data-choice="'
-                + esc_attr(cid) + '" data-label="' + esc_attr(label) + '">'
+                + esc_attr(cid) + '" data-label="' + esc_attr(label) + '"'
+                + (' data-required="1"' if required else '') + ">"
                 + "".join(option_html) + "</select></div>")
 
     def op_choice_select(choice: dict, op_name: str) -> str:
@@ -1721,8 +1784,11 @@ def render_builder(builder: dict | None, slug: str,
             exclusive = ' data-exclusive="1"' if group.get("exclusive") else ""
             choice_html = []
             for ci, choice in enumerate(choices):
+                counts = choice_limit_counts(choice)
+                lim_attr = (' data-limit-counts="'
+                            + esc_attr(json.dumps(counts, ensure_ascii=False, separators=(",", ":"))) + '"') if counts else ""
                 choice_html.append(
-                    '<label class="b-choice"><input type="radio" class="b-pick" value="' + str(ci) + '">'
+                    '<label class="b-choice"' + lim_attr + '><input type="radio" class="b-pick" value="' + str(ci) + '">'
                     "<span>" + esc(_choices_text(choice)) + "</span></label>"
                 )
             group_html.append('<fieldset class="b-group" data-group="' + str(gi) + '"' + exclusive
@@ -1803,9 +1869,20 @@ def render_builder(builder: dict | None, slug: str,
         )
     note_html = ('<p class="builder-note">' + esc(note) + "</p>" if note else "")
     faction_html = ""
-    if faction_choices:
+    top_choices = faction_choices + team_choices
+    if top_choices:
         faction_html = ('<div class="builder-faction" id="builder-faction">'
-                        + "".join(faction_row(c) for c in faction_choices) + "</div>")
+                        + "".join(faction_row(c) for c in top_choices) + "</div>")
+    limits_html = ""
+    limits_attr = ""
+    if limits:
+        limits_html = ('<span class="builder-limits" id="builder-limits">' + "".join(
+            '<span class="b-limit" data-limit="' + esc_attr(lim["id"]) + '"><span class="b-limit-label">'
+            + esc(lim["label"]) + '</span> <b data-limit-used>0</b>/' + str(lim["max"]) + "</span>"
+            for lim in limits) + "</span>")
+        limits_attr = ' data-limits="' + esc_attr(json.dumps(
+            [{"id": lim["id"], "label": lim["label"], "max": lim["max"]} for lim in limits],
+            ensure_ascii=False, separators=(",", ":"))) + '"'
     equipment_fold = ""
     if eq_sections:
         equipment_fold = ('<details class="b-equipment-fold" id="builder-equipment"><summary>装备 '
@@ -1826,12 +1903,13 @@ def render_builder(builder: dict | None, slug: str,
     html = (
         '<span class="anchor-compat" id="sec-builder" aria-hidden="true"></span>'
         '<div class="builder" id="builder" data-slug="' + esc_attr(slug) + '"'
-        ' data-leaders="' + str(leaders_need) + '" data-troopers="' + str(troopers_need) + '">'
+        ' data-leaders="' + str(leaders_need) + '" data-troopers="' + str(troopers_need) + '"'
+        + limits_attr + '>'
         '<div class="builder-bar"><div class="builder-counts">'
         '<span>领袖 <b id="b-count-leaders">0</b>/' + str(leaders_need) + "</span>"
         '<span>队员 <b id="b-count-troopers">0</b>/' + str(troopers_need) + "</span>"
         '<span class="builder-full" id="b-full" hidden>已满编</span>'
-        "</div>"
+        + limits_html + "</div>"
         '<div class="builder-actions">'
         '<button class="btn small accent" id="builder-copy" type="button">复制编队摘要</button>'
         '<button class="btn small" id="builder-clear" type="button">清空</button>'
@@ -1983,6 +2061,14 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         tools_html(True, True),
     ) + nav_html
 
+    gw_items = ((sections.get("operatives") or {}).get("items") or [])
+    art_count = sum(1 for it in gw_items if isinstance(it, dict) and isinstance(it.get("art"), dict) and it["art"].get("file"))
+    gw_profiles_path = os.path.join(team_dir, "gw-weapons.json")
+    gw_profiles = load_json(gw_profiles_path) if os.path.isfile(gw_profiles_path) else {}
+    gw_profiles_ops = gw_profiles.get("operatives") if isinstance(gw_profiles, dict) else {}
+    gw_weapon_count = sum(1 for it in gw_items if isinstance(it, dict) and isinstance(gw_profiles_ops, dict) and it.get("name") in gw_profiles_ops)
+    source_copy = team_source_copy(art_count, gw_weapon_count)
+
     print_head = (
         '<div id="print-head" aria-hidden="true">'
         '<p class="ph-title">' + esc(name_zh)
@@ -1991,16 +2077,16 @@ def build_team(slug: str, quiet: bool = False) -> dict:
         + (" · " + str(src_pages) + " 页" if src_pages else "")
         + " · 打印板块：<span id=\"ph-scope\">全部</span>"
         + " · <span id=\"ph-orient\">A4 纵向</span></p>"
-        '<p class="ph-legal">非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop</p>'
+        '<p class="ph-legal">' + esc(source_copy["legal"]) + '</p>'
         "</div>"
     )
 
     extra_footer = (
         "<p>本页是《人工汉化小队规则大全》中《" + esc(src_file) + "》的美化阅读版："
-        "中文规则与卡图来自该 PDF。全身模型图与可切换的武器文字版来自 GW 英文队规。"
+        "中文规则、文字与卡图来自该 PDF。" + esc(source_copy["detail"]) +
         '<a href="./index.html">返回总目录</a>。</p>'
     )
-    footer = footer_html("team", extra_footer)
+    footer = footer_html("team", extra_footer, source_copy["legal"])
 
     page_data = {"kind": "team", "slug": slug, "printUnits": units,
                  "glossary": len(glossary_terms), "builder": bool(builder_has)}
@@ -2037,10 +2123,6 @@ def build_team(slug: str, quiet: bool = False) -> dict:
     write_text(out_path, page)
     size = os.path.getsize(out_path)
 
-    art_count = 0
-    for it in ((sections.get("operatives") or {}).get("items") or []):
-        if isinstance(it, dict) and isinstance(it.get("art"), dict) and it["art"].get("file"):
-            art_count += 1
     builder_ops = len([o for o in ((builder_data or {}).get("operatives") or []) if isinstance(o, dict)])
     stats = {
         "slug": slug,
@@ -2157,7 +2239,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         + (" · " + str(src_pages) + " 页" if src_pages else "")
         + " · 版式未识别，按页呈现 · 打印板块：<span id=\"ph-scope\">全部</span>"
         + " · <span id=\"ph-orient\">A4 纵向</span></p>"
-        '<p class="ph-legal">非官方阅读版 · 中文正文来自人工汉化 PDF · 英文武器表来自 GW 队规 · 版权归 Games Workshop</p>'
+        '<p class="ph-legal">' + esc(team_source_copy(0, 0)["legal"]) + '</p>'
         "</div>"
     )
     extra_footer = (
@@ -2165,7 +2247,7 @@ def build_fallback_team(slug: str, team: dict, quiet: bool = False) -> dict:
         "结构化抽取结果，未作改写、解释、翻译或补写。"
         '<a href="./index.html">返回总目录</a>。</p>'
     )
-    footer = footer_html("team", extra_footer)
+    footer = footer_html("team", extra_footer, team_source_copy(0, 0)["legal"])
     page_data = {"kind": "fallback", "slug": slug, "printUnits": units,
                  "glossary": len(glossary_terms), "builder": False}
     title = name_zh + (" · " + name_en if name_en else "") + "｜人工汉化规则美化阅读版（按页兜底）"
@@ -2262,6 +2344,12 @@ def scan_teams() -> tuple[list[dict], list[str]]:
             continue
         meta = team.get("meta") or {}
         source = team.get("source") or {}
+        ops_data = ((team.get("sections") or {}).get("operatives") or {}).get("items") or []
+        gw_path = os.path.join(team_dir, "gw-weapons.json")
+        gw_doc = load_json(gw_path) if os.path.isfile(gw_path) else {}
+        gw_ops = gw_doc.get("operatives") if isinstance(gw_doc, dict) else {}
+        has_gw_art = any(isinstance(o, dict) and isinstance(o.get("art"), dict) and o["art"].get("file") for o in ops_data)
+        has_gw_weapons = isinstance(gw_ops, dict) and any(isinstance(o, dict) and o.get("name") in gw_ops for o in ops_data)
         teams.append({
             "slug": str(team.get("slug") or entry),
             "dir": entry,
@@ -2274,6 +2362,7 @@ def scan_teams() -> tuple[list[dict], list[str]]:
             "operatives": len(((team.get("sections") or {}).get("operatives") or {}).get("items") or []),
             "ploys": len(((team.get("sections") or {}).get("strategic") or {}).get("items") or [])
             + len(((team.get("sections") or {}).get("firefight") or {}).get("items") or []),
+            "has_gw": bool(has_gw_art or has_gw_weapons),
             "fallback": fallback,
         })
     return teams, skipped
@@ -2312,6 +2401,8 @@ def build_index() -> dict:
             meta_bits.append("计谋 <b>" + str(t["ploys"]) + "</b>")
         if t.get("fallback"):
             meta_bits.append("按页兜底阅读")
+        elif not t.get("has_gw"):
+            meta_bits.append("仅中文素材")
         text_attr = " ".join([t["name_zh"], t["name_en"], t["subtitle"]])
         en_html = '<span class="tc-en">' + esc(t["name_en"]) + "</span>" if t["name_en"] else ""
         ver_html = '<span class="tc-ver">' + esc(t["version"]) + "</span>" if t["version"] else ""
@@ -2344,7 +2435,7 @@ def build_index() -> dict:
         '<div class="idx-hero"><p class="en">KILL TEAM · 第三版 · 人工汉化</p>'
         "<h1>杀戮小队 人工汉化规则大全</h1>"
         "<p>《人工汉化小队规则大全》人工汉化 PDF 的美化阅读版："
-        "正文逐字取自 PDF，配关键词悬浮查询、全身模型图、编队工具与 A4 打印。当前维护 "
+        "正文逐字取自 PDF，配关键词悬浮查询、按来源提供全身模型图、编队工具与 A4 打印。当前维护 "
         + str(n_teams) + " 支样例队伍。</p>"
         '<div class="idx-toolbar"><label class="idx-filter" for="idx-filter">'
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/>'
@@ -2356,7 +2447,7 @@ def build_index() -> dict:
     )
     extra = (
         "<p>本站是《人工汉化小队规则大全》（当前收录 " + str(n_teams) + " 支样例队伍）的美化阅读版："
-        "中文正文与卡图取自汉化 PDF，英文武器表与模型图取自 GW 队规，"
+        "中文正文与卡图取自汉化 PDF；附有英文来源的队伍另提供 GW 队规的模型图或武器文字版，具体以各队页署名与来源标注为准，"
         "未作改写、解释、翻译或补写。</p>"
         "<p>每支队伍页都是单文件，可离线打开或直接分享；关键词浮层、编队选择与打印排版均为本地功能，"
         "不联网、不上传。页脚注明非官方与版权归属。</p>"

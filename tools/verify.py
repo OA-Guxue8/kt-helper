@@ -21,6 +21,8 @@ from collections import Counter
 
 import pymupdf as fitz
 
+from builder_audit import audit_builder_rules
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config", "paths.local.json")
 TEAMS = os.path.join(ROOT, "data", "teams")
@@ -289,6 +291,11 @@ def verify_team(slug: str, cfg: dict, quick: bool) -> None:
                             errors.append(f"[{slug}] builder exclude 值不在 options 内：{value}")
             if not b.get("operatives"):
                 errors.append(f"[{slug}] builder.json 没有特工")
+            for issue in audit_builder_rules(team, b):
+                if slug in REGISTERED:
+                    errors.append(f"[{slug}] 编队规则漏项：{issue}")
+                else:
+                    warnings.append(f"[{slug}] 编队规则漏项：{issue}")
         except Exception as e:
             errors.append(f"[{slug}] builder.json 解析失败：{e}")
     # 关键词词库（本队规则说明）
@@ -520,6 +527,20 @@ def verify_site() -> None:
                     warnings.append(f"[站点] {slug}: data-kind=ref 标记 {marker} 个，JSON ref {len(refs)} 个")
             elif refs:
                 warnings.append(f"[站点] {slug}: 模板没有 data-kind=ref 标记，无法自动核对 ref 数量")
+            # 来源声明必须与实际附带的英文素材一致：没有素材就不能声称图/武器表来自 GW。
+            team_dir_slug = os.path.join(TEAMS, slug)
+            team_ops = team.get("sections", {}).get("operatives", {}).get("items", [])
+            actual_art = any(isinstance(o, dict) and isinstance(o.get("art"), dict) and o["art"].get("file") for o in team_ops)
+            gwp = os.path.join(team_dir_slug, "gw-weapons.json")
+            gwd = json.load(open(gwp, encoding="utf-8")) if os.path.isfile(gwp) else {}
+            gwops = gwd.get("operatives") if isinstance(gwd, dict) else {}
+            actual_weapons = isinstance(gwops, dict) and any(isinstance(o, dict) and o.get("name") in gwops for o in team_ops)
+            claimed_art = ("全身模型图来自 GW" in html) or ("全身模型图与可切换的武器文字版来自 GW" in html)
+            claimed_weapons = ("英文武器表来自 GW 队规" in html) or ("武器文字版来自 GW" in html) or ("可切换的武器文字版来自 GW" in html)
+            if claimed_art and not actual_art:
+                errors.append(f"[站点] {slug}.html 声称有 GW 全身模型图，但数据里没有 art")
+            if claimed_weapons and not actual_weapons:
+                errors.append(f"[站点] {slug}.html 声称有 GW 武器文字版，但数据里没有 gw-weapons.json")
         except Exception as e:
             warnings.append(f"[站点] {slug}: ref 检查跳过（{e}）")
         # 编队工具（并入概览编成）必须存在；比赛记录表必须已移除

@@ -222,6 +222,13 @@ def test_builder_v2_contract():
                         for value in values if isinstance(values, list) else []:
                             check(value in options,
                                   f"{slug}: operative_choices[{cid}] exclude[{op_name!r}] 的值 {value!r} 不是 options 子集")
+        # v2 增量契约：PDF 明示的全队必选/跨特工上限必须在 builder 中有对应声明。
+        tools_dir = os.path.join(ROOT, "tools")
+        if tools_dir not in sys.path:
+            sys.path.insert(0, tools_dir)
+        from builder_audit import audit_builder_rules  # noqa: E402
+        for issue in audit_builder_rules(team, b):
+            failures.append(f"{slug}: 编队契约审计：{issue}")
 
 
 CORE_PATH = os.path.join(ROOT, "data", "core", "core-rules.json")

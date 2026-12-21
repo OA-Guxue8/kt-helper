@@ -90,7 +90,10 @@ def test_all_top_sections_render_folded_by_default():
 
 
 def test_registered_hand_of_archon_data_and_pdf_image_inventory():
-    """执政官之手新样例：14页 PDF 正文数据正式 schema，19张源图、9名 roster 卡名与 1+8 编队。"""
+    """执政官之手新样例：14页 PDF 正文数据正式 schema，审计记录 19 张源图、9 名卡名与 1+8 编队。
+
+    素材文件被 .gitignore 排除，干净检出没有 assets/；以入库的 team.json.audit 核对数量，
+    本机存在 assets/ 时再做一次可选的文件清单集成检查。"""
     root = os.path.dirname(TOOLS)
     team_dir = os.path.join(root, "data", "teams", "hand-of-the-archon")
     team_path = os.path.join(team_dir, "team.json")
@@ -110,13 +113,16 @@ def test_registered_hand_of_archon_data_and_pdf_image_inventory():
     assert len(team["sections"]["strategic"]["items"]) == 4
     assert len(team["sections"]["firefight"]["items"]) == 4
     ops = team["sections"]["operatives"]["items"]
-    expected = ["阴谋团大享乐者", "阴谋团特使", "阴谋团猩红决斗家", "阴谋团叶琳德拉信徒",
+    expected = ["阴谋团大享乐者", "阴谋团特使", "阴谋团猩红决斗者", "阴谋团叶琳德拉信徒",
                 "阴谋团酏剂师", "阴谋团剥皮者", "阴谋团炮手", "阴谋团重炮手", "阴谋团天裂刺客"]
     assert [x["name"] for x in ops] == expected
     assert all(x.get("name_source") in ("keyword", "record", "roster", "ocr_card") for x in ops)
-    # 18 卡图/关键词条裁切 + 1 张 rules figure，全部来自用户 PDF 并由网页内联。
-    files = [x for x in os.listdir(os.path.join(team_dir, "assets")) if x.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
-    assert len(files) == 19, len(files)
+    # 18 卡图/关键词条裁切 + 1 张 rules figure，全部来自用户 PDF；入库数据记录保留数量。
+    assert team["audit"]["images_kept"] == 19, team["audit"]
+    assets_dir = os.path.join(team_dir, "assets")
+    if os.path.isdir(assets_dir):  # 本机完整抽取后的可选集成核对；全新 clone 不会带此目录
+        files = [x for x in os.listdir(assets_dir) if x.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))]
+        assert len(files) == 19, len(files)
     comp = builder["composition"]
     assert comp["leaders"] == 1 and comp["troopers"] == 8
     assert len(builder["operatives"]) == 9
@@ -125,6 +131,47 @@ def test_registered_hand_of_archon_data_and_pdf_image_inventory():
     emissary = next(x for x in builder["operatives"] if x["name"] == "阴谋团特使")
     assert emissary["max"] == 8
     assert len(builder["equipment"]["faction"]) == 4
+    tc = builder["team_choices"][0]
+    assert tc["rule_ref"] == "战斗药剂" and tc["show_if_operative"] == "阴谋团酏剂师" and tc["required"] is True
+    assert tc["options"] == ["痛苦使者", "肾上腺素", "激越药"]
+    lm = builder["limits"][0]
+    assert lm["label"] == "暗光武器" and lm["max"] == 2
+    assert lm["choices"] == ["爆能手枪", "爆能枪", "暗黑光矛"]
+    import builder_audit
+    assert builder_audit.required_team_choices(team) == [{"operative": "阴谋团酏剂师", "rule_ref": "战斗药剂",
+                                                          "options": tc["options"], "required": True}]
+    assert builder_audit.required_limits(team)[0]["choices"] == lm["choices"]
+    assert builder_audit.audit_builder_rules(team, builder) == []
+    broken = __import__("copy").deepcopy(builder)
+    broken.pop("team_choices")
+    broken.pop("limits")
+    gate = "\n".join(builder_audit.audit_builder_rules(team, broken))
+    assert "战斗药剂" in gate and "暗光武器" in gate, gate
+
+
+def test_hand_builder_markup_and_honest_source_copy():
+    """Builder exposes conditional required choice + limit metadata; no English data => no GW claims."""
+    import json
+    old_out = build.OUT_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        build.OUT_DIR = tmp
+        try:
+            build.build_team("hand-of-the-archon", quiet=True)
+            page = open(os.path.join(tmp, "hand-of-the-archon.html"), encoding="utf-8").read()
+        finally:
+            build.OUT_DIR = old_out
+    assert 'data-show-if-operative="阴谋团酏剂师"' in page
+    assert 'data-required="1"' in page and 'data-choice="battle_drug"' in page
+    assert 'id="builder-limits"' in page and 'data-limits="[{' in page
+    assert 'data-limit-counts="{&quot;darklight_weapons&quot;:1}"' in page
+    assert "阴谋团猩红决斗者" in page and "阴谋团猩红决斗家" not in page
+    assert "--faction:#b784e6" in page and 'data-glyph="诡"' in page
+    assert "英文武器表来自 GW 队规" not in page
+    assert "全身模型图与可切换的武器文字版来自 GW 英文队规" not in page
+    assert "本页未附 GW 英文全身模型图或可切换的武器文字版" in page
+    css, js, _ = build.load_css_js()
+    for needle in ("data-show-if-operative", "data-limit-counts", "pruneExcessLimits", "missingRequiredFaction", "builder-limits"):
+        assert needle in js or needle in css, needle
 
 
 def test_js_does_not_restore_or_persist_section_folds():

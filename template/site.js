@@ -1120,6 +1120,8 @@
     tiles.forEach(function (tile) { tilesByName[tile.getAttribute("data-op-name")] = tile; });
     var eqChips = slice(root.querySelectorAll(".b-eq"));
     var factionSelects = slice(root.querySelectorAll(".b-faction-select"));
+    var limits = [];
+    try { limits = JSON.parse(root.getAttribute("data-limits") || "[]") || []; } catch (e) { limits = []; }
     var restoring = false;
     var instSeq = 0;
 
@@ -1148,6 +1150,60 @@
       });
     }
     function tileFor(inst) { return tilesByName[inst.getAttribute("data-op-name")]; }
+
+    function pickedLimitCounts() {
+      var counts = {};
+      limits.forEach(function (lim) { counts[lim.id] = 0; });
+      slice(root.querySelectorAll(".b-pick:checked")).forEach(function (input) {
+        var label = input.closest ? input.closest(".b-choice") : (input.parentNode || null);
+        var raw = label ? label.getAttribute("data-limit-counts") : "";
+        if (!raw) return;
+        var parts = null;
+        try { parts = JSON.parse(raw); } catch (e) { parts = null; }
+        if (!parts) return;
+        Object.keys(parts).forEach(function (id) {
+          counts[id] = (counts[id] || 0) + Number(parts[id] || 0);
+        });
+      });
+      return counts;
+    }
+    function overLimits() {
+      var counts = pickedLimitCounts();
+      return limits.filter(function (lim) { return (counts[lim.id] || 0) > Number(lim.max || 0); });
+    }
+    function updateLimitStatus() {
+      var counts = pickedLimitCounts();
+      slice(root.querySelectorAll(".b-limit[data-limit]")).forEach(function (el) {
+        var id = el.getAttribute("data-limit");
+        var used = counts[id] || 0;
+        var lim = limits.filter(function (x) { return x.id === id; })[0];
+        var b = el.querySelector("[data-limit-used]");
+        if (b) b.textContent = String(used);
+        el.classList.toggle("is-over", !!(lim && used > Number(lim.max || 0)));
+      });
+    }
+    function pruneExcessLimits() {
+      if (!limits.length) return 0;
+      var counts = {};
+      limits.forEach(function (lim) { counts[lim.id] = 0; });
+      var dropped = 0;
+      slice(root.querySelectorAll(".b-pick:checked")).forEach(function (input) {
+        var label = input.closest ? input.closest(".b-choice") : (input.parentNode || null);
+        var raw = label ? label.getAttribute("data-limit-counts") : "";
+        var parts = null;
+        try { parts = raw ? JSON.parse(raw) : null; } catch (e) { parts = null; }
+        var bad = false;
+        if (parts) {
+          Object.keys(parts).forEach(function (id) {
+            var lim = limits.filter(function (x) { return x.id === id; })[0];
+            if (lim && (counts[id] || 0) + Number(parts[id] || 0) > Number(lim.max || 0)) bad = true;
+          });
+        }
+        if (bad) { input.checked = false; dropped++; return; }
+        if (parts) Object.keys(parts).forEach(function (id) { counts[id] = (counts[id] || 0) + Number(parts[id] || 0); });
+      });
+      return dropped;
+    }
 
     function clearGroup(fs) {
       if (!fs) return;
@@ -1216,6 +1272,13 @@
             radio.checked = false;
             toast("装备选项必须不同");
           }
+          var over = overLimits();
+          if (over.length) {
+            var lim = over[0];
+            var usedNow = pickedLimitCounts()[lim.id] || 0;
+            radio.checked = false;
+            toast(lim.label + "最多只能计入 " + lim.max + " 件（当前 " + usedNow + " 件）");
+          }
           renderSummary();
         });
       });
@@ -1258,7 +1321,7 @@
       bindInstance(inst);
       var host = tile.querySelector(".b-insts");
       (host || tile).appendChild(inst);
-      if (role === "leader") updateConditionalChoices();
+      updateConditionalChoices();
       if (!silent) toast("已加入：" + name);
       refreshTiles();
       return inst;
@@ -1268,7 +1331,7 @@
       if (!inst) return;
       var role = inst.getAttribute("data-role");
       inst.remove();
-      if (role === "leader") updateConditionalChoices();
+      updateConditionalChoices();
       refreshTiles();
       renderSummary();
     }
@@ -1296,6 +1359,33 @@
           }
         }
       });
+      slice(root.querySelectorAll(".b-faction-row[data-show-if-operative]")).forEach(function (row) {
+        var need = row.getAttribute("data-show-if-operative");
+        var show = opCount(need) > 0;
+        row.hidden = !show;
+        if (!show) {
+          var sel = row.querySelector("select");
+          if (sel) {
+            sel.value = "";
+            updateFactionLink(sel);
+          }
+        }
+      });
+      var choiceWrap = byId("builder-faction");
+      if (choiceWrap) {
+        choiceWrap.hidden = !slice(choiceWrap.querySelectorAll(".b-faction-row")).some(function (row) { return !row.hidden; });
+      }
+    }
+
+    function missingRequiredFaction() {
+      var out = [];
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest ? sel.closest(".b-faction-row") : null;
+        if (row && row.hidden) return;
+        var required = (row && row.getAttribute("data-required") === "1") || sel.getAttribute("data-required") === "1";
+        if (required && !sel.value) out.push(sel.getAttribute("data-label") || "");
+      });
+      return out;
     }
 
     function refreshTiles() {
@@ -1303,7 +1393,8 @@
       var trooperCount = instancesOfRole("trooper").length;
       if (countL) countL.textContent = String(leaderCount);
       if (countT) countT.textContent = String(trooperCount);
-      var full = leaderCount >= leadersNeed && trooperCount >= troopersNeed;
+      var full = leaderCount >= leadersNeed && trooperCount >= troopersNeed
+        && missingRequiredFaction().length === 0 && overLimits().length === 0;
       if (fullBadge) fullBadge.hidden = !full;
       tiles.forEach(function (tile) {
         var role = tile.getAttribute("data-role");
@@ -1377,16 +1468,29 @@
       });
       var eqFaction = equipmentValues("faction");
       var eqCommon = equipmentValues("common");
+      var over = overLimits();
+      var limitCounts = pickedLimitCounts();
       if (sumCount) sumCount.textContent = String(leaders.length + troopers.length) + "/" + String(leadersNeed + troopersNeed);
+      updateLimitStatus();
+      if (fullBadge) {
+        var validFull = leaders.length >= leadersNeed && troopers.length >= troopersNeed
+          && missingRequiredFaction().length === 0 && over.length === 0;
+        fullBadge.hidden = !validFull;
+      }
       var html = "";
       if (faction.length) {
-        html += '<div class="bs-sec">阵营规则选择</div>';
+        html += '<div class="bs-sec">规则选择</div>';
         faction.forEach(function (item) {
           html += '<div class="bs-line"><b>' + esc(item.label) + "</b><span class=\"bs-opt\">" + esc(item.value) + "</span></div>";
         });
       }
       if (missingFaction.length) {
         html += '<div class="bs-warn">待选：' + esc(missingFaction.join("、")) + "</div>";
+      }
+      if (over.length) {
+        html += '<div class="bs-warn">超出上限：' + esc(over.map(function (lim) {
+          return lim.label + " " + (limitCounts[lim.id] || 0) + "/" + lim.max;
+        }).join("、")) + "</div>";
       }
       if (!leaders.length && !troopers.length) {
         html += '<div class="bs-empty">尚未选择特工。点特工卡片右侧「＋」加入，再选择装备选项。</div>';
@@ -1414,13 +1518,18 @@
         else printEl.removeAttribute("data-empty");
         var ph = '<div class="bp-title">' + esc(teamName()) + " · 编队</div>";
         if (faction.length) {
-          ph += '<div class="bp-sec">阵营规则选择</div>';
+          ph += '<div class="bp-sec">规则选择</div>';
           faction.forEach(function (item) {
             ph += '<div class="bp-line">' + esc(item.label + "：" + item.value) + "</div>";
           });
         }
         if (missingFaction.length) {
           ph += '<div class="bp-line">· 待选：' + esc(missingFaction.join("、")) + "</div>";
+        }
+        if (over.length) {
+          ph += '<div class="bp-line">· 超出上限：' + esc(over.map(function (lim) {
+            return lim.label + " " + (limitCounts[lim.id] || 0) + "/" + lim.max;
+          }).join("、")) + "</div>";
         }
         if (!leaders.length && !troopers.length) {
           ph += '<div class="bp-empty">（尚未选择；在页面上选择后打印）</div>';
@@ -1497,11 +1606,7 @@
     function restore(state) {
       if (!state || state.v !== 2) return false;
       restoring = true;
-      factionSelects.forEach(function (sel) {
-        var cid = sel.getAttribute("data-choice") || "";
-        var value = (state.faction || {})[cid];
-        if (value) { sel.value = value; updateFactionLink(sel); }
-      });
+      // 条件规则要等特工实例全部恢复后再套用，避免酏剂师尚未回填时把药剂选择清掉。
       var eq = state.equipment || {};
       eqChips.forEach(function (cb) {
         var arr = eq[cb.getAttribute("data-kind")] || [];
@@ -1532,10 +1637,19 @@
           });
         });
       });
-      restoring = false;
       updateConditionalChoices();
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest ? sel.closest(".b-faction-row") : null;
+        if (row && row.hidden) return;
+        var cid = sel.getAttribute("data-choice") || "";
+        var value = (state.faction || {})[cid];
+        if (value) { sel.value = value; updateFactionLink(sel); }
+      });
+      var dropped = pruneExcessLimits();
+      restoring = false;
       refreshTiles();
       renderSummary();
+      if (dropped) toast("已清除超出上限的旧编队选项");
       return true;
     }
 
@@ -1547,6 +1661,14 @@
         var names = (group.getAttribute("data-rule-names") || "").split("|");
         if (names.indexOf(ref) >= 0) target = group;
       });
+      if (!target) {
+        // 条件选择也可能来自特工能力正文（如酏剂师的“战斗药剂”）。
+        slice(doc.querySelectorAll("#sec-operatives [data-search]")).forEach(function (el) {
+          if (target) return;
+          var t = norm(el.textContent || "");
+          if (t.indexOf(ref + "：") === 0 || t.indexOf(ref + ":") === 0) target = el;
+        });
+      }
       if (!target) target = byId("sec-rules");
       if (!target) return;
       revealTarget(target);
@@ -1599,6 +1721,17 @@
       var troopers = instancesOfRole("trooper");
       var lines = ["【" + teamName() + " · 编队】"];
       factionLines().forEach(function (item) { lines.push(item.label + "：" + item.value); });
+      var pendingTop = [];
+      factionSelects.forEach(function (sel) {
+        var row = sel.closest(".b-faction-row");
+        if (row && !row.hidden && !sel.value) pendingTop.push(sel.getAttribute("data-label") || "");
+      });
+      if (pendingTop.length) lines.push("待选：" + pendingTop.join("、"));
+      var overNow = overLimits();
+      var countsNow = pickedLimitCounts();
+      if (overNow.length) lines.push("超出上限：" + overNow.map(function (lim) {
+        return lim.label + " " + (countsNow[lim.id] || 0) + "/" + lim.max;
+      }).join("、"));
       lines.push("领袖 " + leaders.length + "/" + leadersNeed);
       leaders.forEach(function (inst) {
         lines.push("  " + inst.getAttribute("data-op-name"));

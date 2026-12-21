@@ -691,6 +691,12 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
 .builder-counts b{font-family:var(--font-mono);color:var(--ink);font-size:1rem}
 .builder-full{font-size:.7rem;letter-spacing:.08em;color:var(--accent-2);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
   background:var(--accent-soft);border-radius:999px;padding:.1rem .55rem;font-weight:700}
+.builder-limits{display:inline-flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.b-limit{font-size:.74rem;line-height:1.4;color:var(--ink-2);border:1px solid var(--line-2);border-radius:999px;
+  padding:.08rem .55rem;white-space:nowrap;background:var(--card-2)}
+.b-limit b{font-size:.84rem;color:var(--ink)}
+.b-limit.is-over{border-color:var(--red);background:var(--red-bg);color:var(--red);font-weight:700}
+.b-limit.is-over b{color:var(--red)}
 .builder-actions{display:flex;align-items:center;gap:.45rem;margin-left:auto;flex-wrap:wrap}
 .builder-toast{font-size:.74rem;color:var(--accent-2);font-weight:700;min-height:1em}
 .builder-note{margin:0;padding:.6rem .85rem;border-left:3px solid var(--accent);background:var(--card);
@@ -698,9 +704,12 @@ details.roster-fold .roster-blocks{margin-top:.7rem;padding-top:.7rem;border-top
 /* 阵营级选择（死亡天使：战团战术） */
 .builder-faction{display:flex;flex-direction:column;gap:.6rem;padding:.85rem 1rem;
   background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm)}
+.builder-faction[hidden]{display:none}
 .b-faction-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .b-faction-row[hidden]{display:none}
 .b-faction-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap;font-size:.86rem;font-weight:700;color:var(--ink)}
+.b-req{font:700 .62rem/1.4 var(--font-sans);letter-spacing:.06em;color:var(--accent-2);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  border-radius:999px;padding:0 .4rem;background:var(--accent-soft)}
 .b-faction-select{min-height:2.2rem;max-width:100%;padding:.28rem .6rem;font:inherit;font-size:.86rem;color:var(--ink);
   background:var(--card-2);border:1px solid var(--line-2);border-radius:8px;cursor:pointer}
 .b-faction-select:hover{border-color:var(--accent)}

@@ -5,6 +5,24 @@
   "troopers": 8,
   "note": "1 名执政官之手·大享乐者特工；8 名执政官之手·特工，从以下列表中进行选择。除了特使特工以外，上述的每一名特工只能被纳入您的杀戮小队一次。您的杀戮小队最多只能包含两件暗光武器（爆能手枪、爆能枪和暗黑光矛都属于暗光武器）。"
  },
+ "team_choices": [
+  {
+   "id": "battle_drug",
+   "label": "战斗药剂",
+   "options": ["痛苦使者", "肾上腺素", "激越药"],
+   "required": true,
+   "rule_ref": "战斗药剂",
+   "show_if_operative": "阴谋团酏剂师"
+  }
+ ],
+ "limits": [
+  {
+   "id": "darklight_weapons",
+   "label": "暗光武器",
+   "max": 2,
+   "choices": ["爆能手枪", "爆能枪", "暗黑光矛"]
+  }
+ ],
  "operatives": [
   {
    "name": "阴谋团大享乐者",
@@ -25,7 +43,7 @@
    ]
   },
   {"name": "阴谋团特使", "role": "trooper", "max": 8, "groups": []},
-  {"name": "阴谋团猩红决斗家", "role": "trooper", "max": 1, "groups": []},
+  {"name": "阴谋团猩红决斗者", "role": "trooper", "max": 1, "groups": []},
   {"name": "阴谋团叶琳德拉信徒", "role": "trooper", "max": 1, "groups": []},
   {"name": "阴谋团酏剂师", "role": "trooper", "max": 1, "groups": []},
   {"name": "阴谋团剥皮者", "role": "trooper", "max": 1, "groups": []},

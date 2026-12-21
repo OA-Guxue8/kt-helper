@@ -27,5 +27,9 @@
     "nemesis-claw": {
         "accent": "#9a4557",
         "glyph": "爪"
+    },
+    "hand-of-the-archon": {
+        "accent": "#b784e6",
+        "glyph": "诡"
     }
 }
